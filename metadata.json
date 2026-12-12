@@ -1,0 +1,6 @@
+{
+  "name": "AtlasCRM",
+  "description": "Mini-CRM B2B de gestion des leads pour agences, PME et mini-shops au Maroc",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
