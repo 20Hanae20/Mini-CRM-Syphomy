@@ -1,0 +1,96 @@
+{
+  "contact": {
+    "brand": "AtlasCRM",
+    "languages": {
+      "fr": "FR",
+      "ar": "AR",
+      "en": "EN"
+    },
+    "header": {
+      "teamLogin": "Team login",
+      "languageSwitcher": "Language selection",
+      "enableLightTheme": "Switch to light theme",
+      "enableDarkTheme": "Switch to dark theme"
+    },
+    "aside": {
+      "kicker": "Contact · Morocco",
+      "title": "A clear and prompt response",
+      "description": "Share your contact details and a few notes about what you need. An advisor will get back to you promptly during business hours.",
+      "privacy": "Your information stays confidential (Law 09-08)."
+    },
+    "form": {
+      "title": "Tell us about your need",
+      "requiredHint": "Fields marked * are required.",
+      "honeypotLabel": "Website (leave blank)"
+    },
+    "fields": {
+      "firstName": {
+        "label": "First name *",
+        "placeholder": "e.g. Yasmine"
+      },
+      "lastName": {
+        "label": "Last name *",
+        "placeholder": "e.g. Benali"
+      },
+      "email": {
+        "label": "Email address *",
+        "placeholder": "name@company.ma"
+      },
+      "phone": {
+        "label": "Phone (optional)",
+        "placeholder": "+212 6 61 23 45 67"
+      },
+      "company": {
+        "label": "Company (optional)",
+        "placeholder": "Your company name"
+      },
+      "city": {
+        "label": "City",
+        "placeholder": "Select a city"
+      },
+      "need": {
+        "label": "Your need",
+        "placeholder": "Your message...",
+        "hint": "Describe in a few words what you are looking for"
+      },
+      "consent": {
+        "prefix": "I agree that my information may be used to contact me regarding my request, in accordance with ",
+        "law": "Law 09-08",
+        "suffix": ". *"
+      }
+    },
+    "cities": {
+      "Casablanca": "Casablanca",
+      "Rabat": "Rabat",
+      "Marrakech": "Marrakech",
+      "Tanger": "Tangier",
+      "Agadir": "Agadir",
+      "Fès": "Fez",
+      "Meknès": "Meknes",
+      "Oujda": "Oujda",
+      "Kénitra": "Kenitra",
+      "Autre": "Other"
+    },
+    "actions": {
+      "submit": "Send my request",
+      "submitting": "Sending..."
+    },
+    "errors": {
+      "firstNameRequired": "Please enter your first name.",
+      "lastNameRequired": "Please enter your last name.",
+      "emailRequired": "Please enter your email address.",
+      "emailInvalid": "Please enter a valid email address.",
+      "phoneInvalid": "Moroccan phone format expected (e.g. +212 6 61 23 45 67 or 06 61 23 45 67).",
+      "consentRequired": "Your consent is required to send this request.",
+      "rateLimited": "Too many requests sent in a short time. Please wait one minute before trying again.",
+      "validationFailed": "Please check the entered details.",
+      "submitFailed": "Unable to send your request right now."
+    },
+    "confirmation": {
+      "title": "Thank you, your request has been sent",
+      "message": "Your request has been sent. An advisor will contact you shortly.",
+      "referenceLabel": "Reference:",
+      "sendAnother": "Send another request"
+    }
+  }
+}

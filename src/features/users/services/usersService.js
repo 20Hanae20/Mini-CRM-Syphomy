@@ -5,6 +5,7 @@ import {
   mockGetCrmSettings,
   mockListUsers,
   mockReassignUserLeads,
+  mockRejectPendingUser,
   mockToggleUserStatus,
   mockUpdateCrmSettings,
   mockUpdateUser,
@@ -49,6 +50,17 @@ export const usersService = {
       return API_MODE === 'mock'
         ? await mockToggleUserStatus(id, isActive, actor)
         : (await httpClient.patch(`/users/${id}/status`, { isActive })).data;
+    } catch (err) {
+      throw normalizeApiError(err);
+    }
+  },
+
+  async rejectPending(id) {
+    try {
+      const actor = getStoredUser();
+      return API_MODE === 'mock'
+        ? await mockRejectPendingUser(id, actor)
+        : (await httpClient.delete(`/users/${id}`)).data;
     } catch (err) {
       throw normalizeApiError(err);
     }

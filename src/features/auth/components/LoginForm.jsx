@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, ShieldAlert } from 'lucide-react';
 import { Button, Input } from '../../../shared/ui/index.js';
 import { isValidEmail, validatePassword } from '../../../shared/utils/validators.js';
@@ -59,7 +60,7 @@ export function LoginForm({ onSubmit, submitting = false, serverError = null }) 
               {serverError.status === 429
                 ? 'Accès temporairement limité (429)'
                 : serverError.status === 403
-                  ? 'Compte désactivé'
+                  ? 'Compte inactif'
                   : 'Échec de connexion (401)'}
             </p>
             <p className="text-xs opacity-90">{serverError.message}</p>
@@ -101,6 +102,21 @@ export function LoginForm({ onSubmit, submitting = false, serverError = null }) 
         }
         required
       />
+
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <Link
+          to="/inscription"
+          className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+        >
+          Créer un compte
+        </Link>
+        <Link
+          to="/mot-de-passe-oublie"
+          className="font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
+        >
+          Mot de passe oublié ?
+        </Link>
+      </div>
 
       <Button type="submit" className="w-full" size="lg" loading={submitting}>
         <span>Se connecter à l’espace CRM</span>

@@ -57,6 +57,12 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+:root[lang='ar'],
+[lang='ar'] {
+  --font-display: 'Cairo', 'Noto Sans Arabic', 'Sora', system-ui, sans-serif;
+  --font-sans: 'Cairo', 'Noto Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
 .dark {
   --bg-canvas: #070c18;
   --bg-surface: #0e1629;

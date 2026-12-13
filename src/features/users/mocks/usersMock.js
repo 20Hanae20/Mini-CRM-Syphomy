@@ -3,7 +3,7 @@ import { simulateLatency, throwMockError } from '../../../shared/api/httpClient.
 import { ROLES, STAGE_IDS } from '../../../shared/theme/tokens.js';
 import { computeLeadScore } from '../../../shared/utils/pipelineRules.js';
 import { normalizePhoneMA, validatePassword } from '../../../shared/utils/validators.js';
-import { registerMockPassword } from '../../auth/mocks/authMock.js';
+import { registerMockPassword, removeMockPassword } from '../../auth/mocks/authMock.js';
 
 function appendAudit(db, actor, action, entityType, entityId, entityLabel, before, after) {
   db.auditLogs.unshift({
@@ -112,8 +112,16 @@ export async function mockToggleUserStatus(id, isActive, actor) {
   if (actor?.id === id && !isActive) {
     throwMockError(422, 'Vous ne pouvez pas désactiver votre propre compte administrateur.');
   }
-  const before = { isActive: db.users[idx].isActive };
-  db.users[idx] = { ...db.users[idx], isActive };
+  const before = {
+    isActive: db.users[idx].isActive,
+    approvalStatus: db.users[idx].approvalStatus || null,
+  };
+  const nextApprovalStatus = isActive ? 'ACTIVE' : 'DISABLED';
+  db.users[idx] = {
+    ...db.users[idx],
+    isActive,
+    approvalStatus: nextApprovalStatus,
+  };
   appendAudit(
     db,
     actor,
@@ -122,10 +130,41 @@ export async function mockToggleUserStatus(id, isActive, actor) {
     id,
     `${db.users[idx].firstName} ${db.users[idx].lastName}`,
     before,
-    { isActive },
+    { isActive, approvalStatus: nextApprovalStatus },
   );
   saveMockDb(db);
   return db.users[idx];
+}
+
+export async function mockRejectPendingUser(id, actor) {
+  await simulateLatency(110);
+  if (actor && actor.role !== ROLES.ADMIN) {
+    throwMockError(403, 'Action réservée aux administrateurs.');
+  }
+  const db = getMockDb();
+  const idx = db.users.findIndex((u) => u.id === id);
+  if (idx === -1) throwMockError(404, 'Utilisateur introuvable.');
+
+  const target = db.users[idx];
+  const isPending = !target.isActive && (target.approvalStatus === 'PENDING' || target.status === 'PENDING');
+  if (!isPending) {
+    throwMockError(422, 'Seule une demande d’inscription en attente peut être refusée.');
+  }
+
+  db.users.splice(idx, 1);
+  removeMockPassword(target.email);
+  appendAudit(
+    db,
+    actor,
+    'REFUS_INSCRIPTION',
+    'USER',
+    target.id,
+    `${target.firstName} ${target.lastName}`,
+    { email: target.email, approvalStatus: 'PENDING' },
+    null,
+  );
+  saveMockDb(db);
+  return { rejected: true, id };
 }
 
 export async function mockReassignUserLeads(fromUserId, toUserId, actor) {

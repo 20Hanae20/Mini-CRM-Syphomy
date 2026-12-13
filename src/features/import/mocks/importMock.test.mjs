@@ -33,7 +33,7 @@ describe('importMock & publicFormMock rules', () => {
     assert.equal(report.errors[1].line, 4);
   });
 
-  it('silently accepts honeypot bot submissions, sets default estimatedAmount to 0 and enforces 429 after 10/min', async () => {
+  it('silently accepts honeypot bot submissions, leaves estimatedAmount null by default and enforces 429 after 10/min', async () => {
     const botRes = await mockSubmitPublicLead({
       firstName: 'Bot',
       lastName: 'Spam',
@@ -58,7 +58,8 @@ describe('importMock & publicFormMock rules', () => {
     const db = getMockDb();
     const createdLead = db.leads.find((l) => l.email === 'samira0@entreprise.ma');
     assert.ok(createdLead);
-    assert.equal(createdLead.estimatedAmount, 0);
+    assert.equal(createdLead.estimatedAmount, null);
+    assert.ok(createdLead.consentAt);
 
     await assert.rejects(
       () =>

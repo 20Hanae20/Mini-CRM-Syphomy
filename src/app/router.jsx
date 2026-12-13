@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { assignmentRoutes } from '../features/assignment/index.js';
 import { auditRoutes } from '../features/audit/index.js';
-import { authRoutes } from '../features/auth/index.js';
+import { authRoutes, ProfilePage } from '../features/auth/index.js';
 import { dashboardRoutes } from '../features/dashboard/index.js';
 import { importRoutes } from '../features/import/index.js';
 import { leadsRoutes } from '../features/leads/index.js';
@@ -51,6 +51,10 @@ export const router = createBrowserRouter([
       ...leadsRoutes,
       ...pipelineRoutes,
       ...tasksRoutes,
+      {
+        path: '/profil',
+        element: <ProfilePage />,
+      },
       ...wrapAdminRoutes([...usersRoutes, ...assignmentRoutes, ...auditRoutes, ...importRoutes]),
       ...(isV2Enabled ? wrapAdminRoutes(v2Routes) : []),
     ],

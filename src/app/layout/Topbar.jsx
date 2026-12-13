@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Bell, CheckCheck, LogOut, Menu, Moon, Search, Sun } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Bell, CheckCheck, LogOut, Menu, Moon, Search, Sun, User } from 'lucide-react';
 import { useAuth } from '../../features/auth/index.js';
 import { notificationsService } from '../../features/notifications/index.js';
 import { ROLES } from '../../shared/theme/tokens.js';
@@ -234,6 +234,14 @@ export function Topbar({ onOpenMobileMenu, onOpenSearch }) {
                 </p>
                 <p className="text-[11px] text-[var(--text-muted)] truncate">{user?.email}</p>
               </div>
+              <Link
+                to="/profil"
+                onClick={() => setProfileOpen(false)}
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] transition-colors mb-0.5"
+              >
+                <User className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Mon profil</span>
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}

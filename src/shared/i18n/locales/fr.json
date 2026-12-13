@@ -1,0 +1,96 @@
+{
+  "contact": {
+    "brand": "AtlasCRM",
+    "languages": {
+      "fr": "FR",
+      "ar": "AR",
+      "en": "EN"
+    },
+    "header": {
+      "teamLogin": "Connexion équipe",
+      "languageSwitcher": "Choix de la langue",
+      "enableLightTheme": "Activer le thème clair",
+      "enableDarkTheme": "Activer le thème sombre"
+    },
+    "aside": {
+      "kicker": "Contact · Maroc",
+      "title": "Une réponse claire et rapide",
+      "description": "Partagez vos coordonnées et quelques précisions sur votre attente. Un conseiller vous recontacte rapidement aux horaires d’ouverture.",
+      "privacy": "Vos informations restent confidentielles (loi 09-08)."
+    },
+    "form": {
+      "title": "Parlez-nous de votre besoin",
+      "requiredHint": "Les champs marqués * sont obligatoires.",
+      "honeypotLabel": "Site web (laisser vide)"
+    },
+    "fields": {
+      "firstName": {
+        "label": "Prénom *",
+        "placeholder": "Ex. Yasmine"
+      },
+      "lastName": {
+        "label": "Nom *",
+        "placeholder": "Ex. Benali"
+      },
+      "email": {
+        "label": "Adresse email *",
+        "placeholder": "nom@entreprise.ma"
+      },
+      "phone": {
+        "label": "Téléphone (facultatif)",
+        "placeholder": "+212 6 61 23 45 67"
+      },
+      "company": {
+        "label": "Entreprise (facultatif)",
+        "placeholder": "Nom de votre entreprise"
+      },
+      "city": {
+        "label": "Ville",
+        "placeholder": "Choisir une ville"
+      },
+      "need": {
+        "label": "Votre besoin",
+        "placeholder": "Votre message...",
+        "hint": "Décrivez en quelques mots ce que vous recherchez"
+      },
+      "consent": {
+        "prefix": "J’accepte que mes informations soient utilisées pour me recontacter suite à ma demande, conformément à la ",
+        "law": "loi 09-08",
+        "suffix": ". *"
+      }
+    },
+    "cities": {
+      "Casablanca": "Casablanca",
+      "Rabat": "Rabat",
+      "Marrakech": "Marrakech",
+      "Tanger": "Tanger",
+      "Agadir": "Agadir",
+      "Fès": "Fès",
+      "Meknès": "Meknès",
+      "Oujda": "Oujda",
+      "Kénitra": "Kénitra",
+      "Autre": "Autre"
+    },
+    "actions": {
+      "submit": "Envoyer ma demande",
+      "submitting": "Envoi en cours..."
+    },
+    "errors": {
+      "firstNameRequired": "Veuillez saisir votre prénom.",
+      "lastNameRequired": "Veuillez saisir votre nom.",
+      "emailRequired": "Veuillez saisir votre adresse email.",
+      "emailInvalid": "Veuillez saisir une adresse email valide.",
+      "phoneInvalid": "Numéro marocain attendu (ex. +212 6 61 23 45 67 ou 06 61 23 45 67).",
+      "consentRequired": "Votre accord est nécessaire pour envoyer cette demande.",
+      "rateLimited": "Trop de demandes envoyées en peu de temps. Merci de patienter une minute avant de réessayer.",
+      "validationFailed": "Merci de vérifier les informations saisies.",
+      "submitFailed": "Impossible d’envoyer votre demande pour le moment."
+    },
+    "confirmation": {
+      "title": "Merci, votre demande a bien été envoyée",
+      "message": "Votre demande a bien été envoyée. Un conseiller vous recontactera prochainement.",
+      "referenceLabel": "Référence :",
+      "sendAnother": "Envoyer une autre demande"
+    }
+  }
+}

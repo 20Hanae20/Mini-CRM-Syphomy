@@ -13,6 +13,10 @@ export function resetPublicFormRateLimit() {
   submissionTimestamps = [];
 }
 
+function makeUniqueId(prefix) {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
 export async function mockSubmitPublicLead(payload) {
   await simulateLatency(140);
 
@@ -21,7 +25,7 @@ export async function mockSubmitPublicLead(payload) {
     return {
       accepted: true,
       reference: `DEM-${Date.now().toString().slice(-6)}`,
-      message: 'Votre demande a bien été enregistrée. Un conseiller vous recontactera sous peu.',
+      message: 'Votre demande a bien été envoyée. Un conseiller vous recontactera prochainement.',
     };
   }
 
@@ -41,7 +45,7 @@ export async function mockSubmitPublicLead(payload) {
   const company = String(payload?.company || '').trim();
   const email = String(payload?.email || '').trim().toLowerCase();
   const phoneRaw = String(payload?.phone || '').trim();
-  const city = String(payload?.city || '').trim() || 'Casablanca';
+  const city = String(payload?.city || '').trim();
   const notes = String(payload?.notes || '').trim();
   const consentCndp = Boolean(payload?.consentCndp);
 
@@ -49,7 +53,7 @@ export async function mockSubmitPublicLead(payload) {
     throwMockError(422, 'Veuillez renseigner votre prénom et votre nom.');
   }
   if (!isValidEmail(email)) {
-    throwMockError(422, 'Veuillez saisir une adresse email professionnelle valide.');
+    throwMockError(422, 'Veuillez saisir une adresse email valide.');
   }
   if (phoneRaw && !isValidPhoneMA(phoneRaw)) {
     throwMockError(422, 'Le numéro de téléphone doit être au format marocain (+212 6/7/5...).');
@@ -57,14 +61,14 @@ export async function mockSubmitPublicLead(payload) {
   if (!consentCndp) {
     throwMockError(
       422,
-      'Le consentement CNDP (loi 09-08) est requis pour transmettre votre demande.',
+      'Votre accord pour le traitement de vos données est nécessaire pour envoyer la demande.',
     );
   }
 
   const normalizedPhone = phoneRaw ? normalizePhoneMA(phoneRaw) : '';
   const db = getMockDb();
 
-  // Déduplication silencieuse : aucune fuite d'information si le contact existe déjà
+  // Contact déjà connu : ajoute une note au lead existant sans fuite d'information
   const existingIdx = db.leads.findIndex(
     (l) =>
       !l.isAnonymized &&
@@ -76,32 +80,40 @@ export async function mockSubmitPublicLead(payload) {
 
   if (existingIdx !== -1) {
     const existing = db.leads[existingIdx];
-    const appendedNote = notes
-      ? `${existing.notes ? `${existing.notes}\n` : ''}[Web-to-Lead ${nowIso.slice(0, 10)}] ${notes}`
-      : existing.notes;
+    const noteEntry = `[Demande web ${nowIso.slice(0, 10)}] ${
+      notes || 'Nouvelle prise de contact depuis le formulaire.'
+    }`;
+    const appendedNote = existing.notes ? `${existing.notes}\n${noteEntry}` : noteEntry;
+
     db.leads[existingIdx] = {
       ...existing,
       notes: appendedNote,
+      consentCndp: true,
+      consentAt: nowIso,
       lastActivityAt: nowIso,
       updatedAt: nowIso,
       version: (existing.version || 1) + 1,
     };
     db.interactions.unshift({
-      id: `int-${Date.now()}`,
+      id: makeUniqueId('int'),
       leadId: existing.id,
       userId: existing.assigneeId || 'usr-1',
       type: 'NOTE',
       direction: 'INBOUND',
-      summary: `Nouvelle demande via le formulaire public Web-to-Lead${notes ? ` : ${notes}` : '.'}`,
+      summary: `Nouvelle demande via le formulaire de contact${notes ? ` : ${notes}` : '.'}`,
       createdAt: nowIso,
     });
     saveMockDb(db);
   } else {
     const mode = db.settings?.assignmentMode || ASSIGNMENT_MODES.ROUND_ROBIN;
     const assigneeId = mode === ASSIGNMENT_MODES.MANUAL ? null : pickNextAssignee(db, mode);
+    const hasExplicitAmount =
+      payload?.estimatedAmount !== undefined &&
+      payload?.estimatedAmount !== null &&
+      payload?.estimatedAmount !== '';
 
     const newLead = {
-      id: `lead-${Date.now()}`,
+      id: makeUniqueId('lead'),
       firstName,
       lastName,
       company: company || `${firstName} ${lastName}`,
@@ -110,10 +122,12 @@ export async function mockSubmitPublicLead(payload) {
       city,
       country: 'Maroc',
       source: 'Site web',
-      estimatedAmount: Number(payload?.estimatedAmount || 0),
+      estimatedAmount: hasExplicitAmount ? Number(payload.estimatedAmount) : null,
       stageId: STAGE_IDS.NOUVEAU,
       lostReason: null,
       notes,
+      consentCndp: true,
+      consentAt: nowIso,
       assigneeId,
       version: 1,
       createdAt: nowIso,
@@ -132,12 +146,21 @@ export async function mockSubmitPublicLead(payload) {
 
     db.leads.unshift(newLead);
     if (assigneeId) {
+      db.assignmentHistory.unshift({
+        id: makeUniqueId('ah'),
+        leadId: newLead.id,
+        fromUserId: null,
+        toUserId: assigneeId,
+        assignedBy: null,
+        mode,
+        createdAt: nowIso,
+      });
       db.notifications.unshift({
-        id: `notif-${Date.now()}`,
+        id: makeUniqueId('notif'),
         userId: assigneeId,
         type: 'LEAD_ASSIGNED',
-        title: 'Nouveau lead Web-to-Lead',
-        message: `${newLead.company} (${city}) vous a été assigné automatiquement.`,
+        title: 'Nouvelle demande web reçue',
+        message: `${newLead.company}${city ? ` (${city})` : ''} vous a été assigné automatiquement.`,
         leadId: newLead.id,
         read: false,
         createdAt: nowIso,
@@ -149,6 +172,6 @@ export async function mockSubmitPublicLead(payload) {
   return {
     accepted: true,
     reference: `DEM-${Date.now().toString().slice(-6)}`,
-    message: 'Votre demande a bien été enregistrée. Un conseiller vous recontactera sous peu.',
+    message: 'Votre demande a bien été envoyée. Un conseiller vous recontactera prochainement.',
   };
 }

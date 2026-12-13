@@ -10,6 +10,7 @@ const AuthContext = createContext({
   isAdmin: false,
   login: async () => {},
   logout: async () => {},
+  updateProfile: async () => {},
 });
 
 export function AuthProvider({ children }) {
@@ -53,11 +54,19 @@ export function AuthProvider({ children }) {
     return result.user;
   }, []);
 
+  const updateProfile = useCallback(async (payload) => {
+    const updatedUser = await authService.updateProfile(payload);
+    setUser(updatedUser);
+    return updatedUser;
+  }, []);
+
   const isAuthenticated = Boolean(user);
   const isAdmin = user?.role === ROLES.ADMIN;
 
   return (
-    <AuthContext.Provider value={{ user, loading, isAuthenticated, isAdmin, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, isAuthenticated, isAdmin, login, logout, updateProfile }}
+    >
       {children}
     </AuthContext.Provider>
   );

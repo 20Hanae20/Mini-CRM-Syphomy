@@ -20,7 +20,7 @@ export const Input = forwardRef(function Input(
       <div className="relative flex items-center">
         {leftIcon ? (
           <span
-            className="absolute left-3.5 text-[var(--text-muted)] pointer-events-none"
+            className="absolute start-3.5 text-[var(--text-muted)] pointer-events-none"
             aria-hidden="true"
           >
             {leftIcon}
@@ -32,8 +32,8 @@ export const Input = forwardRef(function Input(
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined}
           className={`w-full h-11 rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border transition-colors duration-150 text-sm ${
-            leftIcon ? 'pl-10' : 'px-3.5'
-          } ${rightAction ? 'pr-11' : 'pr-3.5'} ${
+            leftIcon ? 'ps-10' : 'ps-3.5'
+          } ${rightAction ? 'pe-11' : 'pe-3.5'} ${
             error
               ? 'border-rose-500 focus:border-rose-500'
               : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-indigo-500'
@@ -41,7 +41,7 @@ export const Input = forwardRef(function Input(
           {...props}
         />
         {rightAction ? (
-          <div className="absolute right-2 flex items-center">{rightAction}</div>
+          <div className="absolute end-2 flex items-center">{rightAction}</div>
         ) : null}
       </div>
       {error ? (
