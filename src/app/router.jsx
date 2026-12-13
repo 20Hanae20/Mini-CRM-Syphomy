@@ -4,6 +4,7 @@ import { auditRoutes } from '../features/audit/index.js';
 import { authRoutes, ProfilePage } from '../features/auth/index.js';
 import { dashboardRoutes } from '../features/dashboard/index.js';
 import { importRoutes } from '../features/import/index.js';
+import { landingRoutes } from '../features/landing/index.js';
 import { leadsRoutes } from '../features/leads/index.js';
 import { pipelineRoutes } from '../features/pipeline/index.js';
 import { publicFormRoutes } from '../features/public-form/index.js';
@@ -30,6 +31,7 @@ const wrapAdminRoutes = (routes) =>
   }));
 
 export const router = createBrowserRouter([
+  ...landingRoutes,
   ...authRoutes.map((route) => ({
     ...route,
     element: <PublicOnlyRoute>{route.element}</PublicOnlyRoute>,

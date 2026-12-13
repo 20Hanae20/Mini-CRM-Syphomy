@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, MailCheck, Send, ShieldAlert } from 'lucide-react';
 import { API_MODE } from '../../../shared/api/httpClient.js';
@@ -8,8 +9,9 @@ import { AuthShell } from '../components/AuthShell.jsx';
 import { authService } from '../services/authService.js';
 
 export function ForgotPasswordPage() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
-  const [fieldError, setFieldError] = useState('');
+  const [fieldErrorKey, setFieldErrorKey] = useState('');
   const [serverError, setServerError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
@@ -18,10 +20,10 @@ export function ForgotPasswordPage() {
     e.preventDefault();
     setServerError(null);
     if (!email.trim() || !isValidEmail(email)) {
-      setFieldError('Saisissez une adresse email valide.');
+      setFieldErrorKey('common.validation.emailInvalid');
       return;
     }
-    setFieldError('');
+    setFieldErrorKey('');
     setSubmitting(true);
     try {
       const res = await authService.forgotPassword({ email: email.trim() });
@@ -35,24 +37,27 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      title="Mot de passe oublié"
-      subtitle="Saisissez votre adresse email professionnelle pour recevoir un lien de réinitialisation."
+      title={t('auth.forgotPassword.title')}
+      subtitle={t('auth.forgotPassword.subtitle')}
     >
       {result ? (
         <div className="py-3 space-y-4 text-center">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
             <MailCheck className="w-6 h-6" aria-hidden="true" />
           </div>
-          <p className="text-sm font-medium text-[var(--text-primary)]">{result.message}</p>
+          <p className="text-sm font-medium text-[var(--text-primary)]">
+            {t('auth.forgotPassword.successMessage')}
+          </p>
 
           {API_MODE === 'mock' && result.resetUrl ? (
-            <div className="p-3.5 rounded-xl bg-indigo-500/8 border border-indigo-500/25 text-left space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-indigo-500/8 border border-indigo-500/25 text-start space-y-1.5">
               <p className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
-                Lien de test (mode mock uniquement)
+                {t('auth.forgotPassword.mockLinkTitle')}
               </p>
               <Link
+                dir="ltr"
                 to={result.resetUrl}
-                className="block text-xs font-mono text-indigo-600 dark:text-indigo-400 underline break-all"
+                className="block text-xs font-mono text-indigo-600 dark:text-indigo-400 underline break-all text-left rtl:text-right"
               >
                 {result.resetUrl}
               </Link>
@@ -62,8 +67,8 @@ export function ForgotPasswordPage() {
           <div className="pt-2">
             <Link to="/login">
               <Button variant="secondary" className="w-full">
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                Retour à la connexion
+                <ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+                {t('auth.forgotPassword.backToLogin')}
               </Button>
             </Link>
           </div>
@@ -86,28 +91,36 @@ export function ForgotPasswordPage() {
               )}
               <div className="space-y-0.5">
                 <p className="font-medium">
-                  {serverError.status === 429 ? 'Trop de demandes (429)' : 'Erreur de saisie (422)'}
+                  {serverError.status === 429
+                    ? t('auth.forgotPassword.rateLimitedTitle')
+                    : t('auth.forgotPassword.inputErrorTitle')}
                 </p>
-                <p className="text-xs opacity-90">{serverError.message}</p>
+                <p className="text-xs opacity-90">
+                  {serverError.status === 429
+                    ? t('auth.forgotPassword.rateLimitedMessage')
+                    : serverError.message || t('common.errors.validationFailed')}
+                </p>
               </div>
             </div>
           ) : null}
 
           <Input
-            label="Adresse email professionnelle"
+            dir="ltr"
+            label={t('auth.forgotPassword.emailLabel')}
             type="email"
             name="email"
             autoComplete="email"
-            placeholder="nom@entreprise.ma"
+            placeholder={t('auth.forgotPassword.emailPlaceholder')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            error={fieldError}
+            error={fieldErrorKey ? t(fieldErrorKey) : undefined}
+            className="text-left"
             required
           />
 
           <Button type="submit" className="w-full" size="lg" loading={submitting}>
-            <Send className="w-4 h-4" aria-hidden="true" />
-            <span>Envoyer le lien de réinitialisation</span>
+            <Send className="w-4 h-4 rtl:-scale-x-100" aria-hidden="true" />
+            <span>{t('auth.forgotPassword.submit')}</span>
           </Button>
 
           <div className="pt-2 text-center">
@@ -115,8 +128,8 @@ export function ForgotPasswordPage() {
               to="/login"
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Retour à la connexion</span>
+              <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
+              <span>{t('auth.forgotPassword.backToLogin')}</span>
             </Link>
           </div>
         </form>

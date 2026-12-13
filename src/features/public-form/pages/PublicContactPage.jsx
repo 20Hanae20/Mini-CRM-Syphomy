@@ -1,9 +1,10 @@
-import { lazy, useEffect, useId, useRef, useState } from 'react';
+import { lazy, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Moon, Send, ShieldCheck, Sun } from 'lucide-react';
 import { useTheme } from '../../../app/providers/ThemeProvider.jsx';
-import { SUPPORTED_LANGUAGES } from '../../../shared/i18n/index.js';
+import { getCurrentLanguage, isRtlLanguage } from '../../../shared/i18n/index.js';
+import { LanguageSwitcher } from '../../../shared/i18n/LanguageSwitcher.jsx';
 import { ThreeCanvasShell } from '../../../shared/three/ThreeCanvasShell.jsx';
 import { Button, Input, Select } from '../../../shared/ui/index.js';
 import { isValidEmail, isValidPhoneMA } from '../../../shared/utils/validators.js';
@@ -41,17 +42,13 @@ const VALIDATION_ORDER = ['firstName', 'lastName', 'email', 'phone', 'consentCnd
 
 export function PublicContactPage() {
   const { isDark, toggleTheme } = useTheme();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const needId = useId();
   const needHintId = useId();
   const consentErrorId = useId();
 
-  const currentLang = SUPPORTED_LANGUAGES.includes(i18n.resolvedLanguage)
-    ? i18n.resolvedLanguage
-    : SUPPORTED_LANGUAGES.includes(i18n.language)
-      ? i18n.language
-      : 'fr';
-  const isRtl = currentLang === 'ar';
+  const currentLang = getCurrentLanguage();
+  const isRtl = isRtlLanguage(currentLang);
 
   const [form, setForm] = useState(INITIAL_FORM);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -71,25 +68,6 @@ export function PublicContactPage() {
     email: emailRef,
     phone: phoneRef,
     consentCndp: consentRef,
-  };
-
-  useEffect(() => {
-    const dir = isRtl ? 'rtl' : 'ltr';
-    document.documentElement.setAttribute('dir', dir);
-    document.documentElement.setAttribute('lang', currentLang);
-  }, [currentLang, isRtl]);
-
-  useEffect(() => {
-    return () => {
-      document.documentElement.setAttribute('dir', 'ltr');
-      document.documentElement.setAttribute('lang', 'fr');
-    };
-  }, []);
-
-  const handleLanguageChange = (code) => {
-    if (code !== currentLang) {
-      i18n.changeLanguage(code);
-    }
   };
 
   const updateField = (key, value) => {
@@ -180,30 +158,7 @@ export function PublicContactPage() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
-          <div
-            role="group"
-            aria-label={t('contact.header.languageSwitcher')}
-            className="inline-flex items-center p-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]"
-          >
-            {SUPPORTED_LANGUAGES.map((code) => {
-              const active = currentLang === code;
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => handleLanguageChange(code)}
-                  aria-pressed={active}
-                  className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {t(`contact.languages.${code}`)}
-                </button>
-              );
-            })}
-          </div>
+          <LanguageSwitcher />
 
           <Link
             to="/login"

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 import {
   Activity,
@@ -16,33 +17,35 @@ import {
 import { useAuth } from '../../features/auth/index.js';
 
 const COMMON_LINKS = [
-  { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
-  { to: '/leads', label: 'Leads', icon: BarChart3 },
-  { to: '/pipeline', label: 'Pipeline Kanban', icon: GitBranch },
-  { to: '/tasks', label: 'Relances & tâches', icon: Clock },
+  { to: '/', labelKey: 'dashboard', icon: LayoutDashboard, end: true },
+  { to: '/leads', labelKey: 'leads', icon: BarChart3 },
+  { to: '/pipeline', labelKey: 'pipeline', icon: GitBranch },
+  { to: '/tasks', labelKey: 'tasks', icon: Clock },
 ];
 
 const ADMIN_LINKS = [
-  { to: '/admin/users', label: 'Utilisateurs', icon: Users },
-  { to: '/admin/assignment', label: 'Assignation', icon: ShieldCheck },
-  { to: '/admin/import', label: 'Import CSV', icon: FileSpreadsheet },
-  { to: '/admin/audit', label: 'Journal d’audit', icon: Activity },
-  { to: '/admin/settings', label: 'Paramètres', icon: Settings },
+  { to: '/admin/users', labelKey: 'users', icon: Users },
+  { to: '/admin/assignment', labelKey: 'assignment', icon: ShieldCheck },
+  { to: '/admin/import', labelKey: 'import', icon: FileSpreadsheet },
+  { to: '/admin/audit', labelKey: 'audit', icon: Activity },
+  { to: '/admin/settings', labelKey: 'settings', icon: Settings },
 ];
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
   const { isAdmin } = useAuth();
+  const { t } = useTranslation();
 
   const renderLinks = (items) =>
     items.map((item) => {
       const Icon = item.icon;
+      const label = t(`layout.sidebar.links.${item.labelKey}`);
       return (
         <NavLink
           key={item.to}
           to={item.to}
           end={item.end}
           onClick={onCloseMobile}
-          title={collapsed ? item.label : undefined}
+          title={collapsed ? label : undefined}
           className={({ isActive }) =>
             `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 whitespace-nowrap ${
               isActive
@@ -52,7 +55,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
           }
         >
           <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-          {!collapsed ? <span className="truncate">{item.label}</span> : null}
+          {!collapsed ? <span className="truncate">{label}</span> : null}
         </NavLink>
       );
     });
@@ -70,25 +73,28 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
           </div>
           {!collapsed ? (
             <span className="font-display font-semibold text-base tracking-tight text-[var(--text-primary)] truncate">
-              AtlasCRM
+              {t('common.brand')}
             </span>
           ) : null}
         </div>
         <button
           type="button"
           onClick={onCloseMobile}
-          aria-label="Fermer le menu"
+          aria-label={t('layout.sidebar.closeMenu')}
           className="lg:hidden p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <nav aria-label="Navigation principale" className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+      <nav
+        aria-label={t('layout.sidebar.navAriaLabel')}
+        className="flex-1 overflow-y-auto px-3 py-4 space-y-6"
+      >
         <div className="space-y-1">
           {!collapsed ? (
             <p className="px-3 pb-1 text-[11px] font-semibold text-[var(--text-muted)]">
-              Activité commerciale
+              {t('layout.sidebar.sections.sales')}
             </p>
           ) : null}
           {renderLinks(COMMON_LINKS)}
@@ -98,7 +104,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
           <div className="space-y-1 pt-3 border-t border-[var(--border-subtle)]">
             {!collapsed ? (
               <p className="px-3 pb-1 text-[11px] font-semibold text-[var(--text-muted)]">
-                Administration
+                {t('layout.sidebar.sections.admin')}
               </p>
             ) : null}
             {renderLinks(ADMIN_LINKS)}
@@ -112,16 +118,20 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
             to="/contact"
             className="text-xs font-medium text-[var(--text-muted)] hover:text-indigo-600 dark:hover:text-indigo-400 truncate px-2 py-1.5"
           >
-            Formulaire public (/contact)
+            {t('layout.sidebar.publicFormLink')}
           </NavLink>
         ) : null}
         <button
           type="button"
           onClick={onToggleCollapse}
-          aria-label={collapsed ? 'Déplier la barre latérale' : 'Replier la barre latérale'}
+          aria-label={collapsed ? t('layout.sidebar.expand') : t('layout.sidebar.collapse')}
           className="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] transition-colors cursor-pointer shrink-0"
         >
-          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          {collapsed ? (
+            <ChevronRight className="w-4 h-4 rtl:rotate-180" />
+          ) : (
+            <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
+          )}
         </button>
       </div>
     </div>
@@ -131,7 +141,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
     <>
       {/* Desktop sidebar */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen surface-glass border-r border-[var(--border-subtle)] transition-all duration-200 z-20 ${
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen surface-glass border-e border-[var(--border-subtle)] transition-all duration-200 z-20 ${
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
@@ -144,13 +154,13 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
           className="fixed inset-0 z-50 lg:hidden flex"
           role="dialog"
           aria-modal="true"
-          aria-label="Menu de navigation"
+          aria-label={t('layout.sidebar.mobileNavAriaLabel')}
         >
           <div
             className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
             onClick={onCloseMobile}
           />
-          <aside className="relative w-72 max-w-[82vw] h-full surface-glass border-r border-[var(--border-subtle)] shadow-2xl z-10">
+          <aside className="relative w-72 max-w-[82vw] h-full surface-glass border-e border-[var(--border-subtle)] shadow-2xl z-10">
             {navContent}
           </aside>
         </div>

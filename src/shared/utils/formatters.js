@@ -1,47 +1,65 @@
+import i18n, { getCurrentLanguage } from '../i18n/index.js';
+
 export const MOROCCO_TIMEZONE = 'Africa/Casablanca';
 
+const INTL_LOCALE_MAP = {
+  fr: 'fr-MA',
+  ar: 'ar-MA',
+  en: 'en-GB',
+};
+
+export function getActiveIntlLocale(langOverride) {
+  const lang = langOverride || getCurrentLanguage() || i18n.language || 'fr';
+  return INTL_LOCALE_MAP[lang] || 'fr-MA';
+}
+
 /**
- * Formate un montant en Dirham marocain (MAD) avec séparateurs français.
+ * Formate un montant en Dirham marocain (MAD) selon la langue active.
  * @param {number|string|null|undefined} amount
  * @returns {string}
  */
-export function formatMAD(amount) {
+export function formatMAD(amount, langOverride) {
   const num = Number(amount);
   if (!Number.isFinite(num)) return '0 MAD';
-  return `${new Intl.NumberFormat('fr-MA', {
+  return `${new Intl.NumberFormat(getActiveIntlLocale(langOverride), {
     maximumFractionDigits: 0,
   }).format(Math.round(num))} MAD`;
 }
 
 /**
- * Formate un nombre entier ou décimal avec séparateurs français.
+ * Formate un nombre entier ou décimal selon la langue active.
  */
-export function formatNumber(value, decimals = 0) {
+export function formatNumber(value, decimals = 0, langOverride) {
   const num = Number(value);
   if (!Number.isFinite(num)) return '0';
-  return new Intl.NumberFormat('fr-MA', {
+  return new Intl.NumberFormat(getActiveIntlLocale(langOverride), {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).format(num);
 }
 
 /**
- * Formate un pourcentage proprement.
+ * Formate un pourcentage proprement selon la langue active.
  */
-export function formatPercent(value, decimals = 1) {
+export function formatPercent(value, decimals = 1, langOverride) {
   const num = Number(value);
-  if (!Number.isFinite(num)) return '0 %';
-  return `${num.toFixed(decimals).replace('.', ',')} %`;
+  const lang = langOverride || getCurrentLanguage();
+  if (!Number.isFinite(num)) return lang === 'en' ? '0%' : '0 %';
+  const formatted = new Intl.NumberFormat(getActiveIntlLocale(lang), {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(num);
+  return lang === 'en' ? `${formatted}%` : `${formatted} %`;
 }
 
 /**
- * Formate une date ISO UTC à l'heure du Maroc (Africa/Casablanca).
+ * Formate une date ISO UTC à l'heure du Maroc (Africa/Casablanca) selon la langue active.
  */
-export function formatDateCasablanca(isoString, options = {}) {
+export function formatDateCasablanca(isoString, options = {}, langOverride) {
   if (!isoString) return '—';
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('fr-MA', {
+  return new Intl.DateTimeFormat(getActiveIntlLocale(langOverride), {
     timeZone: MOROCCO_TIMEZONE,
     day: '2-digit',
     month: 'short',
@@ -51,13 +69,13 @@ export function formatDateCasablanca(isoString, options = {}) {
 }
 
 /**
- * Formate une date et heure à l'heure du Maroc (Africa/Casablanca).
+ * Formate une date et heure à l'heure du Maroc (Africa/Casablanca) selon la langue active.
  */
-export function formatDateTimeCasablanca(isoString) {
+export function formatDateTimeCasablanca(isoString, langOverride) {
   if (!isoString) return '—';
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('fr-MA', {
+  return new Intl.DateTimeFormat(getActiveIntlLocale(langOverride), {
     timeZone: MOROCCO_TIMEZONE,
     day: '2-digit',
     month: 'short',

@@ -18,6 +18,9 @@ export function ProtectedRoute({ children }) {
   }
 
   if (!isAuthenticated) {
+    if (location.pathname === '/') {
+      return <Navigate to="/accueil" replace />;
+    }
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

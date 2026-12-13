@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 
 const FOCUSABLE_SELECTOR = [
@@ -11,6 +12,7 @@ const FOCUSABLE_SELECTOR = [
 ].join(', ');
 
 export function Modal({ open, onClose, title, description, children, maxWidth = 'max-w-lg' }) {
+  const { t } = useTranslation();
   const panelRef = useRef(null);
   const previousFocusRef = useRef(null);
 
@@ -109,7 +111,7 @@ export function Modal({ open, onClose, title, description, children, maxWidth = 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fermer la fenêtre"
+            aria-label={t('common.actions.closeWindow')}
             className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />

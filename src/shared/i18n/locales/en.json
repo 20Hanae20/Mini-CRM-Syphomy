@@ -92,5 +92,520 @@
       "referenceLabel": "Reference:",
       "sendAnother": "Send another request"
     }
+  },
+  "common": {
+    "brand": "AtlasCRM",
+    "languages": {
+      "switcherLabel": "Language selection",
+      "fr": "FR",
+      "ar": "AR",
+      "en": "EN"
+    },
+    "theme": {
+      "enableLight": "Switch to light theme",
+      "enableDark": "Switch to dark theme",
+      "switchToLight": "Switch to light theme",
+      "switchToDark": "Switch to dark theme"
+    },
+    "roles": {
+      "ROLE_ADMIN": "Administrator",
+      "ROLE_COMMERCIAL": "Sales rep"
+    },
+    "stages": {
+      "NOUVEAU": "New",
+      "CONTACTE": "Contacted",
+      "QUALIFICATION": "Qualification",
+      "PROPOSITION": "Proposal / Quote",
+      "GAGNE": "Won",
+      "PERDU": "Lost"
+    },
+    "toasts": {
+      "success": "Success",
+      "error": "Error",
+      "info": "Information"
+    },
+    "actions": {
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "retry": "Retry",
+      "closeWindow": "Close dialog",
+      "closeNotification": "Close notification",
+      "show": "Show",
+      "hide": "Hide"
+    },
+    "states": {
+      "confirmTitle": "Confirm action",
+      "errorTitle": "Unable to load data",
+      "errorMessage": "A technical error occurred while loading.",
+      "emptyTitle": "No items yet",
+      "emptyDescription": "Start by creating an entry or adjust your search filters."
+    },
+    "validation": {
+      "firstNameRequired": "First name is required.",
+      "lastNameRequired": "Last name is required.",
+      "emailRequired": "Email address is required.",
+      "emailInvalid": "Please enter a valid email address.",
+      "passwordRequired": "Password is required.",
+      "passwordMinLength": "At least 8 characters required.",
+      "passwordUppercase": "At least one uppercase letter required.",
+      "passwordDigit": "At least one number required.",
+      "passwordConfirmMismatch": "Password confirmation does not match.",
+      "currentPasswordRequired": "Current password is required."
+    },
+    "errors": {
+      "rateLimited": "Too many attempts. Please wait one minute before trying again.",
+      "validationFailed": "Please check the entered details.",
+      "unexpected": "An error occurred. Please try again."
+    }
+  },
+  "layout": {
+    "sidebar": {
+      "closeMenu": "Close menu",
+      "navAriaLabel": "Main navigation",
+      "mobileNavAriaLabel": "Navigation menu",
+      "sections": {
+        "sales": "Sales activity",
+        "admin": "Administration"
+      },
+      "links": {
+        "dashboard": "Dashboard",
+        "leads": "Leads",
+        "pipeline": "Kanban Pipeline",
+        "tasks": "Follow-ups & Tasks",
+        "users": "Users",
+        "assignment": "Assignment",
+        "import": "CSV Import",
+        "audit": "Audit Log",
+        "settings": "Settings"
+      },
+      "publicFormLink": "Public form (/contact)",
+      "collapse": "Collapse sidebar",
+      "expand": "Expand sidebar"
+    },
+    "topbar": {
+      "openMobileMenu": "Open navigation menu",
+      "searchPlaceholder": "Search a lead...",
+      "searchShortcut": "Ctrl+K",
+      "notificationsAria": "Notifications ({{count}} unread)",
+      "notificationsTitle": "Notifications",
+      "markAllRead": "Mark all as read",
+      "noNotifications": "No recent notifications.",
+      "newBadge": "New",
+      "loadNotificationsError": "Unable to load notifications.",
+      "markReadError": "Unable to update notification.",
+      "markAllReadSuccess": "All notifications have been marked as read.",
+      "markAllReadError": "Unable to mark notifications as read.",
+      "profileMenuAria": "User profile menu",
+      "myProfile": "My profile",
+      "logout": "Sign out",
+      "logoutSuccess": "You have been signed out."
+    },
+    "commandPalette": {
+      "title": "Global search",
+      "description": "Quickly jump to a Moroccan lead or any CRM screen.",
+      "inputPlaceholder": "Name, company, city (Casablanca, Rabat...), screen...",
+      "inputAria": "Search in CRM",
+      "searching": "Searching leads...",
+      "searchError": "Unable to search leads.",
+      "leadsHeading": "Leads ({{count}})",
+      "quickNavHeading": "Quick navigation",
+      "emptyResult": "No results for \"{{query}}\".",
+      "routes": {
+        "dashboard": "Dashboard",
+        "leads": "Leads list",
+        "pipeline": "Kanban Pipeline",
+        "tasks": "Follow-ups & Tasks",
+        "users": "Users",
+        "assignment": "Assignment rules",
+        "import": "CSV Import",
+        "audit": "Audit Log",
+        "settings": "Scoring & CNDP settings"
+      }
+    }
+  },
+  "notifications": {
+    "types": {
+      "LEAD_OVERDUE": {
+        "title": "Overdue follow-up"
+      },
+      "FOLLOWUP_TODAY": {
+        "title": "Today's follow-up"
+      },
+      "LEAD_ASSIGNED": {
+        "title": "New lead assigned"
+      }
+    },
+    "seed": {
+      "notif-1": "Atlas Digital Studio (Casablanca) has been waiting for a follow-up since yesterday.",
+      "notif-2": "3 sales follow-ups scheduled today (Casablanca time).",
+      "notif-3": "Casa Fintech (85,000 MAD) automatically assigned to Salma El Fassi.",
+      "notif-4": "Atlas Digital Studio was assigned to you via round-robin.",
+      "notif-5": "Kech Artisanat Export has not been followed up yet."
+    }
+  },
+  "auth": {
+    "shell": {
+      "heroLine1": "Every lead counts.",
+      "heroLine2": "None get lost.",
+      "heroSubtitle": "Pipeline, follow-ups, and team performance unified in a single workspace.",
+      "footerLeft": "AtlasCRM · SMBs and agencies in Morocco",
+      "publicFormLink": "Public Web-to-Lead form",
+      "footerRight": "Timezone: Africa/Casablanca · Currency: MAD"
+    },
+    "login": {
+      "title": "Sign in to your workspace",
+      "subtitle": "Access your pipeline and daily follow-ups.",
+      "emailLabel": "Work email address",
+      "emailPlaceholder": "name@company.ma",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "••••••••",
+      "passwordHint": "At least 8 characters, including 1 uppercase letter and 1 number.",
+      "showPasswordAria": "Show password",
+      "hidePasswordAria": "Hide password",
+      "createAccount": "Create an account",
+      "forgotPassword": "Forgot password?",
+      "submit": "Sign in to CRM workspace",
+      "demoTitle": "Demo accounts",
+      "welcomeToastTitle": "Signed in",
+      "welcomeToastMessage": "Welcome {{firstName}} {{lastName}}.",
+      "errors": {
+        "rateLimitedTitle": "Access temporarily limited (429)",
+        "inactiveTitle": "Inactive account",
+        "failedTitle": "Sign-in failed (401)",
+        "inactiveMessage": "Account pending approval or disabled.",
+        "rateLockedMessage": "Too many failed attempts (5/5). Account temporarily locked for 60 seconds.",
+        "rateRetryMessage": "Too many failed attempts. Try again in {{seconds}} seconds.",
+        "invalidCredentialsMessage": "Invalid credentials. Attempt {{used}} of {{max}}.",
+        "genericFailed": "Invalid credentials."
+      }
+    },
+    "register": {
+      "title": "Create a sales account",
+      "subtitle": "Enter your details to request access to AtlasCRM.",
+      "successTitle": "Request submitted",
+      "successMessage": "Your request must be approved by an administrator.",
+      "backToLogin": "Back to sign in",
+      "rateLimitedTitle": "Too many requests (429)",
+      "invalidDataTitle": "Invalid details (422)",
+      "firstNameLabel": "First name",
+      "firstNamePlaceholder": "e.g. Salma",
+      "lastNameLabel": "Last name",
+      "lastNamePlaceholder": "e.g. El Fassi",
+      "emailLabel": "Work email address",
+      "emailPlaceholder": "name@company.ma",
+      "passwordLabel": "Password",
+      "passwordHint": "At least 8 characters, including 1 uppercase letter and 1 number.",
+      "confirmPasswordLabel": "Confirm password",
+      "submit": "Create my account",
+      "alreadyHaveAccount": "Already have an account? Sign in",
+      "rateLimitedMessage": "Too many registration requests. Please wait one minute."
+    },
+    "forgotPassword": {
+      "title": "Forgot password",
+      "subtitle": "Enter your work email address to receive a reset link.",
+      "mockLinkTitle": "Test link (mock mode only)",
+      "backToLogin": "Back to sign in",
+      "rateLimitedTitle": "Too many requests (429)",
+      "inputErrorTitle": "Input error (422)",
+      "emailLabel": "Work email address",
+      "emailPlaceholder": "name@company.ma",
+      "submit": "Send reset link",
+      "successMessage": "If this account exists, a link has been sent.",
+      "rateLimitedMessage": "Too many reset requests. Please wait one minute."
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "subtitle": "Choose a new secure password for your AtlasCRM account.",
+      "doneTitle": "Password updated",
+      "doneSubtitle": "Your new password is active. You can now sign in.",
+      "loginButton": "Sign in",
+      "invalidLinkTitle": "Invalid or expired link",
+      "missingOrInvalidLink": "This reset link is missing or no longer valid.",
+      "requestNewLink": "Request a new link",
+      "backToLogin": "Back to sign in",
+      "rateLimitedTitle": "Too many attempts (429)",
+      "rateLimitedMessage": "Too many reset attempts. Please wait one minute.",
+      "newPasswordLabel": "New password",
+      "confirmNewPasswordLabel": "Confirm new password",
+      "passwordHint": "At least 8 characters, including 1 uppercase letter and 1 number.",
+      "submit": "Save new password",
+      "reasons": {
+        "INVALID_TOKEN": "This reset link is invalid or has expired.",
+        "ALREADY_USED": "This reset link has already been used.",
+        "EXPIRED": "This reset link has expired (valid for 30 minutes)."
+      }
+    }
+  },
+  "profile": {
+    "title": "My profile",
+    "subtitle": "Manage your personal details, password, and display preferences.",
+    "account": {
+      "title": "Account details",
+      "subtitle": "Email address and role are managed by the administrator.",
+      "firstNameLabel": "First name",
+      "lastNameLabel": "Last name",
+      "emailLabel": "Email address",
+      "roleLabel": "Role",
+      "readOnlyHint": "Read-only",
+      "saveButton": "Save profile",
+      "updateSuccess": "Profile updated.",
+      "updateError": "Unable to update profile."
+    },
+    "password": {
+      "title": "Change password",
+      "subtitle": "At least 8 characters, including 1 uppercase letter and 1 number.",
+      "currentLabel": "Current password",
+      "newLabel": "New password",
+      "confirmLabel": "Confirm password",
+      "submitButton": "Update password",
+      "updateSuccess": "Password updated successfully.",
+      "updateError": "Unable to update password.",
+      "incorrectCurrent": "Current password is incorrect."
+    },
+    "appearance": {
+      "title": "Interface appearance",
+      "subtitle": "Your preference is saved on this device.",
+      "radioGroupAria": "Theme selection",
+      "lightTitle": "Light theme",
+      "lightSubtitle": "Bright and crisp contrast",
+      "darkTitle": "Dark theme",
+      "darkSubtitle": "Nighttime comfort"
+    }
+  },
+  "pages": {
+    "forbidden": {
+      "code": "Error 403",
+      "title": "Access denied",
+      "description": "Your sales profile does not have the administrator permissions required to view this page.",
+      "backHome": "Back to dashboard"
+    },
+    "notFound": {
+      "code": "Error 404",
+      "title": "Page not found",
+      "description": "The requested address does not exist or has been moved inside your AtlasCRM workspace.",
+      "backHome": "Back to home"
+    }
+  },
+  "landing": {
+    "meta": {
+      "title": "AtlasCRM — Sales pipeline, follow-ups and Law 09-08 intake for SMBs and agencies",
+      "description": "Capture incoming client requests, track your 6-stage pipeline, schedule follow-ups in Africa/Casablanca time, and stay aligned with Law 09-08."
+    },
+    "nav": {
+      "ariaLabel": "Showcase site navigation",
+      "problems": "Problems solved",
+      "features": "Features",
+      "stages": "Pipeline",
+      "previews": "Previews",
+      "audience": "Who it's for",
+      "faq": "FAQ",
+      "teamLogin": "Team login",
+      "contactCta": "Contact us",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "hero": {
+      "eyebrow": "Built for sales teams in Morocco",
+      "titleLine1": "Every lead counts.",
+      "titleLine2": "Not one slips away.",
+      "subtitle": "Centralize incoming client inquiries, guide deals across 6 pipeline stages, and schedule every follow-up in one structured workspace — with Law 09-08 compliant intake forms.",
+      "primaryCta": "Contact us",
+      "secondaryCta": "Team login",
+      "funnelCaption": "6-stage sales pipeline"
+    },
+    "problems": {
+      "kicker": "Why AtlasCRM",
+      "title": "What your team no longer has to deal with",
+      "subtitle": "Move from scattered spreadsheets and untracked chat threads to a sales workflow everyone can follow.",
+      "items": {
+        "lostLeads": {
+          "title": "Scattered incoming requests",
+          "description": "Web inquiries, phone calls, and referrals arrive in a single structured queue instead of getting buried across inboxes."
+        },
+        "forgottenFollowups": {
+          "title": "Forgotten follow-ups",
+          "description": "Every prospect stays paired with a dated next action in Africa/Casablanca time, visible at the start of each workday."
+        },
+        "duplicates": {
+          "title": "Duplicate contacts and records",
+          "description": "Moroccan numbers normalized to +212 and known email addresses are flagged before duplicate entries are created."
+        },
+        "noPipeline": {
+          "title": "No clear pipeline visibility",
+          "description": "See immediately where open proposals stand, which opportunities are hot, and why closed-lost deals were not won."
+        },
+        "noTraceability": {
+          "title": "Unclear history and compliance",
+          "description": "Every touchpoint, stage transition, assignment, and Law 09-08 consent remains timestamped in the audit log."
+        }
+      }
+    },
+    "features": {
+      "kicker": "Features",
+      "title": "The complete prospect cycle, without bloat",
+      "subtitle": "Focused tools to capture demand, qualify quickly, and close reliably.",
+      "items": {
+        "webToLead": {
+          "title": "Public Web-to-Lead form",
+          "description": "Collect client needs on /contact with explicit Law 09-08 consent, spam protection, and automatic note merging for returning contacts."
+        },
+        "kanban": {
+          "title": "Kanban board and filterable list",
+          "description": "Advance leads across 6 clear stages with instant search, city or temperature filters, and amounts in MAD."
+        },
+        "scoring": {
+          "title": "Hot, Warm, and Cold scoring",
+          "description": "Automatically rank priorities by stage, recent engagement, and your configurable budget threshold."
+        },
+        "followups": {
+          "title": "Dated follow-ups and tasks",
+          "description": "Schedule calls, emails, or meetings with visible overdue reminders and one-click completion inside the lead record."
+        },
+        "assignment": {
+          "title": "Balanced team assignment",
+          "description": "Route new leads manually, round-robin, or via load balancing, with immediate notifications to the assigned rep."
+        },
+        "governance": {
+          "title": "CSV import, audit log, and multilingual UI",
+          "description": "Import existing spreadsheets, separate Admin and Sales permissions, anonymize records for CNDP requests, and work in FR, AR (RTL), or EN."
+        }
+      }
+    },
+    "stages": {
+      "kicker": "Pipeline structure",
+      "title": "The 6 pipeline stages",
+      "subtitle": "A single shared flow for leadership and sales reps, from initial inquiry to final outcome.",
+      "ruleNote": "Both « Won » and « Lost » stages store a documented closing reason and can be reopened if a project resumes.",
+      "items": {
+        "NOUVEAU": "Inquiry received from the public form, inbound call, or import, ready for pickup.",
+        "CONTACTE": "First outreach completed by phone, email, or WhatsApp with timestamped history.",
+        "QUALIFICATION": "Need confirmed, budget estimated in MAD, city and timeline clarified.",
+        "PROPOSITION": "Proposal or quote shared with the client and follow-ups scheduled until feedback.",
+        "GAGNE": "Client agreement confirmed; opportunity closed positively in tracking.",
+        "PERDU": "Deal not won with a recorded reason to review patterns and refine proposals."
+      }
+    },
+    "previews": {
+      "kicker": "App previews",
+      "title": "A clear workspace from day one",
+      "subtitle": "Explore key AtlasCRM screens: Kanban board, follow-up queue, and public intake form.",
+      "disclaimer": "Illustrative interface previews — no real client records or promotional claims.",
+      "tabs": {
+        "kanban": "Kanban board",
+        "followups": "Follow-ups & tasks",
+        "webform": "Client form"
+      },
+      "kanbanPreview": {
+        "headerTitle": "Sales pipeline · Kanban view",
+        "headerMeta": "Amounts in MAD · Africa/Casablanca timezone",
+        "sample1Name": "Atelier Dar Al-Amal",
+        "sample1City": "Casablanca",
+        "sample1Source": "Website",
+        "sample2Name": "Cabinet Al-Mizan",
+        "sample2City": "Rabat",
+        "sample2Source": "Referral",
+        "sample3Name": "Boutique Souss Nature",
+        "sample3City": "Agadir",
+        "sample3Source": "WhatsApp Business",
+        "sample4Name": "Studio Nord Digital",
+        "sample4City": "Tangier",
+        "sample4Source": "LinkedIn",
+        "tempHot": "Hot",
+        "tempWarm": "Warm",
+        "tempCold": "Cold"
+      },
+      "followupsPreview": {
+        "headerTitle": "Scheduled follow-ups · Africa/Casablanca",
+        "headerMeta": "Daily priorities by sales rep",
+        "task1Title": "Follow up after sending quote",
+        "task1Meta": "Phone · Casablanca · +212",
+        "task1Status": "To do",
+        "task2Title": "Confirm technical requirements",
+        "task2Meta": "Meeting · Rabat · Qualification",
+        "task2Status": "Scheduled",
+        "task3Title": "Send proposal recap",
+        "task3Meta": "Email · Tangier · Proposal / Quote",
+        "task3Status": "Done"
+      },
+      "webformPreview": {
+        "headerTitle": "Public page /contact · Law 09-08",
+        "headerMeta": "+212 normalization · Anti-spam active",
+        "fieldIdentity": "First name, last name, and email address",
+        "fieldPhone": "Optional phone normalized to +212",
+        "fieldCity": "City (Casablanca, Rabat, Marrakech, Tangier, Other…)",
+        "fieldNeed": "Free-text description of client need",
+        "consentLabel": "Explicit consent captured in compliance with Law 09-08",
+        "ctaText": "Try the form at /contact"
+      }
+    },
+    "audience": {
+      "kicker": "Who it's for",
+      "title": "Designed for three team setups",
+      "subtitle": "Whether you manage field reps or online inquiries, every role gets the right tools without clutter.",
+      "items": {
+        "agencies": {
+          "title": "Service agencies",
+          "focus": "Digital, architecture, consulting, and event agencies",
+          "description": "Collect online project briefs in one place, monitor active quotes, and coordinate follow-ups across account leads."
+        },
+        "smbs": {
+          "title": "SMBs and B2B teams",
+          "focus": "Field sales reps, management, and administration",
+          "description": "Separate administrator controls from individual rep portfolios, route incoming leads automatically, and audit every update."
+        },
+        "minishops": {
+          "title": "Mini-shops and local commerce",
+          "focus": "Quote-based orders, WhatsApp, and local inquiries",
+          "description": "Turn customer messages and /contact submissions into clean lead cards with +212 phone, delivery city, and tracking until confirmation."
+        }
+      }
+    },
+    "faq": {
+      "kicker": "Frequently asked questions",
+      "title": "Practical answers before getting started",
+      "subtitle": "Key details on onboarding, compliance, and day-to-day workflows.",
+      "items": {
+        "q1": {
+          "question": "How do prospective clients reach us from the showcase site?",
+          "answer": "The « Contact us » button opens the public /contact form. Every valid submission creates a lead or appends a note to an existing contact with the consent timestamp."
+        },
+        "q2": {
+          "question": "How is Law 09-08 compliance handled?",
+          "answer": "The public form captures explicit, timestamped consent before submission. Inside the CRM, AtlasCRM logs operations in the audit trail and supports CNDP record anonymization upon request."
+        },
+        "q3": {
+          "question": "Which languages and local formats are supported?",
+          "answer": "The interface runs in French, Arabic with full RTL layout, and English. Phone numbers normalize to +212, dates use the Africa/Casablanca timezone, and amounts use MAD."
+        },
+        "q4": {
+          "question": "Can a sales rep view a colleague's leads?",
+          "answer": "No. Sales reps only access leads assigned to them and cannot delete leads or change global settings, which are reserved for administrators."
+        },
+        "q5": {
+          "question": "How does a team member sign in to the CRM workspace?",
+          "answer": "From « Team login » (/login), active users open their workspace. New team members can submit an account request on /inscription for administrator approval."
+        }
+      }
+    },
+    "cta": {
+      "title": "Organize your sales follow-up starting today",
+      "subtitle": "Send an inquiry through the public form or connect your team to the AtlasCRM workspace.",
+      "primaryCta": "Contact us",
+      "secondaryCta": "Team login"
+    },
+    "footer": {
+      "brand": "AtlasCRM",
+      "summary": "Lead management, 6-stage pipeline, and follow-up tracking for agencies, SMBs, and mini-shops.",
+      "law0908Title": "Personal data protection — Law 09-08",
+      "law0908Text": "Data collected through the public /contact form requires explicit consent and is processed solely for commercial follow-up, in compliance with Moroccan Law No. 09-08 on the protection of individuals with regard to personal data processing.",
+      "timezoneNote": "Timezone: Africa/Casablanca · Currency: MAD",
+      "linksTitle": "Quick links",
+      "links": {
+        "home": "Home",
+        "contact": "Contact form",
+        "login": "Team login"
+      },
+      "copyright": "AtlasCRM · Structured sales tracking"
+    }
   }
 }

@@ -92,5 +92,520 @@
       "referenceLabel": "Référence :",
       "sendAnother": "Envoyer une autre demande"
     }
+  },
+  "common": {
+    "brand": "AtlasCRM",
+    "languages": {
+      "switcherLabel": "Choix de la langue",
+      "fr": "FR",
+      "ar": "AR",
+      "en": "EN"
+    },
+    "theme": {
+      "enableLight": "Activer le thème clair",
+      "enableDark": "Activer le thème sombre",
+      "switchToLight": "Passer au thème clair",
+      "switchToDark": "Passer au thème sombre"
+    },
+    "roles": {
+      "ROLE_ADMIN": "Administrateur",
+      "ROLE_COMMERCIAL": "Commercial"
+    },
+    "stages": {
+      "NOUVEAU": "Nouveau",
+      "CONTACTE": "Contacté",
+      "QUALIFICATION": "Qualification",
+      "PROPOSITION": "Proposition / Devis",
+      "GAGNE": "Gagné",
+      "PERDU": "Perdu"
+    },
+    "toasts": {
+      "success": "Succès",
+      "error": "Erreur",
+      "info": "Information"
+    },
+    "actions": {
+      "confirm": "Confirmer",
+      "cancel": "Annuler",
+      "retry": "Réessayer",
+      "closeWindow": "Fermer la fenêtre",
+      "closeNotification": "Fermer la notification",
+      "show": "Afficher",
+      "hide": "Masquer"
+    },
+    "states": {
+      "confirmTitle": "Confirmer l’action",
+      "errorTitle": "Impossible de charger les données",
+      "errorMessage": "Une erreur technique est survenue lors du chargement.",
+      "emptyTitle": "Aucun élément pour le moment",
+      "emptyDescription": "Commencez par créer une entrée ou ajustez vos filtres de recherche."
+    },
+    "validation": {
+      "firstNameRequired": "Le prénom est requis.",
+      "lastNameRequired": "Le nom est requis.",
+      "emailRequired": "L’adresse email est requise.",
+      "emailInvalid": "Saisissez une adresse email valide.",
+      "passwordRequired": "Le mot de passe est requis.",
+      "passwordMinLength": "Au moins 8 caractères requis.",
+      "passwordUppercase": "Au moins une lettre majuscule requise.",
+      "passwordDigit": "Au moins un chiffre requis.",
+      "passwordConfirmMismatch": "La confirmation du mot de passe ne correspond pas.",
+      "currentPasswordRequired": "Le mot de passe actuel est requis."
+    },
+    "errors": {
+      "rateLimited": "Trop de tentatives. Merci de patienter une minute avant de réessayer.",
+      "validationFailed": "Merci de vérifier les informations saisies.",
+      "unexpected": "Une erreur est survenue. Veuillez réessayer."
+    }
+  },
+  "layout": {
+    "sidebar": {
+      "closeMenu": "Fermer le menu",
+      "navAriaLabel": "Navigation principale",
+      "mobileNavAriaLabel": "Menu de navigation",
+      "sections": {
+        "sales": "Activité commerciale",
+        "admin": "Administration"
+      },
+      "links": {
+        "dashboard": "Tableau de bord",
+        "leads": "Leads",
+        "pipeline": "Pipeline Kanban",
+        "tasks": "Relances & tâches",
+        "users": "Utilisateurs",
+        "assignment": "Assignation",
+        "import": "Import CSV",
+        "audit": "Journal d’audit",
+        "settings": "Paramètres"
+      },
+      "publicFormLink": "Formulaire public (/contact)",
+      "collapse": "Replier la barre latérale",
+      "expand": "Déplier la barre latérale"
+    },
+    "topbar": {
+      "openMobileMenu": "Ouvrir le menu de navigation",
+      "searchPlaceholder": "Rechercher un lead...",
+      "searchShortcut": "Ctrl+K",
+      "notificationsAria": "Notifications ({{count}} non lues)",
+      "notificationsTitle": "Notifications",
+      "markAllRead": "Tout marquer comme lu",
+      "noNotifications": "Aucune notification récente.",
+      "newBadge": "Nouveau",
+      "loadNotificationsError": "Impossible de charger les notifications.",
+      "markReadError": "Impossible de mettre à jour la notification.",
+      "markAllReadSuccess": "Toutes les notifications ont été marquées comme lues.",
+      "markAllReadError": "Impossible de marquer les notifications comme lues.",
+      "profileMenuAria": "Menu du profil utilisateur",
+      "myProfile": "Mon profil",
+      "logout": "Se déconnecter",
+      "logoutSuccess": "Vous avez été déconnecté."
+    },
+    "commandPalette": {
+      "title": "Recherche globale",
+      "description": "Accédez rapidement à un lead marocain ou à un écran du CRM.",
+      "inputPlaceholder": "Nom, entreprise, ville (Casablanca, Rabat...), écran...",
+      "inputAria": "Rechercher dans le CRM",
+      "searching": "Recherche des leads...",
+      "searchError": "Impossible de rechercher les leads.",
+      "leadsHeading": "Leads ({{count}})",
+      "quickNavHeading": "Navigation rapide",
+      "emptyResult": "Aucun résultat pour « {{query}} ».",
+      "routes": {
+        "dashboard": "Tableau de bord",
+        "leads": "Liste des leads",
+        "pipeline": "Pipeline Kanban",
+        "tasks": "Relances & tâches",
+        "users": "Utilisateurs",
+        "assignment": "Règles d’assignation",
+        "import": "Import CSV",
+        "audit": "Journal d’audit",
+        "settings": "Paramètres scoring & CNDP"
+      }
+    }
+  },
+  "notifications": {
+    "types": {
+      "LEAD_OVERDUE": {
+        "title": "Relance en retard"
+      },
+      "FOLLOWUP_TODAY": {
+        "title": "Relance du jour"
+      },
+      "LEAD_ASSIGNED": {
+        "title": "Nouveau lead assigné"
+      }
+    },
+    "seed": {
+      "notif-1": "Atlas Digital Studio (Casablanca) attend une relance depuis hier.",
+      "notif-2": "3 relances commerciales programmées aujourd’hui (heure de Casablanca).",
+      "notif-3": "Casa Fintech (85 000 MAD) assigné automatiquement à Salma El Fassi.",
+      "notif-4": "Atlas Digital Studio vous a été assigné par tour de rôle.",
+      "notif-5": "Kech Artisanat Export n’a pas encore été relancé."
+    }
+  },
+  "auth": {
+    "shell": {
+      "heroLine1": "Chaque lead compte.",
+      "heroLine2": "Aucun ne se perd.",
+      "heroSubtitle": "Pipeline, relances et performance de votre équipe réunis dans un seul espace.",
+      "footerLeft": "AtlasCRM · PME et agences au Maroc",
+      "publicFormLink": "Formulaire public Web-to-Lead",
+      "footerRight": "Fuseau : Africa/Casablanca · Devise : MAD"
+    },
+    "login": {
+      "title": "Connexion à votre espace",
+      "subtitle": "Accédez à votre pipeline et vos relances du jour.",
+      "emailLabel": "Adresse email professionnelle",
+      "emailPlaceholder": "nom@entreprise.ma",
+      "passwordLabel": "Mot de passe",
+      "passwordPlaceholder": "••••••••",
+      "passwordHint": "Minimum 8 caractères, dont 1 majuscule et 1 chiffre.",
+      "showPasswordAria": "Afficher le mot de passe",
+      "hidePasswordAria": "Masquer le mot de passe",
+      "createAccount": "Créer un compte",
+      "forgotPassword": "Mot de passe oublié ?",
+      "submit": "Se connecter à l’espace CRM",
+      "demoTitle": "Comptes de démonstration",
+      "welcomeToastTitle": "Connexion réussie",
+      "welcomeToastMessage": "Bienvenue {{firstName}} {{lastName}}.",
+      "errors": {
+        "rateLimitedTitle": "Accès temporairement limité (429)",
+        "inactiveTitle": "Compte inactif",
+        "failedTitle": "Échec de connexion (401)",
+        "inactiveMessage": "Compte en attente de validation ou désactivé.",
+        "rateLockedMessage": "Trop de tentatives échouées (5/5). Compte temporairement bloqué pendant 60 secondes.",
+        "rateRetryMessage": "Trop de tentatives échouées. Réessayez dans {{seconds}} secondes.",
+        "invalidCredentialsMessage": "Identifiants incorrects. Tentative {{used}} sur {{max}}.",
+        "genericFailed": "Identifiants incorrects."
+      }
+    },
+    "register": {
+      "title": "Créer un compte commercial",
+      "subtitle": "Renseignez vos informations pour demander un accès à AtlasCRM.",
+      "successTitle": "Demande enregistrée",
+      "successMessage": "Votre demande doit être validée par un administrateur.",
+      "backToLogin": "Retour à la connexion",
+      "rateLimitedTitle": "Trop de demandes (429)",
+      "invalidDataTitle": "Données invalides (422)",
+      "firstNameLabel": "Prénom",
+      "firstNamePlaceholder": "Ex. Salma",
+      "lastNameLabel": "Nom",
+      "lastNamePlaceholder": "Ex. El Fassi",
+      "emailLabel": "Adresse email professionnelle",
+      "emailPlaceholder": "nom@entreprise.ma",
+      "passwordLabel": "Mot de passe",
+      "passwordHint": "Minimum 8 caractères, dont 1 majuscule et 1 chiffre.",
+      "confirmPasswordLabel": "Confirmer le mot de passe",
+      "submit": "Créer mon compte",
+      "alreadyHaveAccount": "Déjà un compte ? Se connecter",
+      "rateLimitedMessage": "Trop de demandes de création de compte. Merci de patienter une minute."
+    },
+    "forgotPassword": {
+      "title": "Mot de passe oublié",
+      "subtitle": "Saisissez votre adresse email professionnelle pour recevoir un lien de réinitialisation.",
+      "mockLinkTitle": "Lien de test (mode mock uniquement)",
+      "backToLogin": "Retour à la connexion",
+      "rateLimitedTitle": "Trop de demandes (429)",
+      "inputErrorTitle": "Erreur de saisie (422)",
+      "emailLabel": "Adresse email professionnelle",
+      "emailPlaceholder": "nom@entreprise.ma",
+      "submit": "Envoyer le lien de réinitialisation",
+      "successMessage": "Si ce compte existe, un lien a été envoyé.",
+      "rateLimitedMessage": "Trop de demandes de réinitialisation. Merci de patienter une minute."
+    },
+    "resetPassword": {
+      "title": "Réinitialiser le mot de passe",
+      "subtitle": "Choisissez un nouveau mot de passe sécurisé pour votre compte AtlasCRM.",
+      "doneTitle": "Mot de passe mis à jour",
+      "doneSubtitle": "Votre nouveau mot de passe est actif. Vous pouvez vous connecter.",
+      "loginButton": "Se connecter",
+      "invalidLinkTitle": "Lien invalide ou expiré",
+      "missingOrInvalidLink": "Ce lien de réinitialisation est manquant ou n’est plus valide.",
+      "requestNewLink": "Demander un nouveau lien",
+      "backToLogin": "Retour à la connexion",
+      "rateLimitedTitle": "Trop de tentatives (429)",
+      "rateLimitedMessage": "Trop de tentatives de réinitialisation. Merci de patienter une minute.",
+      "newPasswordLabel": "Nouveau mot de passe",
+      "confirmNewPasswordLabel": "Confirmer le nouveau mot de passe",
+      "passwordHint": "Minimum 8 caractères, dont 1 majuscule et 1 chiffre.",
+      "submit": "Enregistrer le nouveau mot de passe",
+      "reasons": {
+        "INVALID_TOKEN": "Ce lien de réinitialisation est invalide ou a expiré.",
+        "ALREADY_USED": "Ce lien de réinitialisation a déjà été utilisé.",
+        "EXPIRED": "Ce lien de réinitialisation a expiré (validité 30 minutes)."
+      }
+    }
+  },
+  "profile": {
+    "title": "Mon profil",
+    "subtitle": "Gérez vos informations personnelles, votre mot de passe et vos préférences d’affichage.",
+    "account": {
+      "title": "Informations du compte",
+      "subtitle": "L’adresse email et le rôle sont gérés par l’administrateur.",
+      "firstNameLabel": "Prénom",
+      "lastNameLabel": "Nom",
+      "emailLabel": "Adresse email",
+      "roleLabel": "Rôle",
+      "readOnlyHint": "Lecture seule",
+      "saveButton": "Enregistrer le profil",
+      "updateSuccess": "Profil mis à jour.",
+      "updateError": "Impossible de mettre à jour le profil."
+    },
+    "password": {
+      "title": "Changer le mot de passe",
+      "subtitle": "Minimum 8 caractères, dont 1 majuscule et 1 chiffre.",
+      "currentLabel": "Mot de passe actuel",
+      "newLabel": "Nouveau mot de passe",
+      "confirmLabel": "Confirmer le mot de passe",
+      "submitButton": "Mettre à jour le mot de passe",
+      "updateSuccess": "Mot de passe modifié avec succès.",
+      "updateError": "Impossible de modifier le mot de passe.",
+      "incorrectCurrent": "Le mot de passe actuel est incorrect."
+    },
+    "appearance": {
+      "title": "Apparence de l’interface",
+      "subtitle": "Votre préférence est enregistrée sur cet appareil.",
+      "radioGroupAria": "Choix du thème",
+      "lightTitle": "Thème clair",
+      "lightSubtitle": "Lumineux et contrasté",
+      "darkTitle": "Thème sombre",
+      "darkSubtitle": "Confort nocturne"
+    }
+  },
+  "pages": {
+    "forbidden": {
+      "code": "Erreur 403",
+      "title": "Accès non autorisé",
+      "description": "Votre profil commercial ne dispose pas des droits d’administration requis pour consulter cette page.",
+      "backHome": "Retour au tableau de bord"
+    },
+    "notFound": {
+      "code": "Erreur 404",
+      "title": "Page introuvable",
+      "description": "L’adresse demandée n’existe pas ou a été déplacée dans votre espace AtlasCRM.",
+      "backHome": "Retour à l’accueil"
+    }
+  },
+  "landing": {
+    "meta": {
+      "title": "AtlasCRM — Pipeline commercial, relances et formulaire loi 09-08 pour PME et agences",
+      "description": "Centralisez vos demandes entrantes, suivez votre pipeline en 6 étapes, planifiez vos relances sur le fuseau Africa/Casablanca et restez conforme à la loi 09-08."
+    },
+    "nav": {
+      "ariaLabel": "Navigation du site vitrine",
+      "problems": "Problèmes résolus",
+      "features": "Fonctionnalités",
+      "stages": "Pipeline",
+      "previews": "Aperçus",
+      "audience": "Pour qui",
+      "faq": "FAQ",
+      "teamLogin": "Connexion équipe",
+      "contactCta": "Nous contacter",
+      "openMenu": "Ouvrir le menu",
+      "closeMenu": "Fermer le menu"
+    },
+    "hero": {
+      "eyebrow": "Conçu pour les équipes commerciales au Maroc",
+      "titleLine1": "Chaque lead compte.",
+      "titleLine2": "Aucun ne se perd.",
+      "subtitle": "Centralisez vos demandes clients, pilotez votre pipeline en 6 étapes et planifiez chaque relance dans un seul espace structuré — avec formulaires conformes à la loi 09-08.",
+      "primaryCta": "Nous contacter",
+      "secondaryCta": "Connexion équipe",
+      "funnelCaption": "Pipeline commercial en 6 étapes"
+    },
+    "problems": {
+      "kicker": "Pourquoi AtlasCRM",
+      "title": "Ce que votre équipe n’a plus à subir",
+      "subtitle": "Passez des tableurs dispersés et des messages WhatsApp sans suivi à une organisation commerciale lisible par tous.",
+      "items": {
+        "lostLeads": {
+          "title": "Demandes entrantes éparpillées",
+          "description": "Les formulaires web, appels et recommandations arrivent dans un seul flux structuré au lieu de se perdre entre boîtes mail."
+        },
+        "forgottenFollowups": {
+          "title": "Relances oubliées",
+          "description": "Chaque prospect reste associé à une prochaine action datée sur le fuseau Africa/Casablanca, visible dès l’ouverture de la journée."
+        },
+        "duplicates": {
+          "title": "Doublons et fiches en double",
+          "description": "Les numéros marocains normalisés en +212 et les adresses email déjà connues sont signalés avant toute création."
+        },
+        "noPipeline": {
+          "title": "Aucune vue claire du pipeline",
+          "description": "Identifiez immédiatement où se trouvent vos devis en cours, vos dossiers chauds et les raisons des opportunités perdues."
+        },
+        "noTraceability": {
+          "title": "Historique et conformité flous",
+          "description": "Chaque interaction, changement d’étape, attribution et consentement loi 09-08 reste horodaté dans le journal d’audit."
+        }
+      }
+    },
+    "features": {
+      "kicker": "Fonctionnalités",
+      "title": "Tout le cycle prospect, sans superflu",
+      "subtitle": "Des outils ciblés pour capter la demande, qualifier vite et clôturer sereinement.",
+      "items": {
+        "webToLead": {
+          "title": "Formulaire public Web-to-Lead",
+          "description": "Recueillez le besoin du client sur /contact avec consentement explicite loi 09-08, protection anti-spam et fusion de note si le contact existe déjà."
+        },
+        "kanban": {
+          "title": "Kanban et liste filtrable",
+          "description": "Faites avancer vos leads sur 6 étapes claires, avec recherche instantanée, filtres par ville ou température et montants en MAD."
+        },
+        "scoring": {
+          "title": "Scoring Chaud, Tiède et Froid",
+          "description": "Classez automatiquement vos priorités selon l’étape, la récence de contact et votre seuil budgétaire configurable."
+        },
+        "followups": {
+          "title": "Relances et tâches datées",
+          "description": "Planifiez vos appels, emails ou rendez-vous avec rappels en retard visibles et clôture en un geste depuis la fiche lead."
+        },
+        "assignment": {
+          "title": "Attribution équitable à l’équipe",
+          "description": "Distribuez les nouveaux leads en mode manuel, tour de rôle ou équilibrage de charge, avec notification immédiate du commercial."
+        },
+        "governance": {
+          "title": "Import CSV, audit et multilingue",
+          "description": "Importez vos fichiers existants, contrôlez les rôles Admin et Commercial, anonymisez sur demande CNDP et travaillez en FR, AR (RTL) ou EN."
+        }
+      }
+    },
+    "stages": {
+      "kicker": "Architecture du suivi",
+      "title": "Les 6 étapes du pipeline",
+      "subtitle": "Un parcours unique, partagé entre la direction et les commerciaux, de la première prise de contact jusqu’à la décision.",
+      "ruleNote": "Les étapes « Gagné » et « Perdu » conservent un motif de clôture documenté et restent réouvrables si le projet redémarre.",
+      "items": {
+        "NOUVEAU": "Demande reçue via formulaire public, appel entrant ou import, prête à être prise en charge.",
+        "CONTACTE": "Premier échange établi par téléphone, email ou WhatsApp avec historique daté.",
+        "QUALIFICATION": "Besoin confirmé, budget estimé en MAD, ville et échéance précisés.",
+        "PROPOSITION": "Offre ou devis transmis au client avec relances planifiées jusqu’au retour.",
+        "GAGNE": "Accord client confirmé ; opportunité clôturée positivement dans le suivi.",
+        "PERDU": "Dossier non retenu avec motif enregistré pour analyser et améliorer le discours."
+      }
+    },
+    "previews": {
+      "kicker": "Aperçus de l’application",
+      "title": "Une interface claire dès le premier jour",
+      "subtitle": "Explorez les écrans clés d’AtlasCRM : vue Kanban, file de relances et formulaire client.",
+      "disclaimer": "Aperçus illustratifs de l’interface — aucune donnée réelle ni promesse chiffrée.",
+      "tabs": {
+        "kanban": "Tableau Kanban",
+        "followups": "Relances & tâches",
+        "webform": "Formulaire client"
+      },
+      "kanbanPreview": {
+        "headerTitle": "Pipeline commercial · Vue Kanban",
+        "headerMeta": "Montants en MAD · Fuseau Africa/Casablanca",
+        "sample1Name": "Atelier Dar Al-Amal",
+        "sample1City": "Casablanca",
+        "sample1Source": "Formulaire web",
+        "sample2Name": "Cabinet Al-Mizan",
+        "sample2City": "Rabat",
+        "sample2Source": "Recommandation",
+        "sample3Name": "Boutique Souss Nature",
+        "sample3City": "Agadir",
+        "sample3Source": "WhatsApp Business",
+        "sample4Name": "Studio Nord Digital",
+        "sample4City": "Tanger",
+        "sample4Source": "LinkedIn",
+        "tempHot": "Chaud",
+        "tempWarm": "Tiède",
+        "tempCold": "Froid"
+      },
+      "followupsPreview": {
+        "headerTitle": "Relances planifiées · Africa/Casablanca",
+        "headerMeta": "Priorités du jour par commercial",
+        "task1Title": "Rappeler après envoi du devis",
+        "task1Meta": "Téléphone · Casablanca · +212",
+        "task1Status": "À traiter",
+        "task2Title": "Confirmer les besoins techniques",
+        "task2Meta": "Rendez-vous · Rabat · Qualification",
+        "task2Status": "Planifiée",
+        "task3Title": "Partager le récapitulatif d’offre",
+        "task3Meta": "Email · Tanger · Proposition / Devis",
+        "task3Status": "Terminée"
+      },
+      "webformPreview": {
+        "headerTitle": "Page publique /contact · Loi 09-08",
+        "headerMeta": "Normalisation +212 · Anti-spam actif",
+        "fieldIdentity": "Prénom, nom et adresse email",
+        "fieldPhone": "Téléphone facultatif normalisé (+212)",
+        "fieldCity": "Ville (Casablanca, Rabat, Marrakech, Tanger, Autre…)",
+        "fieldNeed": "Description libre du besoin client",
+        "consentLabel": "Consentement explicite recueilli conformément à la loi 09-08",
+        "ctaText": "Tester le formulaire sur /contact"
+      }
+    },
+    "audience": {
+      "kicker": "Pour qui",
+      "title": "Pensé pour trois réalités d’équipe",
+      "subtitle": "Que vous gériez une équipe terrain ou des demandes en ligne, chaque rôle dispose des bons outils sans complexité inutile.",
+      "items": {
+        "agencies": {
+          "title": "Agences de services",
+          "focus": "Agences digitales, architecture, conseil et événementiel",
+          "description": "Centralisez les briefs reçus en ligne, suivez vos propositions commerciales en cours et coordonnez les relances entre chargés de compte."
+        },
+        "smbs": {
+          "title": "PME et équipes B2B",
+          "focus": "Commerciaux terrain, direction et administration",
+          "description": "Séparez clairement l’espace administrateur de chaque portefeuille commercial, distribuez les leads automatiquement et auditez chaque action."
+        },
+        "minishops": {
+          "title": "Mini-shops et commerces en ligne",
+          "focus": "Commandes sur devis, WhatsApp et demandes locales",
+          "description": "Transformez les messages clients et formulaires /contact en fiches propres avec téléphone +212, ville de livraison et suivi jusqu’à validation."
+        }
+      }
+    },
+    "faq": {
+      "kicker": "Questions fréquentes",
+      "title": "Réponses pratiques avant de démarrer",
+      "subtitle": "L’essentiel sur la mise en route, la conformité et le fonctionnement quotidien.",
+      "items": {
+        "q1": {
+          "question": "Comment nos clients nous écrivent-ils depuis la vitrine ?",
+          "answer": "Le bouton « Nous contacter » ouvre le formulaire public /contact. Chaque soumission valide crée ou complète automatiquement une fiche prospect avec la date de consentement."
+        },
+        "q2": {
+          "question": "Comment la loi 09-08 est-elle respectée ?",
+          "answer": "Le formulaire public recueille un consentement explicite horodaté avant envoi. Côté administration, AtlasCRM trace les accès dans un journal d’audit et propose l’anonymisation CNDP d’une fiche sur demande."
+        },
+        "q3": {
+          "question": "Quelles langues et formats locaux sont pris en charge ?",
+          "answer": "L’interface fonctionne en français, en arabe avec mise en page RTL complète et en anglais. Les numéros sont normalisés au format +212, les dates suivent le fuseau Africa/Casablanca et les montants utilisent le MAD."
+        },
+        "q4": {
+          "question": "Un commercial voit-il les leads de ses collègues ?",
+          "answer": "Non. Un commercial accède uniquement aux leads qui lui sont attribués et ne peut ni supprimer un lead ni modifier les paramètres globaux, réservés à l’administrateur."
+        },
+        "q5": {
+          "question": "Comment un collaborateur accède-t-il à l’espace CRM ?",
+          "answer": "Depuis « Connexion équipe » (/login), les membres actifs ouvrent leur espace. Les nouveaux membres peuvent soumettre une demande sur /inscription, validée ensuite par un administrateur."
+        }
+      }
+    },
+    "cta": {
+      "title": "Structurez votre suivi commercial dès aujourd’hui",
+      "subtitle": "Déposez une demande via le formulaire public ou connectez votre équipe à l’espace AtlasCRM.",
+      "primaryCta": "Nous contacter",
+      "secondaryCta": "Connexion équipe"
+    },
+    "footer": {
+      "brand": "AtlasCRM",
+      "summary": "Gestion des leads, pipeline en 6 étapes et suivi des relances pour agences, PME et mini-shops.",
+      "law0908Title": "Protection des données personnelles — Loi 09-08",
+      "law0908Text": "Les données recueillies via le formulaire public /contact font l’objet d’un consentement explicite et d’un traitement dédié au suivi commercial, conformément à la loi marocaine n° 09-08 relative à la protection des personnes physiques à l’égard du traitement des données à caractère personnel.",
+      "timezoneNote": "Fuseau horaire : Africa/Casablanca · Devise : MAD",
+      "linksTitle": "Accès rapides",
+      "links": {
+        "home": "Accueil",
+        "contact": "Formulaire de contact",
+        "login": "Connexion équipe"
+      },
+      "copyright": "AtlasCRM · Suivi commercial structuré"
+    }
   }
 }

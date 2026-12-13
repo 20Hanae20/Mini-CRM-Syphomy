@@ -1,8 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Compass } from 'lucide-react';
 import { Button, Card } from '../../shared/ui/index.js';
 
 export function NotFoundPage() {
+  const { t } = useTranslation();
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] p-6">
       <Card elevated className="max-w-md w-full text-center p-8">
@@ -10,19 +13,19 @@ export function NotFoundPage() {
           <Compass className="w-6 h-6" aria-hidden="true" />
         </div>
         <p className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400">
-          Erreur 404
+          {t('pages.notFound.code')}
         </p>
         <h1 className="mt-2 text-2xl font-semibold text-[var(--text-primary)]">
-          Page introuvable
+          {t('pages.notFound.title')}
         </h1>
         <p className="mt-2 text-sm text-[var(--text-secondary)]">
-          L’adresse demandée n’existe pas ou a été déplacée dans votre espace AtlasCRM.
+          {t('pages.notFound.description')}
         </p>
         <div className="mt-6 flex justify-center">
           <Link to="/">
             <Button variant="primary">
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              Retour à l’accueil
+              <ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+              {t('pages.notFound.backHome')}
             </Button>
           </Link>
         </div>

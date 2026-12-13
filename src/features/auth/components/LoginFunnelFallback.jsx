@@ -1,6 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { PIPELINE_STAGES } from '../../../shared/theme/tokens.js';
 
 export function LoginFunnelFallback() {
+  const { t } = useTranslation();
+
   return (
     <div
       data-testid="login-funnel-fallback"
@@ -17,7 +20,7 @@ export function LoginFunnelFallback() {
               className="h-12 rounded-2xl border bg-[var(--bg-surface)]/75 shadow-sm flex items-center justify-between px-5"
             >
               <span className="text-xs font-semibold text-[var(--text-primary)]">
-                0{stage.order}. {stage.label}
+                0{stage.order}. {t(`common.stages.${stage.key}`)}
               </span>
               <span
                 className="w-2.5 h-2.5 rounded-xs"

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 
 const ICONS = {
@@ -13,12 +14,14 @@ const STYLES = {
 };
 
 export function ToastContainer({ toasts = [], onDismiss }) {
+  const { t } = useTranslation();
+
   if (!toasts.length) return null;
 
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2.5rem)]"
+      className="fixed bottom-5 end-5 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2.5rem)]"
     >
       {toasts.map((toast) => {
         const Icon = ICONS[toast.type] || Info;
@@ -40,7 +43,7 @@ export function ToastContainer({ toasts = [], onDismiss }) {
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
-              aria-label="Fermer la notification"
+              aria-label={t('common.actions.closeNotification')}
               className="p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />

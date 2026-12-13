@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useState } from 'react';
+import i18n from '../../shared/i18n/index.js';
 import { ToastContainer } from '../../shared/ui/ToastContainer.jsx';
 
 const ToastContext = createContext({
@@ -22,9 +23,9 @@ export function ToastProvider({ children }) {
   );
 
   const toast = {
-    success: (message, title = 'Succès') => push('success', message, title),
-    error: (message, title = 'Erreur') => push('error', message, title),
-    info: (message, title = 'Information') => push('info', message, title),
+    success: (message, title = i18n.t('common.toasts.success')) => push('success', message, title),
+    error: (message, title = i18n.t('common.toasts.error')) => push('error', message, title),
+    info: (message, title = i18n.t('common.toasts.info')) => push('info', message, title),
   };
 
   return (

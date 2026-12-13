@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertCircle, KeyRound, Moon, Save, Sun, UserCheck } from 'lucide-react';
 import { useTheme } from '../../../app/providers/ThemeProvider.jsx';
 import { useToast } from '../../../app/providers/ToastProvider.jsx';
 import { ROLE_LABELS } from '../../../shared/theme/tokens.js';
 import { Button, Card, Input, PageHeader } from '../../../shared/ui/index.js';
-import { validatePassword } from '../../../shared/utils/validators.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { authService } from '../services/authService.js';
+import { getTranslatedPasswordError } from '../utils/authErrorI18n.js';
 
 export function ProfilePage() {
   const { user, updateProfile } = useAuth();
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const [profileForm, setProfileForm] = useState({
     firstName: user?.firstName || '',
@@ -43,8 +45,8 @@ export function ProfilePage() {
     setProfileServerError(null);
 
     const errors = {};
-    if (!profileForm.firstName.trim()) errors.firstName = 'Le prénom est requis.';
-    if (!profileForm.lastName.trim()) errors.lastName = 'Le nom est requis.';
+    if (!profileForm.firstName.trim()) errors.firstName = 'common.validation.firstNameRequired';
+    if (!profileForm.lastName.trim()) errors.lastName = 'common.validation.lastNameRequired';
     setProfileErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
@@ -54,13 +56,21 @@ export function ProfilePage() {
         firstName: profileForm.firstName.trim(),
         lastName: profileForm.lastName.trim(),
       });
-      toast.success('Profil mis à jour.');
+      toast.success(t('profile.account.updateSuccess'));
     } catch (err) {
       setProfileServerError(err);
-      toast.error(err?.message || 'Impossible de mettre à jour le profil.');
+      toast.error(err?.message || t('profile.account.updateError'));
     } finally {
       setSavingProfile(false);
     }
+  };
+
+  const getPasswordServerMessage = (err) => {
+    if (!err) return '';
+    if (typeof err.message === 'string' && /mot de passe actuel/i.test(err.message)) {
+      return t('profile.password.incorrectCurrent');
+    }
+    return err.message || t('profile.password.updateError');
   };
 
   const handlePasswordSubmit = async (e) => {
@@ -69,14 +79,14 @@ export function ProfilePage() {
 
     const errors = {};
     if (!passwordForm.currentPassword) {
-      errors.currentPassword = 'Le mot de passe actuel est requis.';
+      errors.currentPassword = 'common.validation.currentPasswordRequired';
     }
-    const pwdCheck = validatePassword(passwordForm.newPassword);
-    if (!pwdCheck.valid) {
-      errors.newPassword = pwdCheck.message;
+    const pwdErrorKey = getTranslatedPasswordError(passwordForm.newPassword, (key) => key);
+    if (pwdErrorKey) {
+      errors.newPassword = pwdErrorKey;
     }
     if (passwordForm.confirmPassword !== passwordForm.newPassword) {
-      errors.confirmPassword = 'La confirmation du mot de passe ne correspond pas.';
+      errors.confirmPassword = 'common.validation.passwordConfirmMismatch';
     }
     setPasswordErrors(errors);
     if (Object.keys(errors).length > 0) return;
@@ -94,21 +104,24 @@ export function ProfilePage() {
         confirmPassword: '',
       });
       setPasswordErrors({});
-      toast.success('Mot de passe modifié avec succès.');
+      toast.success(t('profile.password.updateSuccess'));
     } catch (err) {
       setPasswordServerError(err);
-      toast.error(err?.message || 'Impossible de modifier le mot de passe.');
+      toast.error(getPasswordServerMessage(err));
     } finally {
       setSavingPassword(false);
     }
   };
 
+  const translatedRole = user?.role
+    ? t(`common.roles.${user.role}`, {
+        defaultValue: ROLE_LABELS[user.role] || user.role,
+      })
+    : '';
+
   return (
     <div className="space-y-6 max-w-4xl">
-      <PageHeader
-        title="Mon profil"
-        subtitle="Gérez vos informations personnelles, votre mot de passe et vos préférences d’affichage."
-      />
+      <PageHeader title={t('profile.title')} subtitle={t('profile.subtitle')} />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 space-y-6">
@@ -120,11 +133,9 @@ export function ProfilePage() {
               </div>
               <div>
                 <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                  Informations du compte
+                  {t('profile.account.title')}
                 </h2>
-                <p className="text-xs text-[var(--text-muted)]">
-                  L’adresse email et le rôle sont gérés par l’administrateur.
-                </p>
+                <p className="text-xs text-[var(--text-muted)]">{t('profile.account.subtitle')}</p>
               </div>
             </div>
 
@@ -135,57 +146,59 @@ export function ProfilePage() {
                   className="flex items-start gap-2.5 p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-700 dark:text-rose-300"
                 >
                   <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
-                  <span>{profileServerError.message}</span>
+                  <span>{profileServerError.message || t('profile.account.updateError')}</span>
                 </div>
               ) : null}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
-                  label="Prénom"
+                  label={t('profile.account.firstNameLabel')}
                   name="firstName"
                   value={profileForm.firstName}
                   onChange={(e) =>
                     setProfileForm((prev) => ({ ...prev, firstName: e.target.value }))
                   }
-                  error={profileErrors.firstName}
+                  error={profileErrors.firstName ? t(profileErrors.firstName) : undefined}
                   required
                 />
                 <Input
-                  label="Nom"
+                  label={t('profile.account.lastNameLabel')}
                   name="lastName"
                   value={profileForm.lastName}
                   onChange={(e) =>
                     setProfileForm((prev) => ({ ...prev, lastName: e.target.value }))
                   }
-                  error={profileErrors.lastName}
+                  error={profileErrors.lastName ? t(profileErrors.lastName) : undefined}
                   required
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
-                  label="Adresse email"
+                  dir="ltr"
+                  label={t('profile.account.emailLabel')}
                   name="email"
                   type="email"
                   value={user?.email || ''}
                   readOnly
                   disabled
-                  hint="Lecture seule"
+                  hint={t('profile.account.readOnlyHint')}
+                  className="text-left"
                 />
                 <Input
-                  label="Rôle"
+                  label={t('profile.account.roleLabel')}
                   name="role"
-                  value={ROLE_LABELS[user?.role] || user?.role || ''}
+                  value={translatedRole}
                   readOnly
                   disabled
-                  hint="Lecture seule"
+                  hint={t('profile.account.readOnlyHint')}
                 />
               </div>
 
               <div className="flex justify-end pt-1">
                 <Button type="submit" loading={savingProfile}>
                   <Save className="w-4 h-4" aria-hidden="true" />
-                  <span>Enregistrer le profil</span>
+                  <span>{t('profile.account.saveButton')}</span>
                 </Button>
               </div>
             </form>
@@ -200,10 +213,10 @@ export function ProfilePage() {
                 </div>
                 <div>
                   <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                    Changer le mot de passe
+                    {t('profile.password.title')}
                   </h2>
                   <p className="text-xs text-[var(--text-muted)]">
-                    Minimum 8 caractères, dont 1 majuscule et 1 chiffre.
+                    {t('profile.password.subtitle')}
                   </p>
                 </div>
               </div>
@@ -213,7 +226,7 @@ export function ProfilePage() {
                 onClick={() => setShowPasswords((prev) => !prev)}
                 className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/60 cursor-pointer shrink-0"
               >
-                {showPasswords ? 'Masquer' : 'Afficher'}
+                {showPasswords ? t('common.actions.hide') : t('common.actions.show')}
               </button>
             </div>
 
@@ -224,12 +237,13 @@ export function ProfilePage() {
                   className="flex items-start gap-2.5 p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-700 dark:text-rose-300"
                 >
                   <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
-                  <span>{passwordServerError.message}</span>
+                  <span>{getPasswordServerMessage(passwordServerError)}</span>
                 </div>
               ) : null}
 
               <Input
-                label="Mot de passe actuel"
+                dir="ltr"
+                label={t('profile.password.currentLabel')}
                 name="currentPassword"
                 type={showPasswords ? 'text' : 'password'}
                 autoComplete="current-password"
@@ -238,13 +252,15 @@ export function ProfilePage() {
                 onChange={(e) =>
                   setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))
                 }
-                error={passwordErrors.currentPassword}
+                error={passwordErrors.currentPassword ? t(passwordErrors.currentPassword) : undefined}
+                className="text-left"
                 required
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
-                  label="Nouveau mot de passe"
+                  dir="ltr"
+                  label={t('profile.password.newLabel')}
                   name="newPassword"
                   type={showPasswords ? 'text' : 'password'}
                   autoComplete="new-password"
@@ -253,11 +269,13 @@ export function ProfilePage() {
                   onChange={(e) =>
                     setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))
                   }
-                  error={passwordErrors.newPassword}
+                  error={passwordErrors.newPassword ? t(passwordErrors.newPassword) : undefined}
+                  className="text-left"
                   required
                 />
                 <Input
-                  label="Confirmer le mot de passe"
+                  dir="ltr"
+                  label={t('profile.password.confirmLabel')}
                   name="confirmPassword"
                   type={showPasswords ? 'text' : 'password'}
                   autoComplete="new-password"
@@ -266,7 +284,10 @@ export function ProfilePage() {
                   onChange={(e) =>
                     setPasswordForm((prev) => ({ ...prev, confirmPassword: e.target.value }))
                   }
-                  error={passwordErrors.confirmPassword}
+                  error={
+                    passwordErrors.confirmPassword ? t(passwordErrors.confirmPassword) : undefined
+                  }
+                  className="text-left"
                   required
                 />
               </div>
@@ -274,7 +295,7 @@ export function ProfilePage() {
               <div className="flex justify-end pt-1">
                 <Button type="submit" loading={savingPassword}>
                   <KeyRound className="w-4 h-4" aria-hidden="true" />
-                  <span>Mettre à jour le mot de passe</span>
+                  <span>{t('profile.password.submitButton')}</span>
                 </Button>
               </div>
             </form>
@@ -286,20 +307,24 @@ export function ProfilePage() {
           <Card>
             <div className="mb-4">
               <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                Apparence de l’interface
+                {t('profile.appearance.title')}
               </h2>
               <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                Votre préférence est enregistrée sur cet appareil.
+                {t('profile.appearance.subtitle')}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Choix du thème">
+            <div
+              className="grid grid-cols-2 gap-3"
+              role="radiogroup"
+              aria-label={t('profile.appearance.radioGroupAria')}
+            >
               <button
                 type="button"
                 role="radio"
                 aria-checked={theme === 'light'}
                 onClick={() => setTheme('light')}
-                className={`flex flex-col items-start gap-2.5 p-4 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`flex flex-col items-start gap-2.5 p-4 rounded-xl border text-start transition-all cursor-pointer ${
                   theme === 'light'
                     ? 'border-indigo-500 bg-indigo-500/8 text-[var(--text-primary)] ring-2 ring-indigo-500/20'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
@@ -309,8 +334,12 @@ export function ProfilePage() {
                   <Sun className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">Thème clair</p>
-                  <p className="text-[11px] text-[var(--text-muted)]">Lumineux et contrasté</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
+                    {t('profile.appearance.lightTitle')}
+                  </p>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    {t('profile.appearance.lightSubtitle')}
+                  </p>
                 </div>
               </button>
 
@@ -319,7 +348,7 @@ export function ProfilePage() {
                 role="radio"
                 aria-checked={theme === 'dark'}
                 onClick={() => setTheme('dark')}
-                className={`flex flex-col items-start gap-2.5 p-4 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`flex flex-col items-start gap-2.5 p-4 rounded-xl border text-start transition-all cursor-pointer ${
                   theme === 'dark'
                     ? 'border-indigo-500 bg-indigo-500/12 text-[var(--text-primary)] ring-2 ring-indigo-500/20'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
@@ -329,8 +358,12 @@ export function ProfilePage() {
                   <Moon className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">Thème sombre</p>
-                  <p className="text-[11px] text-[var(--text-muted)]">Confort nocturne</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
+                    {t('profile.appearance.darkTitle')}
+                  </p>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    {t('profile.appearance.darkSubtitle')}
+                  </p>
                 </div>
               </button>
             </div>

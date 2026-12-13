@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, CheckCircle2, KeyRound, ShieldAlert } from 'lucide-react';
 import { Button, Input } from '../../../shared/ui/index.js';
-import { validatePassword } from '../../../shared/utils/validators.js';
 import { AuthShell } from '../components/AuthShell.jsx';
 import { authService } from '../services/authService.js';
+import { getTranslatedPasswordError, getTranslatedResetError } from '../utils/authErrorI18n.js';
 
 export function ResetPasswordPage() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token') || '';
 
@@ -20,10 +22,10 @@ export function ResetPasswordPage() {
 
   const validate = () => {
     const errors = {};
-    const pwdCheck = validatePassword(password);
-    if (!pwdCheck.valid) errors.password = pwdCheck.message;
+    const pwdErrorKey = getTranslatedPasswordError(password, (key) => key);
+    if (pwdErrorKey) errors.password = pwdErrorKey;
     if (confirmPassword !== password) {
-      errors.confirmPassword = 'La confirmation du mot de passe ne correspond pas.';
+      errors.confirmPassword = 'common.validation.passwordConfirmMismatch';
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -52,8 +54,8 @@ export function ResetPasswordPage() {
 
   return (
     <AuthShell
-      title="Réinitialiser le mot de passe"
-      subtitle="Choisissez un nouveau mot de passe sécurisé pour votre compte AtlasCRM."
+      title={t('auth.resetPassword.title')}
+      subtitle={t('auth.resetPassword.subtitle')}
     >
       {done ? (
         <div className="py-4 text-center space-y-4">
@@ -62,15 +64,15 @@ export function ResetPasswordPage() {
           </div>
           <div className="space-y-1.5">
             <h3 className="text-base font-semibold text-[var(--text-primary)]">
-              Mot de passe mis à jour
+              {t('auth.resetPassword.doneTitle')}
             </h3>
             <p className="text-sm text-[var(--text-secondary)]">
-              Votre nouveau mot de passe est actif. Vous pouvez vous connecter.
+              {t('auth.resetPassword.doneSubtitle')}
             </p>
           </div>
           <Link to="/login" className="block pt-2">
             <Button className="w-full" size="lg">
-              Se connecter
+              {t('auth.resetPassword.loginButton')}
             </Button>
           </Link>
         </div>
@@ -78,25 +80,23 @@ export function ResetPasswordPage() {
         <div className="py-3 space-y-4 text-center">
           <div
             role="alert"
-            className="flex items-start gap-3 p-3.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300 text-left text-sm"
+            className="flex items-start gap-3 p-3.5 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300 text-start text-sm"
           >
             <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
             <div className="space-y-0.5">
-              <p className="font-medium">Lien invalide ou expiré</p>
-              <p className="text-xs opacity-90">
-                Ce lien de réinitialisation est manquant ou n’est plus valide.
-              </p>
+              <p className="font-medium">{t('auth.resetPassword.invalidLinkTitle')}</p>
+              <p className="text-xs opacity-90">{t('auth.resetPassword.missingOrInvalidLink')}</p>
             </div>
           </div>
           <Link to="/mot-de-passe-oublie" className="block">
-            <Button className="w-full">Demander un nouveau lien</Button>
+            <Button className="w-full">{t('auth.resetPassword.requestNewLink')}</Button>
           </Link>
           <Link
             to="/login"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Retour à la connexion</span>
+            <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
+            <span>{t('auth.resetPassword.backToLogin')}</span>
           </Link>
         </div>
       ) : (
@@ -119,16 +119,16 @@ export function ResetPasswordPage() {
                 <div className="space-y-0.5">
                   <p className="font-medium">
                     {serverError.status === 429
-                      ? 'Trop de tentatives (429)'
-                      : 'Lien invalide ou expiré'}
+                      ? t('auth.resetPassword.rateLimitedTitle')
+                      : t('auth.resetPassword.invalidLinkTitle')}
                   </p>
-                  <p className="text-xs opacity-90">{serverError.message}</p>
+                  <p className="text-xs opacity-90">{getTranslatedResetError(serverError, t)}</p>
                 </div>
               </div>
               {isTokenRejected ? (
                 <Link to="/mot-de-passe-oublie" className="block">
                   <Button type="button" variant="secondary" size="sm" className="w-full">
-                    Demander un nouveau lien
+                    {t('auth.resetPassword.requestNewLink')}
                   </Button>
                 </Link>
               ) : null}
@@ -136,43 +136,49 @@ export function ResetPasswordPage() {
           ) : null}
 
           <Input
-            label="Nouveau mot de passe"
+            dir="ltr"
+            label={t('auth.resetPassword.newPasswordLabel')}
             type={showPassword ? 'text' : 'password'}
             name="password"
             autoComplete="new-password"
             placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            error={fieldErrors.password}
-            hint="Minimum 8 caractères, dont 1 majuscule et 1 chiffre."
+            error={fieldErrors.password ? t(fieldErrors.password) : undefined}
+            hint={t('auth.resetPassword.passwordHint')}
+            className="text-left"
             rightAction={
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                aria-label={
+                  showPassword ? t('auth.login.hidePasswordAria') : t('auth.login.showPasswordAria')
+                }
                 className="px-2.5 py-1 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/60 cursor-pointer"
               >
-                {showPassword ? 'Masquer' : 'Afficher'}
+                {showPassword ? t('common.actions.hide') : t('common.actions.show')}
               </button>
             }
             required
           />
 
           <Input
-            label="Confirmer le nouveau mot de passe"
+            dir="ltr"
+            label={t('auth.resetPassword.confirmNewPasswordLabel')}
             type={showPassword ? 'text' : 'password'}
             name="confirmPassword"
             autoComplete="new-password"
             placeholder="••••••••"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            error={fieldErrors.confirmPassword}
+            error={fieldErrors.confirmPassword ? t(fieldErrors.confirmPassword) : undefined}
+            className="text-left"
             required
           />
 
           <Button type="submit" className="w-full" size="lg" loading={submitting}>
             <KeyRound className="w-4 h-4" aria-hidden="true" />
-            <span>Enregistrer le nouveau mot de passe</span>
+            <span>{t('auth.resetPassword.submit')}</span>
           </Button>
 
           <div className="pt-2 text-center">
@@ -180,8 +186,8 @@ export function ResetPasswordPage() {
               to="/login"
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Retour à la connexion</span>
+              <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
+              <span>{t('auth.resetPassword.backToLogin')}</span>
             </Link>
           </div>
         </form>
