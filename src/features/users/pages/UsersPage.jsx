@@ -427,7 +427,7 @@ export function UsersPage() {
         title={statusTarget?.isActive ? 'Désactiver ce compte ?' : 'Réactiver ce compte ?'}
         message={
           statusTarget?.isActive
-            ? `${statusTarget.firstName} ${statusTarget.lastName} ne pourra plus se connecter à AtlasCRM. Pensez à réassigner ses leads si besoin.`
+            ? `${statusTarget.firstName} ${statusTarget.lastName} ne pourra plus se connecter à Yallead. Pensez à réassigner ses leads si besoin.`
             : `${statusTarget?.firstName} ${statusTarget?.lastName} retrouvera l’accès à son portefeuille.`
         }
         confirmLabel={statusTarget?.isActive ? 'Désactiver' : 'Réactiver'}

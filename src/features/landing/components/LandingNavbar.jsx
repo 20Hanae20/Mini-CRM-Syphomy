@@ -9,6 +9,7 @@ const ANCHOR_ITEMS = [
   { href: '#problemes', key: 'landing.nav.problems' },
   { href: '#fonctionnalites', key: 'landing.nav.features' },
   { href: '#etapes', key: 'landing.nav.stages' },
+  { href: '#equipe', key: 'landing.nav.team' },
   { href: '#faq', key: 'landing.nav.faq' },
 ];
 
@@ -25,7 +26,7 @@ export function LandingNavbar() {
           className="inline-flex items-center gap-2 sm:gap-2.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl"
         >
           <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-sm sm:text-base shadow-xs">
-            A
+            Y
           </span>
           <span className="font-display font-semibold text-base sm:text-lg tracking-tight text-[var(--text-primary)] whitespace-nowrap">
             {t('common.brand')}

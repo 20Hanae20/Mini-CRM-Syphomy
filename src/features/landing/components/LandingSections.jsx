@@ -378,6 +378,94 @@ export function CtaSection() {
   );
 }
 
+const TEAM_MEMBER_KEYS = ['hanae', 'nouhail', 'kawtar'];
+
+export function TeamSection() {
+  const { t } = useTranslation();
+
+  return (
+    <section
+      id="equipe"
+      aria-labelledby="landing-team-title"
+      className="scroll-mt-20 py-16 sm:py-20 bg-[var(--bg-canvas)] border-t border-[var(--border-subtle)]"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <RevealBlock className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 text-start">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600 dark:text-indigo-400">
+              {t('landing.team.kicker')}
+            </p>
+            <h2
+              id="landing-team-title"
+              className="mt-2 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)]"
+            >
+              {t('landing.team.title')}
+            </h2>
+            <p className="mt-3 text-base text-[var(--text-secondary)]">
+              {t('landing.team.subtitle')}
+            </p>
+          </div>
+
+          <p className="text-sm font-medium text-teal-700 dark:text-teal-400 shrink-0">
+            {t('landing.team.academicMention')}
+          </p>
+        </RevealBlock>
+
+        <RevealBlock className="mt-10">
+          <article
+            aria-label={t('landing.team.supervisor.role')}
+            className="rounded-2xl border border-indigo-500/35 bg-[var(--bg-surface)] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 text-start"
+          >
+            <div className="flex items-center gap-4">
+              <div
+                aria-hidden="true"
+                className="w-14 h-14 rounded-2xl bg-[#070d24] text-teal-300 border border-indigo-500/40 flex items-center justify-center font-display font-bold text-lg shrink-0"
+              >
+                {t('landing.team.supervisor.initials')}
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-indigo-600 dark:text-indigo-400">
+                  {t('landing.team.supervisor.role')}
+                </p>
+                <h3 className="mt-1 font-display text-lg sm:text-xl font-semibold text-[var(--text-primary)]">
+                  {t('landing.team.supervisor.name')}
+                </h3>
+              </div>
+            </div>
+
+            <p className="text-xs sm:text-sm font-medium text-[var(--text-secondary)]">
+              {t('landing.team.supervisor.affiliation')}
+            </p>
+          </article>
+        </RevealBlock>
+
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
+          {TEAM_MEMBER_KEYS.map((key, idx) => (
+            <RevealBlock key={key} delay={idx * 0.04}>
+              <article className="h-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 flex items-center gap-4 text-start">
+                <div
+                  aria-hidden="true"
+                  className="w-12 h-12 rounded-xl bg-indigo-600/12 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 flex items-center justify-center font-display font-bold text-base shrink-0"
+                >
+                  {t(`landing.team.members.${key}.initials`)}
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                    {t(`landing.team.members.${key}.name`)}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                    {t(`landing.team.members.${key}.tag`)}
+                  </p>
+                </div>
+              </article>
+            </RevealBlock>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function LandingFooter() {
   const { t } = useTranslation();
 
@@ -385,16 +473,16 @@ export function LandingFooter() {
     <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 text-start">
-          <div className="md:col-span-4 space-y-3">
+          <div className="md:col-span-8 space-y-3">
             <div className="flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-sm">
-                A
+                Y
               </span>
               <span className="font-display font-semibold text-base text-[var(--text-primary)]">
                 {t('landing.footer.brand')}
               </span>
             </div>
-            <p className="text-sm leading-relaxed">
+            <p className="text-sm leading-relaxed max-w-xl">
               {t('landing.footer.summary')}
             </p>
             <p className="text-xs text-[var(--text-muted)]">
@@ -402,17 +490,7 @@ export function LandingFooter() {
             </p>
           </div>
 
-          <div className="md:col-span-5 space-y-2">
-            <h2 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" aria-hidden="true" />
-              <span>{t('landing.footer.law0908Title')}</span>
-            </h2>
-            <p className="text-xs sm:text-sm leading-relaxed">
-              {t('landing.footer.law0908Text')}
-            </p>
-          </div>
-
-          <div className="md:col-span-3 space-y-2">
+          <div className="md:col-span-4 space-y-2">
             <h2 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
               <Users className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
               <span>{t('landing.footer.linksTitle')}</span>

@@ -150,7 +150,7 @@ export function PublicContactPage() {
       <header className="h-16 px-3 sm:px-8 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between gap-2 sm:gap-4">
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-sm">
-            A
+            Y
           </div>
           <span className="font-display font-semibold text-sm sm:text-base tracking-tight whitespace-nowrap">
             {t('contact.brand')}

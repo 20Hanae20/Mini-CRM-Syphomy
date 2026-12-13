@@ -50,7 +50,7 @@ export function SettingsPage() {
     <div className="space-y-6 max-w-3xl">
       <PageHeader
         title="Paramètres du CRM"
-        subtitle="Règles de scoring financier (MAD) et conformité de conservation CNDP / loi 09-08."
+        subtitle="Règles de scoring financier (MAD) et durée de conservation des leads."
       />
 
       {loading ? (
@@ -78,7 +78,7 @@ export function SettingsPage() {
               max="120"
               value={retentionMonths}
               onChange={(e) => setRetentionMonths(e.target.value)}
-              hint="Durée maximale recommandée avant anonymisation des leads inactifs (loi marocaine 09-08)."
+              hint="Durée maximale recommandée avant anonymisation des leads inactifs."
               required
             />
 

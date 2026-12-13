@@ -13,6 +13,7 @@ import {
   LandingFooter,
   PipelineStagesSection,
   ProblemsSection,
+  TeamSection,
 } from '../components/LandingSections.jsx';
 
 export function LandingPage() {
@@ -60,6 +61,7 @@ export function LandingPage() {
           <AudienceSection />
           <FaqSection />
           <CtaSection />
+          <TeamSection />
         </main>
 
         <LandingFooter />

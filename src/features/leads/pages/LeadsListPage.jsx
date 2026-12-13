@@ -84,7 +84,7 @@ export function LeadsListPage() {
 
   const handleExportCsv = async () => {
     try {
-      const filename = `atlascrm-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+      const filename = `yallead-leads-${new Date().toISOString().slice(0, 10)}.csv`;
       const exported = await leadsService.exportCsv({
         search: debouncedSearch,
         ...filters,

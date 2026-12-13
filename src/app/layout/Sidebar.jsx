@@ -69,7 +69,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-sm shrink-0">
-            A
+            Y
           </div>
           {!collapsed ? (
             <span className="font-display font-semibold text-base tracking-tight text-[var(--text-primary)] truncate">

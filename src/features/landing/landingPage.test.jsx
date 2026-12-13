@@ -5,7 +5,9 @@ import { ProtectedRoute } from '../../app/guards/ProtectedRoute.jsx';
 import { ThemeProvider } from '../../app/providers/ThemeProvider.jsx';
 import { ToastProvider } from '../../app/providers/ToastProvider.jsx';
 import { ROLES } from '../../shared/theme/tokens.js';
+import { LoginForm } from '../auth/components/LoginForm.jsx';
 import { AuthProvider } from '../auth/context/AuthContext.jsx';
+import { mockLogin } from '../auth/mocks/authMock.js';
 import { authService } from '../auth/services/authService.js';
 import { LandingPage } from './pages/LandingPage.jsx';
 
@@ -48,7 +50,7 @@ function renderShowcaseApp(initialEntries = ['/accueil']) {
   );
 }
 
-describe('Site vitrine AtlasCRM (/accueil) et redirections', () => {
+describe('Site vitrine Yallead (/accueil) et redirections', () => {
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.classList.remove('dark');
@@ -61,7 +63,7 @@ describe('Site vitrine AtlasCRM (/accueil) et redirections', () => {
       document.head.appendChild(metaDesc);
     }
     metaDesc.setAttribute('content', 'Description initiale');
-    document.title = 'AtlasCRM';
+    document.title = 'Yallead';
   });
 
   it('redirige un visiteur non connecté de "/" vers "/accueil" et garde "/leads" vers "/login"', async () => {
@@ -100,16 +102,24 @@ describe('Site vitrine AtlasCRM (/accueil) et redirections', () => {
     expect(screen.queryByRole('heading', { level: 1, name: /Chaque lead compte/i })).not.toBeInTheDocument();
   });
 
-  it('affiche toutes les sections requises, les deux boutons CTA, les 6 étapes, la loi 09-08 et le repli 3D sans WebGL', async () => {
+  it('affiche toutes les sections requises, les deux boutons CTA, les 6 étapes, aucune mention loi 09-08 et le repli 3D sans WebGL', async () => {
     vi.spyOn(authService, 'getCachedUser').mockReturnValue(null);
     vi.spyOn(authService, 'me').mockResolvedValue(null);
 
     const { container } = renderShowcaseApp(['/accueil']);
 
     await waitFor(() => {
-      expect(document.title).toContain('AtlasCRM');
-      expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('loi 09-08');
+      expect(document.title).toContain('Yallead');
+      expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('Yallead');
+      expect(document.title).not.toMatch(/09-08|09\.08/i);
+      expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).not.toMatch(/09-08|09\.08/i);
     });
+
+    // Marque Yallead, logo Y et slogan
+    const header = container.querySelector('header');
+    expect(within(header).getByText('Y')).toBeInTheDocument();
+    expect(within(header).getByText('Yallead')).toBeInTheDocument();
+    expect(screen.getAllByText(/Yalla, on conclut\./i).length).toBeGreaterThanOrEqual(2);
 
     // Héros : titre + deux boutons vers /contact et /login + repli entonnoir
     const heroSection = container.querySelector('section[aria-labelledby="landing-hero-title"]');
@@ -143,22 +153,40 @@ describe('Site vitrine AtlasCRM (/accueil) et redirections', () => {
     expect(within(audienceSection).getByText(/Mini-shops et commerces en ligne/i)).toBeInTheDocument();
 
     // FAQ accordéon interactif
-    const q2Button = screen.getByRole('button', { name: /Comment la loi 09-08 est-elle respectée/i });
+    const q2Button = screen.getByRole('button', { name: /Comment la confidentialité et la traçabilité sont-elles gérées/i });
     expect(q2Button).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(q2Button);
     expect(q2Button).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(/anonymisation CNDP/i)).toBeInTheDocument();
+    expect(screen.getByText(/journal d’audit et propose l’anonymisation/i)).toBeInTheDocument();
 
-    // Pied de page avec mention explicite loi 09-08
+    // Section L'équipe avant le pied de page
+    const teamSection = container.querySelector('#equipe');
+    expect(teamSection).toBeInTheDocument();
+    expect(teamSection.nextElementSibling).toBeNull();
+    expect(within(teamSection).getByRole('heading', { name: /L’équipe/i })).toBeInTheDocument();
+    expect(within(teamSection).getByText('Projet académique EMSI, 3IIR-G8, 2026-2027')).toBeInTheDocument();
+    const supervisorCard = within(teamSection).getByRole('article', { name: /Encadrant/i });
+    expect(within(supervisorCard).getByText('Youness Tace')).toBeInTheDocument();
+    expect(within(supervisorCard).getByText('YT')).toBeInTheDocument();
+    expect(within(teamSection).getByText('Hanae Chaiboub')).toBeInTheDocument();
+    expect(within(teamSection).getByText('HC')).toBeInTheDocument();
+    expect(within(teamSection).getByText('Nouhail Bouanan')).toBeInTheDocument();
+    expect(within(teamSection).getByText('NB')).toBeInTheDocument();
+    expect(within(teamSection).getByText('Kawtar Saydi')).toBeInTheDocument();
+    expect(within(teamSection).getByText('KS')).toBeInTheDocument();
+    expect(teamSection.querySelectorAll('img')).toHaveLength(0);
+    expect(teamSection.querySelectorAll('a')).toHaveLength(0);
+
+    // Pied de page avec logo Y sans bloc loi 09-08
     const footer = container.querySelector('footer');
-    expect(within(footer).getByText(/Loi 09-08/i)).toBeInTheDocument();
-    expect(within(footer).getByText(/loi marocaine n° 09-08/i)).toBeInTheDocument();
+    expect(within(footer).getByText('Y')).toBeInTheDocument();
+    expect(within(footer).getByText('Yallead')).toBeInTheDocument();
 
-    // Aucun faux tarif ni faux témoignage
-    expect(container.textContent).not.toMatch(/€|\/mois|DH\/mois|Gratuit|Tarifs/i);
+    // Aucun faux tarif, aucun faux témoignage, aucun reste d'AtlasCRM ni mention 09-08
+    expect(container.textContent).not.toMatch(/€|\/mois|DH\/mois|Gratuit|Tarifs|AtlasCRM|09-08|09\.08/i);
   });
 
-  it('bascule correctement en arabe (RTL), en anglais et entre les thèmes clair/sombre', async () => {
+  it('bascule correctement en arabe (RTL avec Yallead en lettres latines), en anglais et entre les thèmes clair/sombre', async () => {
     vi.spyOn(authService, 'getCachedUser').mockReturnValue(null);
     vi.spyOn(authService, 'me').mockResolvedValue(null);
 
@@ -173,6 +201,9 @@ describe('Site vitrine AtlasCRM (/accueil) et redirections', () => {
       const rootWrapper = container.querySelector('[lang="ar"]');
       expect(rootWrapper).toHaveAttribute('dir', 'rtl');
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/كل عميل محتمل مهم/i);
+      expect(document.title).toContain('Yallead');
+      expect(screen.getByText('Youness Tace')).toBeInTheDocument();
+      expect(screen.getByText('Hanae Chaiboub')).toBeInTheDocument();
     });
 
     const enButton = screen.getAllByRole('button', { name: 'EN' })[0];
@@ -182,7 +213,8 @@ describe('Site vitrine AtlasCRM (/accueil) et redirections', () => {
       expect(document.documentElement.getAttribute('dir')).toBe('ltr');
       expect(document.documentElement.getAttribute('lang')).toBe('en');
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Every lead counts/i);
-      expect(document.title).toContain('Law 09-08');
+      expect(document.title).toContain('Sales pipeline and follow-ups');
+      expect(document.title).not.toMatch(/09-08|09\.08/i);
     });
 
     const themeBtn = screen.getByRole('button', { name: /Switch to dark theme|Activer le mode sombre/i });
@@ -190,5 +222,24 @@ describe('Site vitrine AtlasCRM (/accueil) et redirections', () => {
     await waitFor(() => {
       expect(document.documentElement.classList.contains('dark')).toBe(true);
     });
+  });
+
+  it('affiche les emails de démonstration Yallead dans LoginForm et conserve les comptes de test crm.ma', async () => {
+    render(
+      <ThemeProvider>
+        <MemoryRouter>
+          <LoginForm onSubmit={vi.fn()} />
+        </MemoryRouter>
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('admin@yallead.ma')).toBeInTheDocument();
+    expect(screen.getByText('commercial@yallead.ma')).toBeInTheDocument();
+
+    const aliasSession = await mockLogin({ email: 'admin@yallead.ma', password: 'Admin123' });
+    expect(aliasSession.user.email).toBe('admin@crm.ma');
+
+    const originalSession = await mockLogin({ email: 'admin@crm.ma', password: 'Admin123' });
+    expect(originalSession.user.email).toBe('admin@crm.ma');
   });
 });

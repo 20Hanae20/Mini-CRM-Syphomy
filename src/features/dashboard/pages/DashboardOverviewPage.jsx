@@ -72,7 +72,7 @@ export function DashboardOverviewPage() {
   const handleExportCsv = () => {
     if (!data) return;
     downloadCsv(
-      `tableau_bord_atlascrm_${period}.csv`,
+      `tableau_bord_yallead_${period}.csv`,
       [
         { key: 'metric', label: 'Indicateur' },
         { key: 'value', label: 'Valeur' },

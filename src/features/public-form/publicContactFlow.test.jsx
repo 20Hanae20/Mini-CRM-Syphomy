@@ -76,7 +76,7 @@ describe('Page publique /contact multilingue (FR / AR / EN) et parcours complet'
     expect(screen.getByRole('heading', { level: 1, name: 'حدثنا عن احتياجك' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'دخول الفريق' })).toHaveAttribute('href', '/login');
     expect(screen.getByText('صف في بضع كلمات ما تبحث عنه')).toBeInTheDocument();
-    expect(screen.getByText('القانون 09-08')).toBeInTheDocument();
+    expect(screen.getByText('حماية المعطيات الشخصية')).toBeInTheDocument();
 
     const emailInput = screen.getByLabelText(/البريد الإلكتروني \*/i);
     const phoneInput = screen.getByLabelText(/رقم الهاتف/i);
@@ -131,7 +131,7 @@ describe('Page publique /contact multilingue (FR / AR / EN) et parcours complet'
     expect(screen.getByRole('heading', { level: 1, name: 'Tell us about your need' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Team login' })).toHaveAttribute('href', '/login');
     expect(screen.getByText('Describe in a few words what you are looking for')).toBeInTheDocument();
-    expect(screen.getByText('Law 09-08')).toBeInTheDocument();
+    expect(screen.getByText('personal data protection')).toBeInTheDocument();
 
     // Erreurs de validation en anglais
     fireEvent.click(screen.getByRole('button', { name: 'Send my request' }));

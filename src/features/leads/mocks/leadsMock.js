@@ -302,7 +302,7 @@ export async function mockAnonymizeLead(id, actor) {
     lastName: 'Anonymisé',
     email: `anon-${id}@anonymise.local`,
     phone: '',
-    notes: 'Données personnelles anonymisées conformément à la loi 09-08 (CNDP).',
+    notes: 'Données personnelles anonymisées par un administrateur.',
     isAnonymized: true,
     version: current.version + 1,
     updatedAt: now,

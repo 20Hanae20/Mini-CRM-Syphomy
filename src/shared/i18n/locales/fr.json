@@ -1,6 +1,6 @@
 {
   "contact": {
-    "brand": "AtlasCRM",
+    "brand": "Yallead",
     "languages": {
       "fr": "FR",
       "ar": "AR",
@@ -16,7 +16,7 @@
       "kicker": "Contact · Maroc",
       "title": "Une réponse claire et rapide",
       "description": "Partagez vos coordonnées et quelques précisions sur votre attente. Un conseiller vous recontacte rapidement aux horaires d’ouverture.",
-      "privacy": "Vos informations restent confidentielles (loi 09-08)."
+      "privacy": "Vos informations restent confidentielles et dédiées à votre demande."
     },
     "form": {
       "title": "Parlez-nous de votre besoin",
@@ -54,8 +54,8 @@
         "hint": "Décrivez en quelques mots ce que vous recherchez"
       },
       "consent": {
-        "prefix": "J’accepte que mes informations soient utilisées pour me recontacter suite à ma demande, conformément à la ",
-        "law": "loi 09-08",
+        "prefix": "J’accepte que mes informations soient utilisées pour me recontacter suite à ma demande, dans le respect de la ",
+        "law": "protection des données personnelles",
         "suffix": ". *"
       }
     },
@@ -94,7 +94,8 @@
     }
   },
   "common": {
-    "brand": "AtlasCRM",
+    "brand": "Yallead",
+    "slogan": "Yalla, on conclut.",
     "languages": {
       "switcherLabel": "Choix de la langue",
       "fr": "FR",
@@ -248,7 +249,7 @@
       "heroLine1": "Chaque lead compte.",
       "heroLine2": "Aucun ne se perd.",
       "heroSubtitle": "Pipeline, relances et performance de votre équipe réunis dans un seul espace.",
-      "footerLeft": "AtlasCRM · PME et agences au Maroc",
+      "footerLeft": "Yallead · Yalla, on conclut.",
       "publicFormLink": "Formulaire public Web-to-Lead",
       "footerRight": "Fuseau : Africa/Casablanca · Devise : MAD"
     },
@@ -256,7 +257,7 @@
       "title": "Connexion à votre espace",
       "subtitle": "Accédez à votre pipeline et vos relances du jour.",
       "emailLabel": "Adresse email professionnelle",
-      "emailPlaceholder": "nom@entreprise.ma",
+      "emailPlaceholder": "nom@yallead.ma",
       "passwordLabel": "Mot de passe",
       "passwordPlaceholder": "••••••••",
       "passwordHint": "Minimum 8 caractères, dont 1 majuscule et 1 chiffre.",
@@ -264,7 +265,7 @@
       "hidePasswordAria": "Masquer le mot de passe",
       "createAccount": "Créer un compte",
       "forgotPassword": "Mot de passe oublié ?",
-      "submit": "Se connecter à l’espace CRM",
+      "submit": "Se connecter à l’espace Yallead",
       "demoTitle": "Comptes de démonstration",
       "welcomeToastTitle": "Connexion réussie",
       "welcomeToastMessage": "Bienvenue {{firstName}} {{lastName}}.",
@@ -281,7 +282,7 @@
     },
     "register": {
       "title": "Créer un compte commercial",
-      "subtitle": "Renseignez vos informations pour demander un accès à AtlasCRM.",
+      "subtitle": "Renseignez vos informations pour demander un accès à Yallead.",
       "successTitle": "Demande enregistrée",
       "successMessage": "Votre demande doit être validée par un administrateur.",
       "backToLogin": "Retour à la connexion",
@@ -292,7 +293,7 @@
       "lastNameLabel": "Nom",
       "lastNamePlaceholder": "Ex. El Fassi",
       "emailLabel": "Adresse email professionnelle",
-      "emailPlaceholder": "nom@entreprise.ma",
+      "emailPlaceholder": "nom@yallead.ma",
       "passwordLabel": "Mot de passe",
       "passwordHint": "Minimum 8 caractères, dont 1 majuscule et 1 chiffre.",
       "confirmPasswordLabel": "Confirmer le mot de passe",
@@ -308,14 +309,14 @@
       "rateLimitedTitle": "Trop de demandes (429)",
       "inputErrorTitle": "Erreur de saisie (422)",
       "emailLabel": "Adresse email professionnelle",
-      "emailPlaceholder": "nom@entreprise.ma",
+      "emailPlaceholder": "nom@yallead.ma",
       "submit": "Envoyer le lien de réinitialisation",
       "successMessage": "Si ce compte existe, un lien a été envoyé.",
       "rateLimitedMessage": "Trop de demandes de réinitialisation. Merci de patienter une minute."
     },
     "resetPassword": {
       "title": "Réinitialiser le mot de passe",
-      "subtitle": "Choisissez un nouveau mot de passe sécurisé pour votre compte AtlasCRM.",
+      "subtitle": "Choisissez un nouveau mot de passe sécurisé pour votre compte Yallead.",
       "doneTitle": "Mot de passe mis à jour",
       "doneSubtitle": "Votre nouveau mot de passe est actif. Vous pouvez vous connecter.",
       "loginButton": "Se connecter",
@@ -382,14 +383,14 @@
     "notFound": {
       "code": "Erreur 404",
       "title": "Page introuvable",
-      "description": "L’adresse demandée n’existe pas ou a été déplacée dans votre espace AtlasCRM.",
+      "description": "L’adresse demandée n’existe pas ou a été déplacée dans votre espace Yallead.",
       "backHome": "Retour à l’accueil"
     }
   },
   "landing": {
     "meta": {
-      "title": "AtlasCRM — Pipeline commercial, relances et formulaire loi 09-08 pour PME et agences",
-      "description": "Centralisez vos demandes entrantes, suivez votre pipeline en 6 étapes, planifiez vos relances sur le fuseau Africa/Casablanca et restez conforme à la loi 09-08."
+      "title": "Yallead — Yalla, on conclut. | Pipeline commercial et relances",
+      "description": "Yallead — Yalla, on conclut. Centralisez vos demandes entrantes, suivez votre pipeline en 6 étapes et planifiez vos relances sur le fuseau Africa/Casablanca."
     },
     "nav": {
       "ariaLabel": "Navigation du site vitrine",
@@ -399,22 +400,23 @@
       "previews": "Aperçus",
       "audience": "Pour qui",
       "faq": "FAQ",
+      "team": "L’équipe",
       "teamLogin": "Connexion équipe",
       "contactCta": "Nous contacter",
       "openMenu": "Ouvrir le menu",
       "closeMenu": "Fermer le menu"
     },
     "hero": {
-      "eyebrow": "Conçu pour les équipes commerciales au Maroc",
+      "eyebrow": "Yallead · Yalla, on conclut.",
       "titleLine1": "Chaque lead compte.",
       "titleLine2": "Aucun ne se perd.",
-      "subtitle": "Centralisez vos demandes clients, pilotez votre pipeline en 6 étapes et planifiez chaque relance dans un seul espace structuré — avec formulaires conformes à la loi 09-08.",
+      "subtitle": "Centralisez vos demandes clients, pilotez votre pipeline en 6 étapes et planifiez chaque relance dans un seul espace structuré — du premier contact jusqu’à la conclusion.",
       "primaryCta": "Nous contacter",
       "secondaryCta": "Connexion équipe",
       "funnelCaption": "Pipeline commercial en 6 étapes"
     },
     "problems": {
-      "kicker": "Pourquoi AtlasCRM",
+      "kicker": "Pourquoi Yallead",
       "title": "Ce que votre équipe n’a plus à subir",
       "subtitle": "Passez des tableurs dispersés et des messages WhatsApp sans suivi à une organisation commerciale lisible par tous.",
       "items": {
@@ -436,7 +438,7 @@
         },
         "noTraceability": {
           "title": "Historique et conformité flous",
-          "description": "Chaque interaction, changement d’étape, attribution et consentement loi 09-08 reste horodaté dans le journal d’audit."
+          "description": "Chaque interaction, changement d’étape, attribution et consentement reste horodaté dans le journal d’audit."
         }
       }
     },
@@ -447,7 +449,7 @@
       "items": {
         "webToLead": {
           "title": "Formulaire public Web-to-Lead",
-          "description": "Recueillez le besoin du client sur /contact avec consentement explicite loi 09-08, protection anti-spam et fusion de note si le contact existe déjà."
+          "description": "Recueillez le besoin du client sur /contact avec consentement explicite, protection anti-spam et fusion de note si le contact existe déjà."
         },
         "kanban": {
           "title": "Kanban et liste filtrable",
@@ -488,7 +490,7 @@
     "previews": {
       "kicker": "Aperçus de l’application",
       "title": "Une interface claire dès le premier jour",
-      "subtitle": "Explorez les écrans clés d’AtlasCRM : vue Kanban, file de relances et formulaire client.",
+      "subtitle": "Explorez les écrans clés de Yallead : vue Kanban, file de relances et formulaire client.",
       "disclaimer": "Aperçus illustratifs de l’interface — aucune donnée réelle ni promesse chiffrée.",
       "tabs": {
         "kanban": "Tableau Kanban",
@@ -528,13 +530,13 @@
         "task3Status": "Terminée"
       },
       "webformPreview": {
-        "headerTitle": "Page publique /contact · Loi 09-08",
+        "headerTitle": "Page publique /contact · Formulaire client",
         "headerMeta": "Normalisation +212 · Anti-spam actif",
         "fieldIdentity": "Prénom, nom et adresse email",
         "fieldPhone": "Téléphone facultatif normalisé (+212)",
         "fieldCity": "Ville (Casablanca, Rabat, Marrakech, Tanger, Autre…)",
         "fieldNeed": "Description libre du besoin client",
-        "consentLabel": "Consentement explicite recueilli conformément à la loi 09-08",
+        "consentLabel": "Consentement explicite recueilli avant l’envoi",
         "ctaText": "Tester le formulaire sur /contact"
       }
     },
@@ -570,8 +572,8 @@
           "answer": "Le bouton « Nous contacter » ouvre le formulaire public /contact. Chaque soumission valide crée ou complète automatiquement une fiche prospect avec la date de consentement."
         },
         "q2": {
-          "question": "Comment la loi 09-08 est-elle respectée ?",
-          "answer": "Le formulaire public recueille un consentement explicite horodaté avant envoi. Côté administration, AtlasCRM trace les accès dans un journal d’audit et propose l’anonymisation CNDP d’une fiche sur demande."
+          "question": "Comment la confidentialité et la traçabilité sont-elles gérées ?",
+          "answer": "Le formulaire public recueille un consentement explicite horodaté avant envoi. Côté administration, Yallead trace les accès dans un journal d’audit et propose l’anonymisation d’une fiche sur demande."
         },
         "q3": {
           "question": "Quelles langues et formats locaux sont pris en charge ?",
@@ -589,15 +591,42 @@
     },
     "cta": {
       "title": "Structurez votre suivi commercial dès aujourd’hui",
-      "subtitle": "Déposez une demande via le formulaire public ou connectez votre équipe à l’espace AtlasCRM.",
+      "subtitle": "Déposez une demande via le formulaire public ou connectez votre équipe à l’espace Yallead.",
       "primaryCta": "Nous contacter",
       "secondaryCta": "Connexion équipe"
     },
+    "team": {
+      "kicker": "Réalisation",
+      "title": "L’équipe",
+      "subtitle": "L’application Yallead a été conçue et réalisée dans le cadre du cursus d’ingénierie.",
+      "academicMention": "Projet académique EMSI, 3IIR-G8, 2026-2027",
+      "supervisor": {
+        "role": "Encadrant",
+        "name": "Youness Tace",
+        "initials": "YT",
+        "affiliation": "EMSI · 3IIR-G8"
+      },
+      "members": {
+        "hanae": {
+          "name": "Hanae Chaiboub",
+          "initials": "HC",
+          "tag": "Équipe projet · 3IIR-G8"
+        },
+        "nouhail": {
+          "name": "Nouhail Bouanan",
+          "initials": "NB",
+          "tag": "Équipe projet · 3IIR-G8"
+        },
+        "kawtar": {
+          "name": "Kawtar Saydi",
+          "initials": "KS",
+          "tag": "Équipe projet · 3IIR-G8"
+        }
+      }
+    },
     "footer": {
-      "brand": "AtlasCRM",
-      "summary": "Gestion des leads, pipeline en 6 étapes et suivi des relances pour agences, PME et mini-shops.",
-      "law0908Title": "Protection des données personnelles — Loi 09-08",
-      "law0908Text": "Les données recueillies via le formulaire public /contact font l’objet d’un consentement explicite et d’un traitement dédié au suivi commercial, conformément à la loi marocaine n° 09-08 relative à la protection des personnes physiques à l’égard du traitement des données à caractère personnel.",
+      "brand": "Yallead",
+      "summary": "Yalla, on conclut. Gestion des leads, pipeline en 6 étapes et suivi des relances pour agences, PME et mini-shops.",
       "timezoneNote": "Fuseau horaire : Africa/Casablanca · Devise : MAD",
       "linksTitle": "Accès rapides",
       "links": {
@@ -605,7 +634,7 @@
         "contact": "Formulaire de contact",
         "login": "Connexion équipe"
       },
-      "copyright": "AtlasCRM · Suivi commercial structuré"
+      "copyright": "Yallead · Yalla, on conclut."
     }
   }
 }

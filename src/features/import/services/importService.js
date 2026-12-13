@@ -8,7 +8,7 @@ export const importService = {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', 'modele_import_leads_atlascrm.csv');
+    link.setAttribute('download', 'modele_import_leads_yallead.csv');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

@@ -1,6 +1,6 @@
 {
   "contact": {
-    "brand": "AtlasCRM",
+    "brand": "Yallead",
     "languages": {
       "fr": "FR",
       "ar": "AR",
@@ -16,7 +16,7 @@
       "kicker": "Contact · Morocco",
       "title": "A clear and prompt response",
       "description": "Share your contact details and a few notes about what you need. An advisor will get back to you promptly during business hours.",
-      "privacy": "Your information stays confidential (Law 09-08)."
+      "privacy": "Your information remains confidential and dedicated to your request."
     },
     "form": {
       "title": "Tell us about your need",
@@ -54,8 +54,8 @@
         "hint": "Describe in a few words what you are looking for"
       },
       "consent": {
-        "prefix": "I agree that my information may be used to contact me regarding my request, in accordance with ",
-        "law": "Law 09-08",
+        "prefix": "I agree that my information may be used to contact me regarding my request, in respect of ",
+        "law": "personal data protection",
         "suffix": ". *"
       }
     },
@@ -94,7 +94,8 @@
     }
   },
   "common": {
-    "brand": "AtlasCRM",
+    "brand": "Yallead",
+    "slogan": "Yalla, on conclut.",
     "languages": {
       "switcherLabel": "Language selection",
       "fr": "FR",
@@ -248,7 +249,7 @@
       "heroLine1": "Every lead counts.",
       "heroLine2": "None get lost.",
       "heroSubtitle": "Pipeline, follow-ups, and team performance unified in a single workspace.",
-      "footerLeft": "AtlasCRM · SMBs and agencies in Morocco",
+      "footerLeft": "Yallead · Yalla, on conclut.",
       "publicFormLink": "Public Web-to-Lead form",
       "footerRight": "Timezone: Africa/Casablanca · Currency: MAD"
     },
@@ -256,7 +257,7 @@
       "title": "Sign in to your workspace",
       "subtitle": "Access your pipeline and daily follow-ups.",
       "emailLabel": "Work email address",
-      "emailPlaceholder": "name@company.ma",
+      "emailPlaceholder": "name@yallead.ma",
       "passwordLabel": "Password",
       "passwordPlaceholder": "••••••••",
       "passwordHint": "At least 8 characters, including 1 uppercase letter and 1 number.",
@@ -264,7 +265,7 @@
       "hidePasswordAria": "Hide password",
       "createAccount": "Create an account",
       "forgotPassword": "Forgot password?",
-      "submit": "Sign in to CRM workspace",
+      "submit": "Sign in to Yallead workspace",
       "demoTitle": "Demo accounts",
       "welcomeToastTitle": "Signed in",
       "welcomeToastMessage": "Welcome {{firstName}} {{lastName}}.",
@@ -281,7 +282,7 @@
     },
     "register": {
       "title": "Create a sales account",
-      "subtitle": "Enter your details to request access to AtlasCRM.",
+      "subtitle": "Enter your details to request access to Yallead.",
       "successTitle": "Request submitted",
       "successMessage": "Your request must be approved by an administrator.",
       "backToLogin": "Back to sign in",
@@ -292,7 +293,7 @@
       "lastNameLabel": "Last name",
       "lastNamePlaceholder": "e.g. El Fassi",
       "emailLabel": "Work email address",
-      "emailPlaceholder": "name@company.ma",
+      "emailPlaceholder": "name@yallead.ma",
       "passwordLabel": "Password",
       "passwordHint": "At least 8 characters, including 1 uppercase letter and 1 number.",
       "confirmPasswordLabel": "Confirm password",
@@ -308,14 +309,14 @@
       "rateLimitedTitle": "Too many requests (429)",
       "inputErrorTitle": "Input error (422)",
       "emailLabel": "Work email address",
-      "emailPlaceholder": "name@company.ma",
+      "emailPlaceholder": "name@yallead.ma",
       "submit": "Send reset link",
       "successMessage": "If this account exists, a link has been sent.",
       "rateLimitedMessage": "Too many reset requests. Please wait one minute."
     },
     "resetPassword": {
       "title": "Reset password",
-      "subtitle": "Choose a new secure password for your AtlasCRM account.",
+      "subtitle": "Choose a new secure password for your Yallead account.",
       "doneTitle": "Password updated",
       "doneSubtitle": "Your new password is active. You can now sign in.",
       "loginButton": "Sign in",
@@ -382,14 +383,14 @@
     "notFound": {
       "code": "Error 404",
       "title": "Page not found",
-      "description": "The requested address does not exist or has been moved inside your AtlasCRM workspace.",
+      "description": "The requested address does not exist or has been moved inside your Yallead workspace.",
       "backHome": "Back to home"
     }
   },
   "landing": {
     "meta": {
-      "title": "AtlasCRM — Sales pipeline, follow-ups and Law 09-08 intake for SMBs and agencies",
-      "description": "Capture incoming client requests, track your 6-stage pipeline, schedule follow-ups in Africa/Casablanca time, and stay aligned with Law 09-08."
+      "title": "Yallead — Yalla, on conclut. | Sales pipeline and follow-ups",
+      "description": "Yallead — Yalla, on conclut. Capture incoming client requests, track your 6-stage pipeline, and schedule follow-ups in Africa/Casablanca time."
     },
     "nav": {
       "ariaLabel": "Showcase site navigation",
@@ -399,22 +400,23 @@
       "previews": "Previews",
       "audience": "Who it's for",
       "faq": "FAQ",
+      "team": "Team",
       "teamLogin": "Team login",
       "contactCta": "Contact us",
       "openMenu": "Open menu",
       "closeMenu": "Close menu"
     },
     "hero": {
-      "eyebrow": "Built for sales teams in Morocco",
+      "eyebrow": "Yallead · Yalla, on conclut.",
       "titleLine1": "Every lead counts.",
       "titleLine2": "Not one slips away.",
-      "subtitle": "Centralize incoming client inquiries, guide deals across 6 pipeline stages, and schedule every follow-up in one structured workspace — with Law 09-08 compliant intake forms.",
+      "subtitle": "Centralize incoming client inquiries, guide deals across 6 pipeline stages, and schedule every follow-up in one structured workspace — from first contact to close.",
       "primaryCta": "Contact us",
       "secondaryCta": "Team login",
       "funnelCaption": "6-stage sales pipeline"
     },
     "problems": {
-      "kicker": "Why AtlasCRM",
+      "kicker": "Why Yallead",
       "title": "What your team no longer has to deal with",
       "subtitle": "Move from scattered spreadsheets and untracked chat threads to a sales workflow everyone can follow.",
       "items": {
@@ -436,7 +438,7 @@
         },
         "noTraceability": {
           "title": "Unclear history and compliance",
-          "description": "Every touchpoint, stage transition, assignment, and Law 09-08 consent remains timestamped in the audit log."
+          "description": "Every touchpoint, stage transition, assignment, and consent record remains timestamped in the audit log."
         }
       }
     },
@@ -447,7 +449,7 @@
       "items": {
         "webToLead": {
           "title": "Public Web-to-Lead form",
-          "description": "Collect client needs on /contact with explicit Law 09-08 consent, spam protection, and automatic note merging for returning contacts."
+          "description": "Collect client needs on /contact with explicit consent, spam protection, and automatic note merging for returning contacts."
         },
         "kanban": {
           "title": "Kanban board and filterable list",
@@ -488,7 +490,7 @@
     "previews": {
       "kicker": "App previews",
       "title": "A clear workspace from day one",
-      "subtitle": "Explore key AtlasCRM screens: Kanban board, follow-up queue, and public intake form.",
+      "subtitle": "Explore key Yallead screens: Kanban board, follow-up queue, and public intake form.",
       "disclaimer": "Illustrative interface previews — no real client records or promotional claims.",
       "tabs": {
         "kanban": "Kanban board",
@@ -528,13 +530,13 @@
         "task3Status": "Done"
       },
       "webformPreview": {
-        "headerTitle": "Public page /contact · Law 09-08",
+        "headerTitle": "Public page /contact · Client intake",
         "headerMeta": "+212 normalization · Anti-spam active",
         "fieldIdentity": "First name, last name, and email address",
         "fieldPhone": "Optional phone normalized to +212",
         "fieldCity": "City (Casablanca, Rabat, Marrakech, Tangier, Other…)",
         "fieldNeed": "Free-text description of client need",
-        "consentLabel": "Explicit consent captured in compliance with Law 09-08",
+        "consentLabel": "Explicit consent captured prior to submission",
         "ctaText": "Try the form at /contact"
       }
     },
@@ -570,8 +572,8 @@
           "answer": "The « Contact us » button opens the public /contact form. Every valid submission creates a lead or appends a note to an existing contact with the consent timestamp."
         },
         "q2": {
-          "question": "How is Law 09-08 compliance handled?",
-          "answer": "The public form captures explicit, timestamped consent before submission. Inside the CRM, AtlasCRM logs operations in the audit trail and supports CNDP record anonymization upon request."
+          "question": "How are confidentiality and traceability handled?",
+          "answer": "The public form captures explicit, timestamped consent before submission. Inside the CRM, Yallead logs operations in the audit trail and supports record anonymization upon request."
         },
         "q3": {
           "question": "Which languages and local formats are supported?",
@@ -589,15 +591,42 @@
     },
     "cta": {
       "title": "Organize your sales follow-up starting today",
-      "subtitle": "Send an inquiry through the public form or connect your team to the AtlasCRM workspace.",
+      "subtitle": "Send an inquiry through the public form or connect your team to the Yallead workspace.",
       "primaryCta": "Contact us",
       "secondaryCta": "Team login"
     },
+    "team": {
+      "kicker": "Credits",
+      "title": "The team",
+      "subtitle": "Yallead was designed and built as part of our engineering curriculum.",
+      "academicMention": "Academic project EMSI, 3IIR-G8, 2026-2027",
+      "supervisor": {
+        "role": "Supervisor",
+        "name": "Youness Tace",
+        "initials": "YT",
+        "affiliation": "EMSI · 3IIR-G8"
+      },
+      "members": {
+        "hanae": {
+          "name": "Hanae Chaiboub",
+          "initials": "HC",
+          "tag": "Project team · 3IIR-G8"
+        },
+        "nouhail": {
+          "name": "Nouhail Bouanan",
+          "initials": "NB",
+          "tag": "Project team · 3IIR-G8"
+        },
+        "kawtar": {
+          "name": "Kawtar Saydi",
+          "initials": "KS",
+          "tag": "Project team · 3IIR-G8"
+        }
+      }
+    },
     "footer": {
-      "brand": "AtlasCRM",
-      "summary": "Lead management, 6-stage pipeline, and follow-up tracking for agencies, SMBs, and mini-shops.",
-      "law0908Title": "Personal data protection — Law 09-08",
-      "law0908Text": "Data collected through the public /contact form requires explicit consent and is processed solely for commercial follow-up, in compliance with Moroccan Law No. 09-08 on the protection of individuals with regard to personal data processing.",
+      "brand": "Yallead",
+      "summary": "Yalla, on conclut. Lead management, 6-stage pipeline, and follow-up tracking for agencies, SMBs, and mini-shops.",
       "timezoneNote": "Timezone: Africa/Casablanca · Currency: MAD",
       "linksTitle": "Quick links",
       "links": {
@@ -605,7 +634,7 @@
         "contact": "Contact form",
         "login": "Team login"
       },
-      "copyright": "AtlasCRM · Structured sales tracking"
+      "copyright": "Yallead · Yalla, on conclut."
     }
   }
 }

@@ -1,13 +1,15 @@
-# AtlasCRM — Mini-CRM B2B (Maroc)
+# Yallead — Mini-CRM B2B (Maroc)
+
+> *Yalla, on conclut.*
 
 Application front-end complète en **React + Vite (JavaScript JSX)** conçue pour les agences, PME et mini-shops au Maroc, prête à être connectée à une API Symfony (`/api/v1`).
 
 ## Caractéristiques locales & métier
-- **Langue** : 100 % en français
+- **Langues** : multilingue **FR / AR (RTL) / EN**
 - **Devise** : Dirham marocain (**MAD**)
 - **Fuseau horaire** : `Africa/Casablanca`
 - **Téléphones** : validation et formatage marocain **`+212`**
-- **Conformité CNDP (loi 09-08)** : consentement explicite sur le formulaire public `/contact` et anonymisation des leads par l'administrateur
+- **Confidentialité** : consentement explicite sur le formulaire public `/contact` et anonymisation des leads par l'administrateur
 
 ## Démarrage rapide
 
@@ -16,11 +18,11 @@ npm install
 npm run dev
 ```
 
-Application servie par défaut sur `http://localhost:3000`.
+Application servie par défaut sur `http://localhost:3000` (les visiteurs non connectés ouvrant `/` sont redirigés vers le site vitrine `/accueil`).
 
 ### Comptes de démonstration (mode mock)
-- **Administrateur (`ROLE_ADMIN`)** : `admin@crm.ma` / `Admin123`
-- **Commercial (`ROLE_COMMERCIAL`)** : `commercial@crm.ma` / `Commercial123`
+- **Administrateur (`ROLE_ADMIN`)** : `admin@yallead.ma` (compte test : `admin@crm.ma`) / `Admin123`
+- **Commercial (`ROLE_COMMERCIAL`)** : `commercial@yallead.ma` (compte test : `commercial@crm.ma`) / `Commercial123`
 - **Compte désactivé (test 403)** : `karim.bennani@crm.ma` / `Commercial123`
 
 ## Variables d'environnement (`.env.example`)

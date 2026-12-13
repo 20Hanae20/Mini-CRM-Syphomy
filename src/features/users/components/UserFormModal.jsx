@@ -71,7 +71,7 @@ export function UserFormModal({ open, onClose, initialUser = null, onSubmit, loa
       open={open}
       onClose={onClose}
       title={initialUser ? 'Modifier le compte utilisateur' : 'Nouvel utilisateur CRM'}
-      description="Définissez les coordonnées et le rôle d’accès dans AtlasCRM."
+      description="Définissez les coordonnées et le rôle d’accès dans Yallead."
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -97,7 +97,7 @@ export function UserFormModal({ open, onClose, initialUser = null, onSubmit, loa
           value={form.email}
           onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
           error={errors.email}
-          placeholder="prenom.nom@crm.ma"
+          placeholder="prenom.nom@yallead.ma"
           required
         />
         {!initialUser ? (

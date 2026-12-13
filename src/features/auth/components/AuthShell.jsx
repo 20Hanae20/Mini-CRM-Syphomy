@@ -20,7 +20,7 @@ export function AuthShell({ title, subtitle, children }) {
       <section className="hidden lg:flex lg:col-span-7 flex-col justify-between bg-[#070d24] text-white px-10 xl:px-14 py-8 relative overflow-hidden">
         <header className="relative z-10 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-base shadow-md">
-            A
+            Y
           </div>
           <span className="font-display font-semibold text-lg tracking-tight text-white">
             {t('common.brand')}
@@ -79,7 +79,7 @@ export function AuthShell({ title, subtitle, children }) {
         <header className="relative z-10 flex items-center justify-between lg:justify-end gap-2 sm:gap-3">
           <div className="flex lg:hidden items-center gap-2.5 shrink-0">
             <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-display font-bold text-sm shadow-sm">
-              A
+              Y
             </div>
             <span className="font-display font-semibold text-base text-[var(--text-primary)]">
               {t('common.brand')}

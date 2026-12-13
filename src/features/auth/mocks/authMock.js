@@ -106,9 +106,19 @@ function decodeAccessToken(accessToken) {
   return { db, user };
 }
 
+const DEMO_EMAIL_ALIASES = {
+  'admin@yallead.ma': 'admin@crm.ma',
+  'commercial@yallead.ma': 'commercial@crm.ma',
+};
+
+function resolveDemoAlias(email) {
+  const normalized = String(email || '').trim().toLowerCase();
+  return DEMO_EMAIL_ALIASES[normalized] || normalized;
+}
+
 export async function mockLogin({ email, password }) {
   await simulateLatency(160);
-  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const normalizedEmail = resolveDemoAlias(email);
   const attemptsMap = getStoredItem(ATTEMPTS_KEY, {});
   const entry = attemptsMap[normalizedEmail] || { count: 0, lockedUntil: 0 };
 
