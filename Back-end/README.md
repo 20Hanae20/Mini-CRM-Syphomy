@@ -31,7 +31,7 @@ seront persistées en base.
 ## Tests
 
 ```bash
-php bin/phpunit
+php vendor/bin/phpunit
 php bin/console debug:router
 ```
 

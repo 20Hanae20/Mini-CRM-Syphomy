@@ -22,13 +22,14 @@ final class RoutesTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('content-type', 'application/json');
-        self::assertJsonContains([
-            'id' => 'usr-1',
-            'firstName' => 'Kawtar',
-            'lastName' => 'Saydi',
-            'email' => 'admin@crm.ma',
-            'role' => 'ROLE_ADMIN',
-        ]);
+
+        $user = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+
+        self::assertSame('usr-1', $user['id']);
+        self::assertSame('Kawtar', $user['firstName']);
+        self::assertSame('Saydi', $user['lastName']);
+        self::assertSame('admin@crm.ma', $user['email']);
+        self::assertSame('ROLE_ADMIN', $user['role']);
     }
 
     public function testUsersReturnsFiveMockUsers(): void
@@ -53,6 +54,10 @@ final class RoutesTest extends WebTestCase
         $client->request('GET', '/api/v1/health');
 
         self::assertResponseIsSuccessful();
-        self::assertJsonContains(['status' => 'ok']);
+
+        self::assertSame(
+            ['status' => 'ok'],
+            json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR),
+        );
     }
 }
