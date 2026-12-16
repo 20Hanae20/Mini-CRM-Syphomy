@@ -6,7 +6,7 @@ final class DemoUserProvider
 {
     public function getCurrentUser(): array
     {
-        return $this->getUsers()[0];
+        return $this->getUsers()[0]; //kay 3ayet 3la methode li fiha ga3 users
     }
 
     public function getUsers(): array
@@ -22,8 +22,6 @@ final class DemoUserProvider
                 'city' => 'Casablanca',
                 'isActive' => true,
                 'createdAt' => '2026-01-10T09:00:00Z',
-                'leadsCount' => 0,
-                'activeLeadsCount' => 0,
             ],
             [
                 'id' => 'usr-2',
@@ -35,8 +33,6 @@ final class DemoUserProvider
                 'city' => 'Casablanca',
                 'isActive' => true,
                 'createdAt' => '2026-01-15T09:00:00Z',
-                'leadsCount' => 25,
-                'activeLeadsCount' => 20,
             ],
             [
                 'id' => 'usr-3',
@@ -48,8 +44,6 @@ final class DemoUserProvider
                 'city' => 'Rabat',
                 'isActive' => true,
                 'createdAt' => '2026-01-18T09:00:00Z',
-                'leadsCount' => 25,
-                'activeLeadsCount' => 19,
             ],
             [
                 'id' => 'usr-4',
@@ -61,8 +55,6 @@ final class DemoUserProvider
                 'city' => 'Marrakech',
                 'isActive' => true,
                 'createdAt' => '2026-02-01T09:00:00Z',
-                'leadsCount' => 25,
-                'activeLeadsCount' => 19,
             ],
             [
                 'id' => 'usr-5',
@@ -74,9 +66,10 @@ final class DemoUserProvider
                 'city' => 'Tanger',
                 'isActive' => false,
                 'createdAt' => '2026-02-10T09:00:00Z',
-                'leadsCount' => 0,
-                'activeLeadsCount' => 0,
             ],
         ];
     }
 }
+//final:class qui ne peut pas etre herité
+//getUsers()katraja3 liste fiha ga3 les 5 users 
+//getCurrentUser()katraja3 user li kayn f session daba awel user
