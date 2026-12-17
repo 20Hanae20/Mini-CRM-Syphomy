@@ -1,0 +1,38 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: Mini-CRM API
+            description: API du Mini-CRM, versionnée sous /api/v1.
+            version: 1.0.0
+        components:
+            securitySchemes:
+                Bearer:
+                    type: http
+                    scheme: bearer
+                ApiKey:
+                    type: apiKey
+                    in: header
+                    name: X-API-Key
+            schemas:
+                ApiError:
+                    type: object
+                    required: [code, message]
+                    properties:
+                        code:
+                            type: string
+                            example: HTTP_409
+                        message:
+                            type: string
+                        existingLead:
+                            type: object
+                            nullable: true
+                        conflictVersion:
+                            type: integer
+                            nullable: true
+                        retryAfter:
+                            type: integer
+                            nullable: true
+    areas:
+        default:
+            path_patterns:
+                - ^/api/v1
