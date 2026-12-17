@@ -1,0 +1,18 @@
+<?php
+namespace App\Entity;
+use Doctrine\ORM\Mapping as ORM;
+#[ORM\Entity]
+class Task {
+    #[ORM\Id, ORM\GeneratedValue, ORM\Column] private ?int $id = null;
+    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: true)] private ?Lead $lead = null;
+    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: false)] private User $assignee;
+    #[ORM\Column(length: 180)] private string $title = '';
+    #[ORM\Column(type: 'text', nullable: true)] private ?string $description = null;
+    #[ORM\Column] private \DateTimeImmutable $dueAt;
+    #[ORM\Column(length: 20)] private string $status = 'TODO';
+    #[ORM\Column(nullable: true)] private ?\DateTimeImmutable $completedAt = null;
+    #[ORM\Column(nullable: true)] private ?\DateTimeImmutable $deletedAt = null;
+    #[ORM\Column] private \DateTimeImmutable $createdAt;
+    public function __construct(){ $this->dueAt=new \DateTimeImmutable(); $this->createdAt=new \DateTimeImmutable(); }
+    public function setLead(?Lead $v):static{$this->lead=$v;return $this;} public function setAssignee(User $v):static{$this->assignee=$v;return $this;} public function setTitle(string $v):static{$this->title=$v;return $this;} public function setDescription(?string $v):static{$this->description=$v;return $this;} public function setDueAt(\DateTimeImmutable $v):static{$this->dueAt=$v;return $this;} public function setStatus(string $v):static{$this->status=$v;return $this;} public function setCompletedAt(?\DateTimeImmutable $v):static{$this->completedAt=$v;return $this;}
+}
