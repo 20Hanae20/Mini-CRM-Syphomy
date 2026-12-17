@@ -105,6 +105,20 @@ final class RoutesTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('swagger', strtolower($client->getResponse()->getContent()));
+
+        $client->request('GET', '/api/doc.json');
+        self::assertResponseIsSuccessful();
+        $documentation = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        foreach ([
+            '/api/v1/health',
+            '/api/v1/auth/me',
+            '/api/v1/users',
+            '/api/v1/follow-ups',
+            '/api/v1/notifications',
+        ] as $path) {
+            self::assertArrayHasKey($path, $documentation['paths']);
+            self::assertArrayHasKey('default', $documentation['paths'][$path]['get']['responses']);
+        }
     }
 
     public function testHealthRouteRemainsAvailable(): void

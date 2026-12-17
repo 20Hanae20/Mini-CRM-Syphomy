@@ -13,7 +13,14 @@ final class HealthController
         path: '/api/v1/health',
         summary: 'Check API health',
         tags: ['Health'],
-        responses: [new OA\Response(response: 200, description: 'API is available')],
+        responses: [
+            new OA\Response(response: 200, description: 'API is available'),
+            new OA\Response(
+                response: 'default',
+                description: 'Standard API error',
+                content: new OA\JsonContent(ref: '#/components/schemas/ApiError'),
+            ),
+        ],
     )]
     public function __invoke(): JsonResponse
     {

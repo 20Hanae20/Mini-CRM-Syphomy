@@ -14,7 +14,14 @@ final class NotificationController extends AbstractController
         path: '/api/v1/notifications',
         summary: 'List notifications',
         tags: ['Notifications'],
-        responses: [new OA\Response(response: 200, description: 'Notifications for the current user')],
+        responses: [
+            new OA\Response(response: 200, description: 'Notifications for the current user'),
+            new OA\Response(
+                response: 'default',
+                description: 'Standard API error',
+                content: new OA\JsonContent(ref: '#/components/schemas/ApiError'),
+            ),
+        ],
     )]
     public function index(): JsonResponse
     {

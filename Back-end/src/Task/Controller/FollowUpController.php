@@ -14,7 +14,14 @@ final class FollowUpController extends AbstractController
         path: '/api/v1/follow-ups',
         summary: 'List follow-ups, tasks, and their leads',
         tags: ['Follow-ups'],
-        responses: [new OA\Response(response: 200, description: 'Follow-up dashboard data')],
+        responses: [
+            new OA\Response(response: 200, description: 'Follow-up dashboard data'),
+            new OA\Response(
+                response: 'default',
+                description: 'Standard API error',
+                content: new OA\JsonContent(ref: '#/components/schemas/ApiError'),
+            ),
+        ],
     )]
     public function index(): JsonResponse
     {

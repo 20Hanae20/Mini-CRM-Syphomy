@@ -16,7 +16,7 @@ export const usersService = {
     try {
       return API_MODE === 'mock'
         ? await mockListUsers()
-        : (await httpClient.get('/users')).data;
+        : (await httpClient.get('/users')).data.users;
     } catch (err) {
       throw normalizeApiError(err);
     }

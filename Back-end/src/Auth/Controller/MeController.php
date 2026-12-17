@@ -16,7 +16,14 @@ final class MeController extends AbstractController
         path: '/api/v1/auth/me',
         summary: 'Get the authenticated user',
         tags: ['Authentication'],
-        responses: [new OA\Response(response: 200, description: 'Current user')],
+        responses: [
+            new OA\Response(response: 200, description: 'Current user'),
+            new OA\Response(
+                response: 'default',
+                description: 'Standard API error',
+                content: new OA\JsonContent(ref: '#/components/schemas/ApiError'),
+            ),
+        ],
     )]
     public function __invoke(DemoUserProvider $users, UserNormalizer $normalizer): JsonResponse
     {

@@ -25,6 +25,11 @@ final class UserController extends AbstractController
         responses: [
             new OA\Response(response: 200, description: 'Paginated users'),
             new OA\Response(response: 400, description: 'Invalid pagination parameters'),
+            new OA\Response(
+                response: 'default',
+                description: 'Standard API error',
+                content: new OA\JsonContent(ref: '#/components/schemas/ApiError'),
+            ),
         ],
     )]
     public function index(Request $request, DemoUserProvider $users, UserNormalizer $normalizer): JsonResponse
