@@ -149,6 +149,13 @@ class Lead
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
     public function setUpdatedAt(\DateTimeImmutable $value): static { $this->updatedAt = $value; return $this; }
-    public function getFirstContactedAt(): ?\DateTimeImmutable { return $this->firstContactedAt; }
-    public function getLastActivityAt(): ?\DateTimeImmutable { return $this->lastActivityAt; }
+    public function getFirstContactedAt(): ?\DateTimeImmutable
+    {
+        return $this->firstContactedAt;
+    }
+
+    public function getLastActivityAt(): ?\DateTimeImmutable
+    {
+        return $this->lastActivityAt;
+    }
 }
