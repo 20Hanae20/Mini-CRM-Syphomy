@@ -13,6 +13,9 @@ final class RoutesTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'hello Kawtar');
+        self::assertSelectorExists('nav a[href="/demo/comptes"].active');
+        self::assertSelectorExists('nav a[href="/demo/leads"]');
+        self::assertSelectorExists('nav a[href="/demo/relances"]');
     }
 
     public function testAuthMeReturnsTheMockAdministrator(): void

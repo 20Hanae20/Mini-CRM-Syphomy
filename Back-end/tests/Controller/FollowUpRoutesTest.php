@@ -2,6 +2,9 @@
 
 namespace App\Tests\Controller;
 
+use App\Entity\Task;
+use App\Entity\User;
+use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class FollowUpRoutesTest extends WebTestCase
@@ -9,10 +12,55 @@ final class FollowUpRoutesTest extends WebTestCase
     public function testRelancesPageRendersTwigTemplate(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/demo/relances');
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
+        $schemaTool = new SchemaTool($entityManager);
+        $schemaTool->dropSchema($metadata);
+        $schemaTool->createSchema($metadata);
 
-        self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'hello Hanae');
+        try {
+            $assignee = (new User())
+                ->setFirstName('Hanae')
+                ->setLastName('Test')
+                ->setEmail('hanae.test@example.test')
+                ->setPasswordHash('test-hash');
+            $overdueTask = (new Task())
+                ->setAssignee($assignee)
+                ->setTitle('Relancer le prospect')
+                ->setDueAt(new \DateTimeImmutable('-2 days'));
+            $futureTask = (new Task())
+                ->setAssignee($assignee)
+                ->setTitle('Appeler demain')
+                ->setDueAt(new \DateTimeImmutable('+2 days'));
+            $completedTask = (new Task())
+                ->setAssignee($assignee)
+                ->setTitle('Relance terminée')
+                ->setDueAt(new \DateTimeImmutable('-3 days'))
+                ->setStatus('DONE')
+                ->setCompletedAt(new \DateTimeImmutable('-1 day'));
+            $entityManager->persist($assignee);
+            $entityManager->persist($overdueTask);
+            $entityManager->persist($futureTask);
+            $entityManager->persist($completedTask);
+            $entityManager->flush();
+
+            $client->request('GET', '/demo/relances');
+
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextContains('h1', 'Relances');
+            self::assertSelectorTextContains('p.text-secondary', 'Bonjour Hanae');
+            self::assertSelectorExists('nav a[href="/demo/comptes"]');
+            self::assertSelectorExists('nav a[href="/demo/leads"]');
+            self::assertSelectorExists('nav a[href="/demo/relances"].active');
+            self::assertSelectorTextContains('tbody', 'Relancer le prospect');
+            self::assertSelectorTextContains('tbody', 'En retard');
+            self::assertSelectorTextContains('tbody', 'Appeler demain');
+            self::assertSelectorTextContains('tbody', 'Relance terminée');
+            self::assertSelectorCount(1, 'tr.table-danger');
+        } finally {
+            $entityManager->clear();
+            $schemaTool->dropSchema($metadata);
+        }
     }
 
     public function testFollowUpsReturnsFixedData(): void

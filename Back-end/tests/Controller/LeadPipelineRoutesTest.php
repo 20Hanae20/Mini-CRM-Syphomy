@@ -13,6 +13,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'hello Nouhail');
+        self::assertSelectorExists('nav a[href="/demo/leads"].active');
     }
 
     public function testLeadsReturnsFixedList(): void
