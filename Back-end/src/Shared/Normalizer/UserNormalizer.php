@@ -2,10 +2,27 @@
 
 namespace App\Shared\Normalizer;
 
+use App\Entity\User;
 use DateTimeInterface;
 
 final class UserNormalizer
 {
+    public function normalizeEntity(User $user): array
+    {
+        return $this->normalize([
+            'id' => $user->getId(),
+            'firstName' => $user->getFirstName(),
+            'lastName' => $user->getLastName(),
+            'email' => $user->getEmail(),
+            'role' => $user->getRole(),
+            'phone' => $user->getPhone(),
+            'city' => $user->getCity(),
+            'isActive' => $user->isActive(),
+            'approvalStatus' => $user->getApprovalStatus(),
+            'createdAt' => $user->getCreatedAt(),
+        ]);
+    }
+
     public function normalize(array $user): array
     {
         $id = ApiValueNormalizer::identifier($user['id'] ?? null);

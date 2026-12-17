@@ -4,11 +4,12 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'users')]
 #[ORM\Index(name: 'idx_users_email_normalized', columns: ['email_normalized'])]
-class User implements PasswordAuthenticatedUserInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -57,6 +58,8 @@ class User implements PasswordAuthenticatedUserInterface
     }
 
     public function getId(): ?int { return $this->id; }
+    public function getUserIdentifier(): string { return $this->email; }
+    public function getRoles(): array { return [$this->role]; }
     public function getFirstName(): string { return $this->firstName; }
     public function setFirstName(string $firstName): static { $this->firstName = $firstName; return $this; }
     public function getLastName(): string { return $this->lastName; }

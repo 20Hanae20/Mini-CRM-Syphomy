@@ -154,8 +154,20 @@ class Lead
         return $this->firstContactedAt;
     }
 
+    public function setFirstContactedAt(?\DateTimeImmutable $value): static
+    {
+        $this->firstContactedAt = $value;
+        return $this;
+    }
+
     public function getLastActivityAt(): ?\DateTimeImmutable
     {
         return $this->lastActivityAt;
+    }
+
+    public function setLastActivityAt(?\DateTimeImmutable $value): static
+    {
+        $this->lastActivityAt = $value;
+        return $this;
     }
 }
