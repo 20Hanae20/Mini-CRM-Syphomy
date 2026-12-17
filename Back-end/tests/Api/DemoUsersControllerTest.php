@@ -25,6 +25,7 @@ final class DemoUsersControllerTest extends WebTestCase
             'phone' => '+212 6 61 10 20 30',
             'city' => 'Casablanca',
             'isActive' => true,
+            'approvalStatus' => null,
             'createdAt' => '2026-01-10T09:00:00Z',
         ], $user);
     }
@@ -39,9 +40,13 @@ final class DemoUsersControllerTest extends WebTestCase
 
         $users = json_decode($client->getResponse()->getContent(), true, flags: JSON_THROW_ON_ERROR);
 
-        self::assertCount(5, $users);
-        self::assertSame(['usr-1', 'usr-2', 'usr-3', 'usr-4', 'usr-5'], array_column($users, 'id'));
-        self::assertSame('Karim', $users[4]['firstName']);
-        self::assertFalse($users[4]['isActive']);
+        self::assertSame(5, $users['total']);
+        self::assertSame(1, $users['page']);
+        self::assertSame(20, $users['limit']);
+        self::assertSame(1, $users['totalPages']);
+        self::assertSame($users['items'], $users['users']);
+        self::assertSame(['usr-1', 'usr-2', 'usr-3', 'usr-4', 'usr-5'], array_column($users['items'], 'id'));
+        self::assertSame('Karim', $users['items'][4]['firstName']);
+        self::assertFalse($users['items'][4]['isActive']);
     }
 }

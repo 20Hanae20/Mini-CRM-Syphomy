@@ -50,14 +50,91 @@ Le normalizer de lead expose les champs partagés avec le front : `estimatedAmou
 }
 ```
 
-## Routes exposées
+## Routes du contrat
 
-| Méthode | Route | Réponse |
-|---|---|---|
-| GET | `/api/v1/health` | État du service |
-| GET | `/api/v1/auth/me` | Utilisateur courant |
-| GET | `/api/v1/users` | Liste paginée des utilisateurs |
-| GET | `/api/v1/follow-ups` | Relances, tâches et leads associés |
-| GET | `/api/v1/notifications` | Notifications de l'utilisateur courant |
+Toutes les routes sont préfixées par `/api/v1`. Les exemples de corps utilisent les noms `camelCase`. Les paramètres de requête sont transmis dans l'URL; les corps sont JSON, sauf l'import CSV (`multipart/form-data`). Les routes implémentées à ce jour sont marquées **active** et apparaissent dans OpenAPI.
 
-Le détail des paramètres et réponses est publié dans OpenAPI sur `/api/doc`.
+### Santé et authentification
+
+| Méthode | Route | Requête | Résultat |
+|---|---|---|---|
+| GET | `/health` | — | `{status}` (**active**) |
+| POST | `/auth/register` | `{firstName, lastName, email, password}` | Confirmation de demande |
+| POST | `/auth/login` | `{email, password}` | `{user, accessToken, refreshToken, expiresIn}` |
+| POST | `/auth/refresh` | `{refreshToken}` | Nouveaux jetons |
+| POST | `/auth/forgot-password` | `{email}` | Confirmation générique |
+| POST | `/auth/reset-password` | `{token, password}` | Confirmation de réinitialisation |
+| GET | `/auth/me` | Bearer token | Utilisateur courant (**active**) |
+| PATCH | `/auth/me` | `{firstName, lastName}` | Utilisateur mis à jour |
+| PUT | `/auth/me/password` | `{currentPassword, newPassword}` | Confirmation de changement |
+| POST | `/auth/logout` | Bearer token | Confirmation de déconnexion |
+
+### Utilisateurs et paramètres
+
+| Méthode | Route | Requête | Résultat |
+|---|---|---|---|
+| GET | `/users` | `page`, `limit` | Liste paginée (**active**) |
+| POST | `/users` | Champs du formulaire utilisateur | Utilisateur créé |
+| PATCH | `/users/{id}` | Champs utilisateur à modifier | Utilisateur mis à jour |
+| PATCH | `/users/{id}/status` | `{isActive}` | Statut mis à jour |
+| DELETE | `/users/{id}` | — | Suppression/refus d'inscription |
+| POST | `/users/{id}/reassign-leads` | `{toUserId}` | Résultat du transfert |
+| GET | `/settings/scoring` | — | Paramètres de scoring |
+| PUT | `/settings/scoring` | Paramètres de scoring | Paramètres enregistrés |
+| GET | `/settings/assignment` | — | Mode et configuration d'affectation |
+| PUT | `/settings/assignment` | `{mode}` | Configuration enregistrée |
+
+### Leads, pipeline et affectations
+
+| Méthode | Route | Requête | Résultat |
+|---|---|---|---|
+| GET | `/leads` | Filtres et pagination | `{items, total, page, limit, totalPages}` |
+| POST | `/leads` | Champs du lead, dont `stageId` | Lead créé |
+| GET | `/leads/{id}` | — | Détail du lead |
+| PATCH | `/leads/{id}` | Champs du lead à modifier | Lead mis à jour |
+| DELETE | `/leads/{id}` | — | Confirmation de suppression |
+| POST | `/leads/{id}/anonymize` | — | Lead anonymisé |
+| GET | `/leads/duplicate-check` | `email`, `phone`, `excludeId` optionnel | Résultat de détection |
+| GET | `/export/leads` | Filtres de leads | Fichier CSV |
+| POST | `/leads/import` | Champ multipart `file` (CSV) | Résumé de l'import |
+| GET | `/pipeline/stages` | — | Étapes du pipeline |
+| GET | `/pipeline/board` | — | Colonnes, leads et utilisateurs |
+| PATCH | `/leads/{id}/stage` | `{stageId, ...}` | Lead déplacé |
+| PUT | `/leads/{id}/assignee` | `{assigneeId}` | Affectation mise à jour |
+| POST | `/leads/bulk-assign` | `{leadIds, assigneeId, mode}` | Résultat des affectations |
+
+### Interactions, relances et tâches
+
+| Méthode | Route | Requête | Résultat |
+|---|---|---|---|
+| POST | `/leads/{leadId}/interactions` | Données d'interaction | Interaction créée |
+| DELETE | `/interactions/{id}` | — | Suppression |
+| GET | `/follow-ups` | — | Relances, tâches et leads (**active**) |
+| PATCH | `/interactions/{id}/follow-up` | `{status: "DONE"}` ou `{dueAt}` | Relance mise à jour |
+| POST | `/tasks` | Données de tâche | Tâche créée |
+| PATCH | `/tasks/{id}` | Champs de tâche à modifier | Tâche mise à jour |
+| DELETE | `/tasks/{id}` | — | Suppression |
+
+### Tableau de bord, notifications et audit
+
+| Méthode | Route | Requête | Résultat |
+|---|---|---|---|
+| GET | `/dashboard/summary` | `period` | Indicateurs du tableau de bord |
+| GET | `/dashboard/by-source` | `period` | Répartition par source |
+| GET | `/dashboard/by-user` | `period` | Classement des utilisateurs |
+| GET | `/dashboard/trend` | `period` | Évolution temporelle |
+| GET | `/dashboard/lost-reasons` | `period` | Répartition des motifs de perte |
+| GET | `/notifications` | Bearer token | Notifications (**active**) |
+| PATCH | `/notifications/{id}/read` | — | Notification lue |
+| POST | `/notifications/read-all` | — | Notifications marquées comme lues |
+| GET | `/audit-logs` | Filtres, dont `entityType`, `search` | Liste des événements d'audit |
+
+### Formulaire public
+
+| Méthode | Route | Requête | Résultat |
+|---|---|---|---|
+| POST | `/public/leads` | `{firstName, lastName, company, email, phone, city, notes, consentCndp, website}` et `X-API-Key` | Confirmation de soumission |
+
+Les routes publiques ne transmettent pas le jeton Bearer. Les autres routes authentifiées utilisent `Authorization: Bearer <accessToken>`.
+
+Le schéma OpenAPI des routes actuellement disponibles est publié sur [`/api/doc`](http://localhost:8000/api/doc) et en JSON sur [`/api/doc.json`](http://localhost:8000/api/doc.json).
