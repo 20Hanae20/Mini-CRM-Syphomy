@@ -2,6 +2,7 @@
 
 namespace App\Task\Controller;
 
+use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -9,6 +10,19 @@ use Symfony\Component\Routing\Attribute\Route;
 final class FollowUpController extends AbstractController
 {
     #[Route('/api/v1/follow-ups', name: 'api_v1_follow_ups_index', methods: ['GET'])]
+    #[OA\Get(
+        path: '/api/v1/follow-ups',
+        summary: 'List follow-ups, tasks, and their leads',
+        tags: ['Follow-ups'],
+        responses: [
+            new OA\Response(response: 200, description: 'Follow-up dashboard data'),
+            new OA\Response(
+                response: 'default',
+                description: 'Standard API error',
+                content: new OA\JsonContent(ref: '#/components/schemas/ApiError'),
+            ),
+        ],
+    )]
     public function index(): JsonResponse
     {
         return $this->json([
