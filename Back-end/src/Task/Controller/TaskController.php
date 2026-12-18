@@ -49,7 +49,7 @@ final class TaskController extends AbstractController
 
         $payload = $this->jsonPayload($request);
         $title = $payload['title'] ?? null;
-        if (!is_string($title) || trim($title) === '') {
+        if (!is_string($title) || '' === trim($title)) {
             throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Task title is required.');
         }
 
@@ -57,17 +57,17 @@ final class TaskController extends AbstractController
             ->setTitle(trim($title))
             ->setAssignee($user);
 
-        if (isset($payload['leadId']) && $payload['leadId'] !== null && $payload['leadId'] !== '') {
+        if (isset($payload['leadId']) && null !== $payload['leadId'] && '' !== $payload['leadId']) {
             $lead = $this->entityManager->getRepository(Lead::class)->find((int) $payload['leadId']);
-            if (!$lead instanceof Lead || $lead->getDeletedAt() !== null) {
+            if (!$lead instanceof Lead || null !== $lead->getDeletedAt()) {
                 throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Lead not found.');
             }
             $task->setLead($lead);
         }
 
         $assignee = $user;
-        if (isset($payload['assigneeId']) && $payload['assigneeId'] !== null && $payload['assigneeId'] !== '') {
-            if ($user->getRole() !== 'ROLE_ADMIN') {
+        if (isset($payload['assigneeId']) && null !== $payload['assigneeId'] && '' !== $payload['assigneeId']) {
+            if ('ROLE_ADMIN' !== $user->getRole()) {
                 throw new ApiException(JsonResponse::HTTP_FORBIDDEN, 'Only an admin can assign a task to another user.');
             }
             $assignee = $this->entityManager->getRepository(User::class)->find((int) $payload['assigneeId']);
@@ -77,11 +77,11 @@ final class TaskController extends AbstractController
             $task->setAssignee($assignee);
         }
 
-        if (isset($payload['dueAt']) && $payload['dueAt'] !== null && $payload['dueAt'] !== '') {
+        if (isset($payload['dueAt']) && null !== $payload['dueAt'] && '' !== $payload['dueAt']) {
             $task->setDueAt($this->parseDate($payload['dueAt']));
         }
 
-        if (isset($payload['description']) && $payload['description'] !== null) {
+        if (isset($payload['description']) && null !== $payload['description']) {
             $task->setDescription(is_string($payload['description']) ? $payload['description'] : '');
         }
 
@@ -122,23 +122,24 @@ final class TaskController extends AbstractController
         $this->assertCanManageTask($task, $user);
 
         $content = trim((string) $request->getContent());
-        if ($content === '') {
+        if ('' === $content) {
             // Empty body: toggle TODO/DONE
-            $newStatus = $task->getStatus() === 'TODO' ? 'DONE' : 'TODO';
+            $newStatus = 'TODO' === $task->getStatus() ? 'DONE' : 'TODO';
             $task->setStatus($newStatus);
-            if ($newStatus === 'DONE') {
+            if ('DONE' === $newStatus) {
                 $task->setCompletedAt(new \DateTimeImmutable());
             } else {
                 $task->setCompletedAt(null);
             }
             $this->entityManager->flush();
+
             return $this->json(['task' => $this->normalizeTask($task)]);
         }
 
         $payload = $this->jsonPayload($request);
 
-        if (isset($payload['title']) && $payload['title'] !== null) {
-            if (!is_string($payload['title']) || trim($payload['title']) === '') {
+        if (isset($payload['title']) && null !== $payload['title']) {
+            if (!is_string($payload['title']) || '' === trim($payload['title'])) {
                 throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Task title must be a non-empty string.');
             }
             $task->setTitle(trim((string) $payload['title']));
@@ -148,15 +149,15 @@ final class TaskController extends AbstractController
             $task->setDescription(is_string($payload['description']) ? $payload['description'] : '');
         }
 
-        if (isset($payload['dueAt']) && $payload['dueAt'] !== null && $payload['dueAt'] !== '') {
+        if (isset($payload['dueAt']) && null !== $payload['dueAt'] && '' !== $payload['dueAt']) {
             $task->setDueAt($this->parseDate($payload['dueAt']));
-        } elseif (isset($payload['dueAt']) && $payload['dueAt'] === null) {
+        } elseif (isset($payload['dueAt']) && null === $payload['dueAt']) {
             $task->setDueAt(new \DateTimeImmutable());
         }
 
         if (isset($payload['status'])) {
             $task->setStatus($payload['status']);
-            if ($payload['status'] === 'DONE') {
+            if ('DONE' === $payload['status']) {
                 $task->setCompletedAt(new \DateTimeImmutable());
             } else {
                 $task->setCompletedAt(null);
@@ -164,19 +165,19 @@ final class TaskController extends AbstractController
         }
 
         if (isset($payload['leadId'])) {
-            if ($payload['leadId'] === null || $payload['leadId'] === '') {
+            if (null === $payload['leadId'] || '' === $payload['leadId']) {
                 $task->setLead(null);
             } else {
                 $lead = $this->entityManager->getRepository(Lead::class)->find((int) $payload['leadId']);
-                if (!$lead instanceof Lead || $lead->getDeletedAt() !== null) {
+                if (!$lead instanceof Lead || null !== $lead->getDeletedAt()) {
                     throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Lead not found.');
                 }
                 $task->setLead($lead);
             }
         }
 
-        if (isset($payload['assigneeId']) && $payload['assigneeId'] !== null) {
-            if ($user->getRole() !== 'ROLE_ADMIN') {
+        if (isset($payload['assigneeId']) && null !== $payload['assigneeId']) {
+            if ('ROLE_ADMIN' !== $user->getRole()) {
                 throw new ApiException(JsonResponse::HTTP_FORBIDDEN, 'Only an admin can change the assignee.');
             }
             $assignee = $this->entityManager->getRepository(User::class)->find((int) $payload['assigneeId']);
@@ -227,27 +228,29 @@ final class TaskController extends AbstractController
         if (!$user instanceof User) {
             throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Authentication required.');
         }
+
         return $user;
     }
 
     private function findTask(int $id): Task
     {
         $task = $this->entityManager->getRepository(Task::class)->find($id);
-        if (!$task instanceof Task || $task->getDeletedAt() !== null) {
+        if (!$task instanceof Task || null !== $task->getDeletedAt()) {
             throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Task not found.');
         }
+
         return $task;
     }
 
     private function assertCanManageTask(Task $task, User $user): void
     {
-        if ($user->getRole() !== 'ROLE_ADMIN' && $task->getAssignee()->getId() !== $user->getId()) {
+        if ('ROLE_ADMIN' !== $user->getRole() && $task->getAssignee()->getId() !== $user->getId()) {
             throw new ApiException(JsonResponse::HTTP_FORBIDDEN, 'Only the assignee or an admin can manage this task.');
         }
     }
 
     /** @return array<string, mixed> */
-    private function normalizeTask(Task $task, \DateTimeImmutable $now = null, \DateTimeImmutable $today = null): array
+    private function normalizeTask(Task $task, ?\DateTimeImmutable $now = null, ?\DateTimeImmutable $today = null): array
     {
         $now = $now ?? new \DateTimeImmutable('now', new \DateTimeZone('Africa/Casablanca'));
         $today = $today ?? $now->setTime(0, 0, 0);
@@ -268,12 +271,12 @@ final class TaskController extends AbstractController
         ];
     }
 
-    private function computeBucket(\DateTimeImmutable $dueAt = null, string $status = 'TODO', \DateTimeImmutable $now, \DateTimeImmutable $today): string
+    private function computeBucket(?\DateTimeImmutable $dueAt = null, string $status = 'TODO', \DateTimeImmutable $now, \DateTimeImmutable $today): string
     {
-        if ($status === 'DONE') {
+        if ('DONE' === $status) {
             return 'DONE';
         }
-        if ($dueAt === null) {
+        if (null === $dueAt) {
             return 'UPCOMING';
         }
         $dueInCasablanca = $dueAt->setTimezone(new \DateTimeZone('Africa/Casablanca'));
@@ -285,6 +288,7 @@ final class TaskController extends AbstractController
         if ($dueDate === $today) {
             return 'TODAY';
         }
+
         return 'UPCOMING';
     }
 
@@ -299,6 +303,7 @@ final class TaskController extends AbstractController
         if (!is_array($payload)) {
             throw new ApiException(JsonResponse::HTTP_BAD_REQUEST, 'Request body must be a JSON object.');
         }
+
         return $payload;
     }
 

@@ -43,7 +43,7 @@ final class InteractionManager
 
         $this->entityManager->persist($interaction);
         $this->updateLeadActivity($lead, $type, $direction, $now);
-        if ($lead->getStage()->getId() === 1 && $this->isFirstContact($type, $direction)) {
+        if (1 === $lead->getStage()->getId() && $this->isFirstContact($type, $direction)) {
             $this->advanceToContacted($lead, $author, $now);
         }
 
@@ -91,7 +91,7 @@ final class InteractionManager
 
     public function assertCanCreateOn(Lead $lead, User $actor): void
     {
-        if ($actor->getRole() !== 'ROLE_ADMIN' && $lead->getAssignedTo()?->getId() !== $actor->getId()) {
+        if ('ROLE_ADMIN' !== $actor->getRole() && $lead->getAssignedTo()?->getId() !== $actor->getId()) {
             throw new ApiException(JsonResponse::HTTP_FORBIDDEN, 'You cannot add interactions to this lead.');
         }
     }
@@ -99,7 +99,7 @@ final class InteractionManager
     public function assertCanManage(Interaction $interaction, User $actor): void
     {
         if (
-            $actor->getRole() !== 'ROLE_ADMIN'
+            'ROLE_ADMIN' !== $actor->getRole()
             && $interaction->getCreatedBy()->getId() !== $actor->getId()
         ) {
             throw new ApiException(JsonResponse::HTTP_FORBIDDEN, 'Only the author or an admin can modify this interaction.');
@@ -108,7 +108,7 @@ final class InteractionManager
 
     private function updateLeadActivity(Lead $lead, string $type, string $direction, \DateTimeImmutable $now): void
     {
-        $outbound = $direction === 'OUTBOUND';
+        $outbound = 'OUTBOUND' === $direction;
         $bonus = $outbound && in_array($type, ['CALL', 'EMAIL'], true) ? 5 : 0;
         $outboundCount = $lead->getOutboundCount() + ($outbound ? 1 : 0);
         $score = $this->scoring->compute([
@@ -135,7 +135,7 @@ final class InteractionManager
         }
 
         $lead->setStage($toStage);
-        if ($lead->getFirstContactedAt() === null) {
+        if (null === $lead->getFirstContactedAt()) {
             $lead->setFirstContactedAt($now);
         }
         $this->entityManager->persist(
@@ -151,12 +151,12 @@ final class InteractionManager
 
     private function isFirstContact(string $type, string $direction): bool
     {
-        return $direction === 'OUTBOUND' && in_array($type, ['CALL', 'EMAIL'], true);
+        return 'OUTBOUND' === $direction && in_array($type, ['CALL', 'EMAIL'], true);
     }
 
     private function normalizeType(mixed $type, string $default): string
     {
-        if ($type === null) {
+        if (null === $type) {
             return $default;
         }
         if (!is_string($type) || !in_array(strtoupper($type), self::TYPES, true)) {
@@ -168,7 +168,7 @@ final class InteractionManager
 
     private function normalizeDirection(string $type, mixed $direction): string
     {
-        if ($type === 'NOTE') {
+        if ('NOTE' === $type) {
             return 'INTERNAL';
         }
         if (!is_string($direction) || !in_array(strtoupper($direction), self::DIRECTIONS, true)) {
@@ -180,7 +180,7 @@ final class InteractionManager
 
     private function normalizeSummary(mixed $summary): string
     {
-        if (!is_string($summary) || trim($summary) === '') {
+        if (!is_string($summary) || '' === trim($summary)) {
             throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Interaction summary is required.');
         }
 
@@ -189,7 +189,7 @@ final class InteractionManager
 
     private function normalizeOptionalNote(mixed $note): ?string
     {
-        if ($note === null || $note === '') {
+        if (null === $note || '' === $note) {
             return null;
         }
         if (!is_string($note)) {
@@ -201,7 +201,7 @@ final class InteractionManager
 
     private function parseDate(mixed $date): ?\DateTimeImmutable
     {
-        if ($date === null || $date === '') {
+        if (null === $date || '' === $date) {
             return null;
         }
         if (!is_string($date)) {

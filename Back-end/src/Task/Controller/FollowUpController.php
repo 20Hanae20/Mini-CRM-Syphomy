@@ -98,20 +98,20 @@ final class FollowUpController extends AbstractController
         $interaction = $this->findInteraction($id);
         $user = $this->getCurrentUser();
 
-        if ($user->getRole() !== 'ROLE_ADMIN' && $interaction->getCreatedBy()->getId() !== $user->getId()) {
+        if ('ROLE_ADMIN' !== $user->getRole() && $interaction->getCreatedBy()->getId() !== $user->getId()) {
             throw new ApiException(JsonResponse::HTTP_FORBIDDEN, 'Only the author or an admin can update this follow-up.');
         }
 
         $payload = $this->jsonPayload($request);
         $now = new \DateTimeImmutable();
 
-        if (isset($payload['status']) && $payload['status'] === 'DONE') {
+        if (isset($payload['status']) && 'DONE' === $payload['status']) {
             $interaction->setFollowUpDone(true);
             $interaction->setFollowUpCompletedAt($now);
         }
 
         if (isset($payload['dueAt'])) {
-            if ($payload['dueAt'] === null || $payload['dueAt'] === '') {
+            if (null === $payload['dueAt'] || '' === $payload['dueAt']) {
                 $interaction->setNextFollowUpAt(null);
             } else {
                 $interaction->setNextFollowUpAt($this->parseDate($payload['dueAt']));
@@ -133,6 +133,7 @@ final class FollowUpController extends AbstractController
         if (!$user instanceof User) {
             throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Authentication required.');
         }
+
         return $user;
     }
 
@@ -145,7 +146,7 @@ final class FollowUpController extends AbstractController
             ->andWhere('i.deletedAt IS NULL')
             ->andWhere('i.nextFollowUpAt IS NOT NULL');
 
-        if ($user->getRole() !== 'ROLE_ADMIN') {
+        if ('ROLE_ADMIN' !== $user->getRole()) {
             $qb->andWhere('i.createdBy = :userId')
                 ->setParameter('userId', $user->getId());
         }
@@ -161,7 +162,7 @@ final class FollowUpController extends AbstractController
         $qb = $this->entityManager->getRepository(\App\Entity\Task::class)->createQueryBuilder('t')
             ->andWhere('t.deletedAt IS NULL');
 
-        if ($user->getRole() !== 'ROLE_ADMIN') {
+        if ('ROLE_ADMIN' !== $user->getRole()) {
             $qb->andWhere('t.assignee = :userId')
                 ->setParameter('userId', $user->getId());
         }
@@ -187,9 +188,10 @@ final class FollowUpController extends AbstractController
     private function findInteraction(int $id): Interaction
     {
         $interaction = $this->entityManager->getRepository(Interaction::class)->find($id);
-        if (!$interaction instanceof Interaction || $interaction->getDeletedAt() !== null) {
+        if (!$interaction instanceof Interaction || null !== $interaction->getDeletedAt()) {
             throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Interaction not found.');
         }
+
         return $interaction;
     }
 
@@ -215,8 +217,8 @@ final class FollowUpController extends AbstractController
             'status' => $status,
             'bucket' => $bucket,
             'leadCompany' => $lead->getCompany(),
-            'leadContact' => $lead->getFirstName() . ' ' . $lead->getLastName(),
-            'ownerName' => $author->getFirstName() . ' ' . $author->getLastName(),
+            'leadContact' => $lead->getFirstName().' '.$lead->getLastName(),
+            'ownerName' => $author->getFirstName().' '.$author->getLastName(),
         ];
     }
 
@@ -276,15 +278,16 @@ final class FollowUpController extends AbstractController
                 'updatedAt' => $lead->getUpdatedAt()->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'),
             ];
         }
+
         return $result;
     }
 
-    private function computeBucket(\DateTimeImmutable $dueAt = null, string $status = 'TODO', \DateTimeImmutable $now, \DateTimeImmutable $today): string
+    private function computeBucket(?\DateTimeImmutable $dueAt = null, string $status = 'TODO', \DateTimeImmutable $now, \DateTimeImmutable $today): string
     {
-        if ($status === 'DONE') {
+        if ('DONE' === $status) {
             return 'DONE';
         }
-        if ($dueAt === null) {
+        if (null === $dueAt) {
             return 'UPCOMING';
         }
         $dueInCasablanca = $dueAt->setTimezone(new \DateTimeZone('Africa/Casablanca'));
@@ -296,6 +299,7 @@ final class FollowUpController extends AbstractController
         if ($dueDate == $today) {
             return 'TODAY';
         }
+
         return 'UPCOMING';
     }
 
@@ -310,6 +314,7 @@ final class FollowUpController extends AbstractController
         if (!is_array($payload)) {
             throw new ApiException(JsonResponse::HTTP_BAD_REQUEST, 'Request body must be a JSON object.');
         }
+
         return $payload;
     }
 

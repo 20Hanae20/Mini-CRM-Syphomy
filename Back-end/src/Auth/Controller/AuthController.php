@@ -49,7 +49,7 @@ final class AuthController extends AbstractController
         $payload = $this->jsonPayload($request);
         $email = strtolower(trim((string) ($payload['email'] ?? '')));
         $password = $payload['password'] ?? null;
-        if ($email === '' || !is_string($password) || $password === '') {
+        if ('' === $email || !is_string($password) || '' === $password) {
             throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Email and password are required.');
         }
 
@@ -83,7 +83,7 @@ final class AuthController extends AbstractController
     {
         $payload = $this->jsonPayload($request);
         $refreshToken = $payload['refreshToken'] ?? null;
-        if (!is_string($refreshToken) || $refreshToken === '') {
+        if (!is_string($refreshToken) || '' === $refreshToken) {
             throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Refresh token is required.');
         }
 

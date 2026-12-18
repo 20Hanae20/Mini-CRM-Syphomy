@@ -28,13 +28,13 @@ final class ApiTokenManager
             (new RefreshToken())
                 ->setUser($user)
                 ->setToken(hash('sha256', $accessToken))
-                ->setExpiresAt($now->modify('+' . self::ACCESS_TOKEN_TTL . ' seconds')),
+                ->setExpiresAt($now->modify('+'.self::ACCESS_TOKEN_TTL.' seconds')),
         );
         $this->entityManager->persist(
             (new RefreshToken())
                 ->setUser($user)
                 ->setToken(hash('sha256', $refreshToken))
-                ->setExpiresAt($now->modify('+' . self::REFRESH_TOKEN_TTL . ' seconds')),
+                ->setExpiresAt($now->modify('+'.self::REFRESH_TOKEN_TTL.' seconds')),
         );
         $this->entityManager->flush();
 
@@ -57,7 +57,7 @@ final class ApiTokenManager
         $now = new \DateTimeImmutable();
         if (
             !$storedToken instanceof RefreshToken
-            || $storedToken->getRevokedAt() !== null
+            || null !== $storedToken->getRevokedAt()
             || $storedToken->getExpiresAt() <= $now
         ) {
             throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Invalid or expired refresh token.');
@@ -74,7 +74,7 @@ final class ApiTokenManager
     {
         $now = new \DateTimeImmutable();
         foreach ($this->entityManager->getRepository(RefreshToken::class)->findBy(['user' => $user]) as $token) {
-            if ($token->getRevokedAt() === null) {
+            if (null === $token->getRevokedAt()) {
                 $token->setRevokedAt($now);
             }
         }
@@ -92,10 +92,10 @@ final class ApiTokenManager
 
         if (
             !$token instanceof RefreshToken
-            || $token->getRevokedAt() !== null
+            || null !== $token->getRevokedAt()
             || $token->getExpiresAt() <= new \DateTimeImmutable()
             || !$token->getUser()->isActive()
-            || $token->getUser()->getApprovalStatus() !== 'ACTIVE'
+            || 'ACTIVE' !== $token->getUser()->getApprovalStatus()
         ) {
             return null;
         }
@@ -105,13 +105,13 @@ final class ApiTokenManager
 
     public function assertActive(User $user): void
     {
-        if (!$user->isActive() || $user->getApprovalStatus() !== 'ACTIVE') {
+        if (!$user->isActive() || 'ACTIVE' !== $user->getApprovalStatus()) {
             throw new ApiException(JsonResponse::HTTP_FORBIDDEN, 'Account is disabled or not approved.');
         }
     }
 
     private function newToken(string $prefix): string
     {
-        return $prefix . bin2hex(random_bytes(32));
+        return $prefix.bin2hex(random_bytes(32));
     }
 }

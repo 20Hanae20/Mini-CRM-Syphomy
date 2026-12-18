@@ -38,7 +38,7 @@ final class InteractionController extends AbstractController
         InteractionNormalizer $normalizer,
     ): JsonResponse {
         $lead = $entityManager->getRepository(Lead::class)->find($leadId);
-        if (!$lead instanceof Lead || $lead->getDeletedAt() !== null) {
+        if (!$lead instanceof Lead || null !== $lead->getDeletedAt()) {
             throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Lead not found.');
         }
         $manager->assertCanCreateOn($lead, $this->currentUser($security));
@@ -82,7 +82,7 @@ final class InteractionController extends AbstractController
         InteractionNormalizer $normalizer,
     ): JsonResponse {
         $lead = $entityManager->getRepository(Lead::class)->find($leadId);
-        if (!$lead instanceof Lead || $lead->getDeletedAt() !== null) {
+        if (!$lead instanceof Lead || null !== $lead->getDeletedAt()) {
             throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Lead not found.');
         }
         $actor = $this->currentUser($security);
@@ -181,7 +181,7 @@ final class InteractionController extends AbstractController
     private function findInteraction(EntityManagerInterface $entityManager, int $id): Interaction
     {
         $interaction = $entityManager->getRepository(Interaction::class)->find($id);
-        if (!$interaction instanceof Interaction || $interaction->getDeletedAt() !== null) {
+        if (!$interaction instanceof Interaction || null !== $interaction->getDeletedAt()) {
             throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Interaction not found.');
         }
 
