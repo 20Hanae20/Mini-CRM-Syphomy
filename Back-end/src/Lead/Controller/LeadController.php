@@ -2,8 +2,8 @@
 
 namespace App\Lead\Controller;
 
-use App\Lead\LeadProvider;
 use App\Entity\Lead;
+use App\Lead\LeadProvider;
 use App\Repository\LeadRepository;
 use App\Repository\UserRepository;
 use App\User\DemoUserProvider;
@@ -15,15 +15,14 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class LeadController extends AbstractController
 {
-    #[Route('/api/v1/leads', name: 'api_v1_leads_index', methods: ['GET'])]
+    #[Route('/leads', name: 'api_v1_leads_index', methods: ['GET'])]
     public function index(
         Request $request,
         LeadProvider $leadProvider,
         DemoUserProvider $userProvider,
         LeadRepository $leadRepository,
         UserRepository $userRepository,
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $page = max(1, (int) $request->query->get('page', 1));
         $limit = max(1, min(100, (int) $request->query->get('limit', 20)));
         $sortBy = (string) $request->query->get('sortBy', 'updatedAt');
@@ -49,7 +48,7 @@ final class LeadController extends AbstractController
             $actorRole = $request->headers->get('X-User-Role')
                 ?? $request->headers->get('X-Actor-Role')
                 ?? $request->query->get('role');
-            $commercial = strtoupper((string) $actorRole) === 'ROLE_COMMERCIAL';
+            $commercial = 'ROLE_COMMERCIAL' === strtoupper((string) $actorRole);
 
             $filters = [
                 'actorId' => null,
@@ -73,7 +72,7 @@ final class LeadController extends AbstractController
                 $user = null;
                 if (is_numeric($actorId)) {
                     $user = $userRepository->find((int) $actorId);
-                } elseif ($actorId === 'usr-2' || $actorId === null) {
+                } elseif ('usr-2' === $actorId || null === $actorId) {
                     $user = $userRepository->findOneBy(['email' => 'commercial@crm.ma']);
                 } elseif (is_string($actorId)) {
                     $user = $userRepository->findOneBy(['email' => $actorId]);
@@ -92,7 +91,7 @@ final class LeadController extends AbstractController
                 'city' => $lead->getCity(),
                 'country' => $lead->getCountry(),
                 'source' => $lead->getSource(),
-                'estimatedAmount' => $lead->getEstimatedAmount() === null ? null : (float) $lead->getEstimatedAmount(),
+                'estimatedAmount' => null === $lead->getEstimatedAmount() ? null : (float) $lead->getEstimatedAmount(),
                 'stageId' => $lead->getStage()->getId(),
                 'lostReason' => $lead->getLostReason(),
                 'notes' => $lead->getNotes(),
@@ -101,7 +100,7 @@ final class LeadController extends AbstractController
                 'score' => $lead->getScore(),
                 'scoreCategory' => $lead->getScoreCategory(),
                 'outboundCount' => $lead->getOutboundCount(),
-                'isAnonymized' => $lead->getAnonymizedAt() !== null,
+                'isAnonymized' => null !== $lead->getAnonymizedAt(),
                 'createdAt' => $lead->getCreatedAt()->format('Y-m-d\TH:i:s\Z'),
                 'updatedAt' => $lead->getUpdatedAt()->format('Y-m-d\TH:i:s\Z'),
                 'lastActivityAt' => $lead->getLastActivityAt()?->format('Y-m-d\TH:i:s\Z'),
@@ -120,6 +119,7 @@ final class LeadController extends AbstractController
             );
 
             $totalPages = max(1, (int) ceil($result['total'] / $limit));
+
             return $this->json([
                 'items' => $items,
                 'total' => $result['total'],
@@ -134,7 +134,7 @@ final class LeadController extends AbstractController
 
         $actor = $this->resolveActor($request, $userProvider);
         $leads = $leadProvider->getLeads();
-        if ($actor !== null && $actor['role'] === 'ROLE_COMMERCIAL') {
+        if (null !== $actor && 'ROLE_COMMERCIAL' === $actor['role']) {
             $leads = array_values(array_filter(
                 $leads,
                 static fn (array $lead): bool => $lead['assigneeId'] === $actor['id'],
@@ -163,34 +163,34 @@ final class LeadController extends AbstractController
             $minAmount,
             $maxAmount,
         ): bool {
-            if ($stageId !== null && $stageId !== '' && $lead['stageId'] !== (int) $stageId) {
+            if (null !== $stageId && '' !== $stageId && $lead['stageId'] !== (int) $stageId) {
                 return false;
             }
-            if ($source !== '' && $lead['source'] !== $source) {
+            if ('' !== $source && $lead['source'] !== $source) {
                 return false;
             }
-            if ($assigneeId === 'UNASSIGNED' && $lead['assigneeId'] !== null) {
+            if ('UNASSIGNED' === $assigneeId && null !== $lead['assigneeId']) {
                 return false;
             }
-            if ($assigneeId !== '' && $assigneeId !== 'UNASSIGNED' && $lead['assigneeId'] !== $assigneeId) {
+            if ('' !== $assigneeId && 'UNASSIGNED' !== $assigneeId && $lead['assigneeId'] !== $assigneeId) {
                 return false;
             }
-            if ($category !== '' && $lead['scoreCategory'] !== $category) {
+            if ('' !== $category && $lead['scoreCategory'] !== $category) {
                 return false;
             }
-            if ($minAmount !== null && $minAmount !== '' && $lead['estimatedAmount'] < (float) $minAmount) {
+            if (null !== $minAmount && '' !== $minAmount && $lead['estimatedAmount'] < (float) $minAmount) {
                 return false;
             }
-            if ($maxAmount !== null && $maxAmount !== '' && $lead['estimatedAmount'] > (float) $maxAmount) {
+            if (null !== $maxAmount && '' !== $maxAmount && $lead['estimatedAmount'] > (float) $maxAmount) {
                 return false;
             }
-            if ($dateFrom !== '' && $lead['createdAt'] < $dateFrom) {
+            if ('' !== $dateFrom && $lead['createdAt'] < $dateFrom) {
                 return false;
             }
-            if ($dateTo !== '' && $lead['createdAt'] > substr($dateTo, 0, 10) . 'T23:59:59Z') {
+            if ('' !== $dateTo && $lead['createdAt'] > substr($dateTo, 0, 10).'T23:59:59Z') {
                 return false;
             }
-            if ($searchLower !== '') {
+            if ('' !== $searchLower) {
                 $haystack = mb_strtolower(implode(' ', [
                     $lead['firstName'], $lead['lastName'], $lead['company'],
                     $lead['email'], $lead['phone'], $lead['city'], $lead['country'],
@@ -199,6 +199,7 @@ final class LeadController extends AbstractController
                     return false;
                 }
             }
+
             return true;
         }));
 
@@ -210,7 +211,8 @@ final class LeadController extends AbstractController
             } else {
                 $comparison = strcmp((string) ($left ?? ''), (string) ($right ?? ''));
             }
-            return $sortDir === 'asc' ? $comparison : -$comparison;
+
+            return 'asc' === $sortDir ? $comparison : -$comparison;
         });
 
         $total = count($filtered);
@@ -249,17 +251,17 @@ final class LeadController extends AbstractController
             ?? $request->query->get('actorId')
             ?? $request->query->get('userId');
 
-        if ($role === null && $id === null) {
+        if (null === $role && null === $id) {
             return $userProvider->getCurrentUser();
         }
 
         foreach ($userProvider->getUsers() as $user) {
-            if ($id !== null && $user['id'] === $id) {
+            if (null !== $id && $user['id'] === $id) {
                 return $user;
             }
         }
 
-        if (strtoupper((string) $role) === 'ROLE_COMMERCIAL') {
+        if ('ROLE_COMMERCIAL' === strtoupper((string) $role)) {
             return [
                 'id' => $id ?? 'usr-2',
                 'role' => 'ROLE_COMMERCIAL',

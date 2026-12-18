@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class UserController extends AbstractController
 {
-    #[Route('/api/v1/users', name: 'api_v1_users_index', methods: ['GET'])]
+    #[Route('/users', name: 'api_v1_users_index', methods: ['GET'])]
     #[OA\Get(
         path: '/api/v1/users',
         summary: 'List users',
@@ -65,7 +65,7 @@ final class UserController extends AbstractController
         }
 
         $integer = filter_var($value, FILTER_VALIDATE_INT);
-        if ($integer === false || $integer < 1) {
+        if (false === $integer || $integer < 1) {
             throw new ApiException(JsonResponse::HTTP_BAD_REQUEST, sprintf('%s must be a positive integer.', $name));
         }
 

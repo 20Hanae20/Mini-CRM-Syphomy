@@ -18,7 +18,7 @@ final class PublicLeadController extends AbstractController
     ) {
     }
 
-    #[Route('/api/v1/public/leads', name: 'api_v1_public_leads_create', methods: ['POST'])]
+    #[Route('/public/leads', name: 'api_v1_public_leads_create', methods: ['POST'])]
     #[OA\Post(
         path: '/api/v1/public/leads',
         summary: 'Create a public lead from the website form',

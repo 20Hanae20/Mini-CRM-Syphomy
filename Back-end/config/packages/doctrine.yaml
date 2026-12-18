@@ -30,8 +30,7 @@ doctrine:
 when@test:
     doctrine:
         dbal:
-            # "TEST_TOKEN" is typically set by ParaTest
-            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+            # DATABASE_URL explicitly selects the test database in CI and locally.
 
 when@prod:
     doctrine:

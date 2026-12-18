@@ -4,6 +4,7 @@ namespace App\Task\Controller;
 
 use App\Entity\Interaction;
 use App\Entity\Lead;
+use App\Entity\Task;
 use App\Entity\User;
 use App\Shared\Exception\ApiException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,7 +23,7 @@ final class FollowUpController extends AbstractController
     ) {
     }
 
-    #[Route('/api/v1/follow-ups', name: 'api_v1_follow_ups_index', methods: ['GET'])]
+    #[Route('/follow-ups', name: 'api_v1_follow_ups_index', methods: ['GET'])]
     #[OA\Get(
         path: '/api/v1/follow-ups',
         summary: 'List follow-ups, tasks, and leads for the selector',
@@ -74,7 +75,7 @@ final class FollowUpController extends AbstractController
         ]);
     }
 
-    #[Route('/api/v1/interactions/{id}/follow-up', name: 'api_v1_interactions_follow_up', methods: ['PATCH'])]
+    #[Route('/interactions/{id}/follow-up', name: 'api_v1_interactions_follow_up', methods: ['PATCH'])]
     #[OA\Patch(
         path: '/api/v1/interactions/{id}/follow-up',
         summary: 'Update a follow-up: mark DONE or change due date',
@@ -98,20 +99,20 @@ final class FollowUpController extends AbstractController
         $interaction = $this->findInteraction($id);
         $user = $this->getCurrentUser();
 
-        if ($user->getRole() !== 'ROLE_ADMIN' && $interaction->getCreatedBy()->getId() !== $user->getId()) {
+        if ('ROLE_ADMIN' !== $user->getRole() && $interaction->getCreatedBy()->getId() !== $user->getId()) {
             throw new ApiException(JsonResponse::HTTP_FORBIDDEN, 'Only the author or an admin can update this follow-up.');
         }
 
         $payload = $this->jsonPayload($request);
         $now = new \DateTimeImmutable();
 
-        if (isset($payload['status']) && $payload['status'] === 'DONE') {
+        if (isset($payload['status']) && 'DONE' === $payload['status']) {
             $interaction->setFollowUpDone(true);
             $interaction->setFollowUpCompletedAt($now);
         }
 
         if (isset($payload['dueAt'])) {
-            if ($payload['dueAt'] === null || $payload['dueAt'] === '') {
+            if (null === $payload['dueAt'] || '' === $payload['dueAt']) {
                 $interaction->setNextFollowUpAt(null);
             } else {
                 $interaction->setNextFollowUpAt($this->parseDate($payload['dueAt']));
@@ -133,6 +134,7 @@ final class FollowUpController extends AbstractController
         if (!$user instanceof User) {
             throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Authentication required.');
         }
+
         return $user;
     }
 
@@ -145,7 +147,7 @@ final class FollowUpController extends AbstractController
             ->andWhere('i.deletedAt IS NULL')
             ->andWhere('i.nextFollowUpAt IS NOT NULL');
 
-        if ($user->getRole() !== 'ROLE_ADMIN') {
+        if ('ROLE_ADMIN' !== $user->getRole()) {
             $qb->andWhere('i.createdBy = :userId')
                 ->setParameter('userId', $user->getId());
         }
@@ -158,10 +160,10 @@ final class FollowUpController extends AbstractController
      */
     private function getTasks(User $user): array
     {
-        $qb = $this->entityManager->getRepository(\App\Entity\Task::class)->createQueryBuilder('t')
+        $qb = $this->entityManager->getRepository(Task::class)->createQueryBuilder('t')
             ->andWhere('t.deletedAt IS NULL');
 
-        if ($user->getRole() !== 'ROLE_ADMIN') {
+        if ('ROLE_ADMIN' !== $user->getRole()) {
             $qb->andWhere('t.assignee = :userId')
                 ->setParameter('userId', $user->getId());
         }
@@ -187,9 +189,10 @@ final class FollowUpController extends AbstractController
     private function findInteraction(int $id): Interaction
     {
         $interaction = $this->entityManager->getRepository(Interaction::class)->find($id);
-        if (!$interaction instanceof Interaction || $interaction->getDeletedAt() !== null) {
+        if (!$interaction instanceof Interaction || null !== $interaction->getDeletedAt()) {
             throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Interaction not found.');
         }
+
         return $interaction;
     }
 
@@ -202,7 +205,7 @@ final class FollowUpController extends AbstractController
         $isDone = $i->isFollowUpDone();
 
         $status = $isDone ? 'DONE' : 'PENDING';
-        $bucket = $this->computeBucket($dueAt, $isDone ? 'DONE' : 'PENDING', $now, $today);
+        $bucket = $this->computeBucket($now, $today, $dueAt, $isDone ? 'DONE' : 'PENDING');
 
         return [
             'id' => (string) $i->getId(),
@@ -215,8 +218,8 @@ final class FollowUpController extends AbstractController
             'status' => $status,
             'bucket' => $bucket,
             'leadCompany' => $lead->getCompany(),
-            'leadContact' => $lead->getFirstName() . ' ' . $lead->getLastName(),
-            'ownerName' => $author->getFirstName() . ' ' . $author->getLastName(),
+            'leadContact' => $lead->getFirstName().' '.$lead->getLastName(),
+            'ownerName' => $author->getFirstName().' '.$author->getLastName(),
         ];
     }
 
@@ -236,10 +239,10 @@ final class FollowUpController extends AbstractController
     }
 
     /** @return array<string, mixed> */
-    private function normalizeTask(\App\Entity\Task $task, \DateTimeImmutable $now, \DateTimeImmutable $today): array
+    private function normalizeTask(Task $task, \DateTimeImmutable $now, \DateTimeImmutable $today): array
     {
         $status = $task->getStatus();
-        $bucket = $this->computeBucket($task->getDueAt(), $status, $now, $today);
+        $bucket = $this->computeBucket($now, $today, $task->getDueAt(), $status);
         $lead = $task->getLead();
 
         return [
@@ -276,15 +279,16 @@ final class FollowUpController extends AbstractController
                 'updatedAt' => $lead->getUpdatedAt()->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'),
             ];
         }
+
         return $result;
     }
 
-    private function computeBucket(\DateTimeImmutable $dueAt = null, string $status = 'TODO', \DateTimeImmutable $now, \DateTimeImmutable $today): string
+    private function computeBucket(\DateTimeImmutable $now, \DateTimeImmutable $today, ?\DateTimeImmutable $dueAt = null, string $status = 'TODO'): string
     {
-        if ($status === 'DONE') {
+        if ('DONE' === $status) {
             return 'DONE';
         }
-        if ($dueAt === null) {
+        if (null === $dueAt) {
             return 'UPCOMING';
         }
         $dueInCasablanca = $dueAt->setTimezone(new \DateTimeZone('Africa/Casablanca'));
@@ -296,6 +300,7 @@ final class FollowUpController extends AbstractController
         if ($dueDate == $today) {
             return 'TODAY';
         }
+
         return 'UPCOMING';
     }
 
@@ -310,6 +315,7 @@ final class FollowUpController extends AbstractController
         if (!is_array($payload)) {
             throw new ApiException(JsonResponse::HTTP_BAD_REQUEST, 'Request body must be a JSON object.');
         }
+
         return $payload;
     }
 
@@ -320,7 +326,7 @@ final class FollowUpController extends AbstractController
         }
         try {
             return (new \DateTimeImmutable($date))->setTimezone(new \DateTimeZone('UTC'));
-        } catch (\DateTimeException) {
+        } catch (\Exception) {
             throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Date must be a valid ISO 8601 date.');
         }
     }

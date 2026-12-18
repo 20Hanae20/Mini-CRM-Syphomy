@@ -15,6 +15,7 @@ class LeadRepository extends ServiceEntityRepository
 
     /**
      * @param array<string, mixed> $filters
+     *
      * @return array{items: array<int, Lead>, total: int}
      */
     public function search(array $filters): array
@@ -34,7 +35,7 @@ class LeadRepository extends ServiceEntityRepository
             $qb->andWhere('l.source = :source')
                 ->setParameter('source', $filters['source']);
         }
-        if (!empty($filters['assigneeId']) && $filters['assigneeId'] === 'UNASSIGNED') {
+        if (!empty($filters['assigneeId']) && 'UNASSIGNED' === $filters['assigneeId']) {
             $qb->andWhere('l.assignedTo IS NULL');
         } elseif (!empty($filters['assigneeId'])) {
             $qb->andWhere('l.assignedTo = :assigneeId')
@@ -44,24 +45,24 @@ class LeadRepository extends ServiceEntityRepository
             $qb->andWhere('l.scoreCategory = :category')
                 ->setParameter('category', $filters['category']);
         }
-        if ($filters['minAmount'] !== null && $filters['minAmount'] !== '') {
+        if (null !== $filters['minAmount'] && '' !== $filters['minAmount']) {
             $qb->andWhere('l.estimatedAmount >= :minAmount')
                 ->setParameter('minAmount', (string) $filters['minAmount']);
         }
-        if ($filters['maxAmount'] !== null && $filters['maxAmount'] !== '') {
+        if (null !== $filters['maxAmount'] && '' !== $filters['maxAmount']) {
             $qb->andWhere('l.estimatedAmount <= :maxAmount')
                 ->setParameter('maxAmount', (string) $filters['maxAmount']);
         }
         if (!empty($filters['dateFrom'])) {
             $qb->andWhere('l.createdAt >= :dateFrom')
-                ->setParameter('dateFrom', new \DateTimeImmutable($filters['dateFrom'] . 'T00:00:00Z'));
+                ->setParameter('dateFrom', new \DateTimeImmutable($filters['dateFrom'].'T00:00:00Z'));
         }
         if (!empty($filters['dateTo'])) {
             $qb->andWhere('l.createdAt <= :dateTo')
-                ->setParameter('dateTo', new \DateTimeImmutable(substr($filters['dateTo'], 0, 10) . 'T23:59:59Z'));
+                ->setParameter('dateTo', new \DateTimeImmutable(substr($filters['dateTo'], 0, 10).'T23:59:59Z'));
         }
         if (!empty($filters['search'])) {
-            $search = '%' . mb_strtolower($filters['search']) . '%';
+            $search = '%'.mb_strtolower($filters['search']).'%';
             $qb->andWhere(
                 $qb->expr()->orX(
                     'LOWER(l.firstName) LIKE :search',
@@ -104,7 +105,7 @@ class LeadRepository extends ServiceEntityRepository
             'firstContactedAt' => 'l.firstContactedAt',
         ];
         $sortField = $allowedSortFields[$filters['sortBy']] ?? 'l.updatedAt';
-        $sortDir = $filters['sortDir'] === 'asc' ? 'ASC' : 'DESC';
+        $sortDir = 'asc' === $filters['sortDir'] ? 'ASC' : 'DESC';
 
         $items = $qb->orderBy($sortField, $sortDir)
             ->setFirstResult(($filters['page'] - 1) * $filters['limit'])

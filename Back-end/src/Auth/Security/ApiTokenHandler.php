@@ -17,7 +17,7 @@ final class ApiTokenHandler implements AccessTokenHandlerInterface
     public function getUserBadgeFrom(#[\SensitiveParameter] string $accessToken): UserBadge
     {
         $token = $this->tokenManager->findActiveAccessToken($accessToken);
-        if ($token === null) {
+        if (null === $token) {
             throw new BadCredentialsException('Invalid or expired access token.');
         }
 

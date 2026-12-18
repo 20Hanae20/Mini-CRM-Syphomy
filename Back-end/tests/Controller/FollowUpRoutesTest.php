@@ -439,7 +439,7 @@ final class FollowUpRoutesTest extends WebTestCase
         // Verify DONE follow-up has completedAt
         $doneFollowUp = null;
         foreach ($data['followUps'] as $fu) {
-            if ($fu['bucket'] === 'DONE') {
+            if ('DONE' === $fu['bucket']) {
                 $doneFollowUp = $fu;
                 break;
             }
