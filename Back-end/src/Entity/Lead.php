@@ -104,270 +104,70 @@ class Lead
         $this->updatedAt = $this->createdAt;
     }
 
-    public function getId(): ?int
+    public function getId(): ?int { return $this->id; }
+    public function getFirstName(): string { return $this->firstName; }
+    public function setFirstName(string $value): static { $this->firstName = $value; return $this; }
+    public function getLastName(): string { return $this->lastName; }
+    public function setLastName(string $value): static { $this->lastName = $value; return $this; }
+    public function getCompany(): ?string { return $this->company; }
+    public function setCompany(?string $value): static { $this->company = $value; return $this; }
+    public function getEmail(): ?string { return $this->email; }
+    public function setEmail(?string $value): static { $this->email = $value ? strtolower(trim($value)) : null; $this->emailNormalized = $this->email; return $this; }
+    public function getEmailNormalized(): ?string { return $this->emailNormalized; }
+    public function getPhone(): ?string { return $this->phone; }
+    public function setPhone(?string $value): static { $this->phone = $value; $this->phoneNormalized = $value ? preg_replace('/[^0-9+]/', '', $value) : null; return $this; }
+    public function getPhoneNormalized(): ?string { return $this->phoneNormalized; }
+    public function getCity(): string { return $this->city; }
+    public function setCity(string $value): static { $this->city = $value; return $this; }
+    public function getCountry(): string { return $this->country; }
+    public function setCountry(string $value): static { $this->country = $value; return $this; }
+    public function getSource(): string { return $this->source; }
+    public function setSource(string $value): static { $this->source = $value; return $this; }
+    public function getEstimatedAmount(): ?string { return $this->estimatedAmount; }
+    public function setEstimatedAmount(?float $value): static { $this->estimatedAmount = $value === null ? null : number_format($value, 2, '.', ''); return $this; }
+    public function getLostReason(): ?string { return $this->lostReason; }
+    public function setLostReason(?string $value): static { $this->lostReason = $value; return $this; }
+    public function getNotes(): ?string { return $this->notes; }
+    public function setNotes(?string $value): static { $this->notes = $value; return $this; }
+    public function getScore(): int { return $this->score; }
+    public function setScore(int $value): static { $this->score = $value; return $this; }
+    public function getScoreCategory(): string { return $this->scoreCategory; }
+    public function setScoreCategory(string $value): static { $this->scoreCategory = $value; return $this; }
+    public function getOutboundCount(): int { return $this->outboundCount; }
+    public function setOutboundCount(int $value): static { $this->outboundCount = $value; return $this; }
+    public function getStage(): PipelineStage { return $this->stage; }
+    public function setStage(PipelineStage $stage): static { $this->stage = $stage; return $this; }
+    public function getAssignedTo(): ?User { return $this->assignedTo; }
+    public function setAssignedTo(?User $assignedTo): static { $this->assignedTo = $assignedTo; return $this; }
+    public function getConsentGivenAt(): ?\DateTimeImmutable { return $this->consentGivenAt; }
+    public function setConsentGivenAt(?\DateTimeImmutable $value): static { $this->consentGivenAt = $value; return $this; }
+    public function getAnonymizedAt(): ?\DateTimeImmutable { return $this->anonymizedAt; }
+    public function setAnonymizedAt(?\DateTimeImmutable $value): static { $this->anonymizedAt = $value; return $this; }
+    public function getVersion(): int { return $this->version; }
+    public function getDeletedAt(): ?\DateTimeImmutable { return $this->deletedAt; }
+    public function setDeletedAt(?\DateTimeImmutable $value): static { $this->deletedAt = $value; return $this; }
+    public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
+    public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
+    public function setUpdatedAt(\DateTimeImmutable $value): static { $this->updatedAt = $value; return $this; }
+    public function getFirstContactedAt(): ?\DateTimeImmutable
     {
-        return $this->id;
+        return $this->firstContactedAt;
     }
 
-    public function getFirstName(): string
+    public function setFirstContactedAt(?\DateTimeImmutable $value): static
     {
-        return $this->firstName;
-    }
-
-    public function setFirstName(string $value): static
-    {
-        $this->firstName = $value;
-
+        $this->firstContactedAt = $value;
         return $this;
     }
 
-    public function getLastName(): string
+    public function getLastActivityAt(): ?\DateTimeImmutable
     {
-        return $this->lastName;
+        return $this->lastActivityAt;
     }
 
-    public function setLastName(string $value): static
+    public function setLastActivityAt(?\DateTimeImmutable $value): static
     {
-        $this->lastName = $value;
-
-        return $this;
-    }
-
-    public function getCompany(): ?string
-    {
-        return $this->company;
-    }
-
-    public function setCompany(?string $value): static
-    {
-        $this->company = $value;
-
-        return $this;
-    }
-
-    public function getEmail(): ?string
-    {
-        return $this->email;
-    }
-
-    public function setEmail(?string $value): static
-    {
-        $this->email = $value ? strtolower(trim($value)) : null;
-        $this->emailNormalized = $this->email;
-
-        return $this;
-    }
-
-    public function getEmailNormalized(): ?string
-    {
-        return $this->emailNormalized;
-    }
-
-    public function getPhone(): ?string
-    {
-        return $this->phone;
-    }
-
-    public function setPhone(?string $value): static
-    {
-        $this->phone = $value;
-        $this->phoneNormalized = $value ? preg_replace('/[^0-9+]/', '', $value) : null;
-
-        return $this;
-    }
-
-    public function getPhoneNormalized(): ?string
-    {
-        return $this->phoneNormalized;
-    }
-
-    public function getCity(): string
-    {
-        return $this->city;
-    }
-
-    public function setCity(string $value): static
-    {
-        $this->city = $value;
-
-        return $this;
-    }
-
-    public function getCountry(): string
-    {
-        return $this->country;
-    }
-
-    public function setCountry(string $value): static
-    {
-        $this->country = $value;
-
-        return $this;
-    }
-
-    public function getSource(): string
-    {
-        return $this->source;
-    }
-
-    public function setSource(string $value): static
-    {
-        $this->source = $value;
-
-        return $this;
-    }
-
-    public function getEstimatedAmount(): ?string
-    {
-        return $this->estimatedAmount;
-    }
-
-    public function setEstimatedAmount(?float $value): static
-    {
-        $this->estimatedAmount = null === $value ? null : number_format($value, 2, '.', '');
-
-        return $this;
-    }
-
-    public function getLostReason(): ?string
-    {
-        return $this->lostReason;
-    }
-
-    public function setLostReason(?string $value): static
-    {
-        $this->lostReason = $value;
-
-        return $this;
-    }
-
-    public function getNotes(): ?string
-    {
-        return $this->notes;
-    }
-
-    public function setNotes(?string $value): static
-    {
-        $this->notes = $value;
-
-        return $this;
-    }
-
-    public function getScore(): int
-    {
-        return $this->score;
-    }
-
-    public function setScore(int $value): static
-    {
-        $this->score = $value;
-
-        return $this;
-    }
-
-    public function getScoreCategory(): string
-    {
-        return $this->scoreCategory;
-    }
-
-    public function setScoreCategory(string $value): static
-    {
-        $this->scoreCategory = $value;
-
-        return $this;
-    }
-
-    public function getOutboundCount(): int
-    {
-        return $this->outboundCount;
-    }
-
-    public function setOutboundCount(int $value): static
-    {
-        $this->outboundCount = $value;
-
-        return $this;
-    }
-
-    public function getStage(): PipelineStage
-    {
-        return $this->stage;
-    }
-
-    public function setStage(PipelineStage $stage): static
-    {
-        $this->stage = $stage;
-
-        return $this;
-    }
-
-    public function getAssignedTo(): ?User
-    {
-        return $this->assignedTo;
-    }
-
-    public function setAssignedTo(?User $assignedTo): static
-    {
-        $this->assignedTo = $assignedTo;
-
-        return $this;
-    }
-
-    public function getConsentGivenAt(): ?\DateTimeImmutable
-    {
-        return $this->consentGivenAt;
-    }
-
-    public function setConsentGivenAt(?\DateTimeImmutable $value): static
-    {
-        $this->consentGivenAt = $value;
-
-        return $this;
-    }
-
-    public function getAnonymizedAt(): ?\DateTimeImmutable
-    {
-        return $this->anonymizedAt;
-    }
-
-    public function setAnonymizedAt(?\DateTimeImmutable $value): static
-    {
-        $this->anonymizedAt = $value;
-
-        return $this;
-    }
-
-    public function getVersion(): int
-    {
-        return $this->version;
-    }
-
-    public function getDeletedAt(): ?\DateTimeImmutable
-    {
-        return $this->deletedAt;
-    }
-
-    public function setDeletedAt(?\DateTimeImmutable $value): static
-    {
-        $this->deletedAt = $value;
-
-        return $this;
-    }
-
-    public function getCreatedAt(): \DateTimeImmutable
-    {
-        return $this->createdAt;
-    }
-
-    public function getUpdatedAt(): \DateTimeImmutable
-    {
-        return $this->updatedAt;
-    }
-
-    public function setUpdatedAt(\DateTimeImmutable $value): static
-    {
-        $this->updatedAt = $value;
-
+        $this->lastActivityAt = $value;
         return $this;
     }
 }

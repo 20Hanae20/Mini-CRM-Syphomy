@@ -13,6 +13,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'hello Nouhail');
+        self::assertSelectorExists('nav a[href="/demo/leads"].active');
     }
 
     public function testLeadsReturnsFixedList(): void
@@ -26,13 +27,101 @@ final class LeadPipelineRoutesTest extends WebTestCase
         $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
 
         self::assertSame(['items', 'total', 'page', 'limit', 'totalPages', 'users'], array_keys($data));
-        self::assertCount(3, $data['items']);
-        self::assertSame(3, $data['total']);
+        self::assertCount(20, $data['items']);
+        self::assertSame(5000, $data['total']);
         self::assertSame(1, $data['page']);
         self::assertSame(20, $data['limit']);
-        self::assertSame(1, $data['totalPages']);
+        self::assertSame(250, $data['totalPages']);
         self::assertSame('Sara', $data['items'][0]['firstName']);
-        self::assertCount(2, $data['users']);
+        self::assertCount(5, $data['users']);
+        self::assertSame(['id', 'firstName', 'lastName', 'role', 'isActive'], array_keys($data['users'][0]));
+    }
+
+    public function testLeadsFiltersSearchStageSourceAssigneeCategoryAndAmount(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/api/v1/leads', [
+            'search' => 'Sara',
+            'stageId' => '1',
+            'source' => 'Site web',
+            'assigneeId' => 'usr-2',
+            'minAmount' => '20000',
+            'maxAmount' => '30000',
+        ]);
+
+        $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertGreaterThan(0, $data['total']);
+        foreach ($data['items'] as $lead) {
+            self::assertStringContainsString('Sara', $lead['firstName']);
+            self::assertSame(1, $lead['stageId']);
+            self::assertSame('Site web', $lead['source']);
+            self::assertSame('usr-2', $lead['assigneeId']);
+        }
+
+        $client->request('GET', '/api/v1/leads', ['assigneeId' => 'UNASSIGNED']);
+        $unassigned = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertGreaterThan(0, $unassigned['total']);
+        foreach ($unassigned['items'] as $lead) {
+            self::assertNull($lead['assigneeId']);
+        }
+
+        $client->request('GET', '/api/v1/leads', ['category' => 'CHAUD']);
+        $category = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        foreach ($category['items'] as $lead) {
+            self::assertSame('CHAUD', $lead['scoreCategory']);
+        }
+    }
+
+    public function testLeadsFiltersDatesAndPaginatesWithinMaximum(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/api/v1/leads', [
+            'dateFrom' => '2026-12-10',
+            'dateTo' => '2026-12-12',
+            'page' => '2',
+            'limit' => '101',
+            'sortBy' => 'estimatedAmount',
+            'sortDir' => 'asc',
+        ]);
+
+        self::assertResponseIsSuccessful();
+        $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame(100, $data['limit']);
+        self::assertSame(2, $data['page']);
+        self::assertLessThanOrEqual(100, count($data['items']));
+    }
+
+    public function testCommercialOnlySeesAssignedLeads(): void
+    {
+        $client = static::createClient();
+        $client->request(
+            'GET',
+            '/api/v1/leads',
+            ['limit' => '100'],
+            [],
+            ['HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-2'],
+        );
+
+        $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertGreaterThan(0, $data['total']);
+        foreach ($data['items'] as $lead) {
+            self::assertSame('usr-2', $lead['assigneeId']);
+        }
+    }
+
+    public function testInvalidSortFieldFallsBackToUpdatedAt(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/api/v1/leads', [
+            'sortBy' => 'notes',
+            'sortDir' => 'sideways',
+            'limit' => '1',
+        ]);
+
+        self::assertResponseIsSuccessful();
+        $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertCount(1, $data['items']);
+        self::assertSame(5000, $data['total']);
     }
 
     public function testPipelineStagesReturnsSixStages(): void

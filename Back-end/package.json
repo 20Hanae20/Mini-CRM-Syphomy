@@ -1,0 +1,23 @@
+{
+    "devDependencies": {
+        "@babel/core": "^7.29.20",
+        "@babel/preset-env": "^7.29.20",
+        "@symfony/webpack-encore": "^6.0.0",
+        "babel-plugin-polyfill-corejs3": "^1.0.0",
+        "core-js": "^3.49.0",
+        "webpack": "^5.82",
+        "webpack-cli": "^6.0.1"
+    },
+    "license": "UNLICENSED",
+    "private": true,
+    "scripts": {
+        "dev-server": "encore dev-server",
+        "dev": "encore dev",
+        "watch": "encore dev --watch",
+        "build": "encore production --progress"
+    },
+    "dependencies": {
+        "@popperjs/core": "^2.11.8",
+        "bootstrap": "^5.3.9"
+    }
+}

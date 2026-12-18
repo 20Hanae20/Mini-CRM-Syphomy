@@ -1,3 +1,14 @@
-<h1>hello {{ prenom }}</h1>
+{% extends 'base.html.twig' %}
+
+{% block title %}Prospects{% endblock %}
+
+{% block body %}
+    <section class="page-card card">
+        <div class="card-body p-4 p-lg-5">
+            <p class="text-primary fw-semibold mb-2">Espace Yallead</p>
+            <h1 class="h2 mb-0">hello {{ prenom }}</h1>
+        </div>
+    </section>
+{% endblock %}
 
 

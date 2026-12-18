@@ -2,12 +2,31 @@
 
 namespace App\Shared\Normalizer;
 
+use App\Entity\User;
+use DateTimeInterface;
+
 final class UserNormalizer
 {
+    public function normalizeEntity(User $user): array
+    {
+        return $this->normalize([
+            'id' => $user->getId(),
+            'firstName' => $user->getFirstName(),
+            'lastName' => $user->getLastName(),
+            'email' => $user->getEmail(),
+            'role' => $user->getRole(),
+            'phone' => $user->getPhone(),
+            'city' => $user->getCity(),
+            'isActive' => $user->isActive(),
+            'approvalStatus' => $user->getApprovalStatus(),
+            'createdAt' => $user->getCreatedAt(),
+        ]);
+    }
+
     public function normalize(array $user): array
     {
         $id = ApiValueNormalizer::identifier($user['id'] ?? null);
-        if (null === $id) {
+        if ($id === null) {
             throw new \InvalidArgumentException('User id is required.');
         }
 
@@ -27,9 +46,9 @@ final class UserNormalizer
         ];
     }
 
-    private function dateValue(mixed $value): \DateTimeInterface|string|null
+    private function dateValue(mixed $value): DateTimeInterface|string|null
     {
-        if (null === $value || is_string($value) || $value instanceof \DateTimeInterface) {
+        if ($value === null || is_string($value) || $value instanceof DateTimeInterface) {
             return $value;
         }
 

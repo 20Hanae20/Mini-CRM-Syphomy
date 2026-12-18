@@ -2,12 +2,14 @@
 
 namespace App\Auth\Controller;
 
+use App\Entity\User;
+use App\Shared\Exception\ApiException;
 use App\Shared\Normalizer\UserNormalizer;
-use App\User\DemoUserProvider;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 final class MeController extends AbstractController
 {
@@ -16,6 +18,7 @@ final class MeController extends AbstractController
         path: '/api/v1/auth/me',
         summary: 'Get the authenticated user',
         tags: ['Authentication'],
+        security: [['Bearer' => []]],
         responses: [
             new OA\Response(response: 200, description: 'Current user'),
             new OA\Response(
@@ -25,8 +28,17 @@ final class MeController extends AbstractController
             ),
         ],
     )]
-    public function __invoke(DemoUserProvider $users, UserNormalizer $normalizer): JsonResponse
+    public function __invoke(TokenStorageInterface $security, UserNormalizer $normalizer): JsonResponse
     {
-        return $this->json($normalizer->normalize($users->getCurrentUser()));
+        $token = $security->getToken();
+        if (!$token) {
+            throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Authentication required.');
+        }
+        $user = $token->getUser();
+        if (!$user instanceof User) {
+            throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Authentication required.');
+        }
+
+        return $this->json($normalizer->normalizeEntity($user));
     }
 }
