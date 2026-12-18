@@ -4,10 +4,17 @@ namespace App\Lead\Controller;
 
 use App\Lead\LeadProvider;
 use App\Entity\Lead;
+use App\Entity\PipelineStage;
+use App\Entity\User;
 use App\Repository\LeadRepository;
 use App\Repository\UserRepository;
 use App\User\DemoUserProvider;
+use App\Shared\Contract\DuplicateFinderInterface;
+use App\Shared\Contract\LeadAssignerInterface;
+use App\Shared\Exception\ApiException;
 use Doctrine\DBAL\Exception as DBALException;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\OptimisticLockException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -236,6 +243,343 @@ final class LeadController extends AbstractController
             'totalPages' => $totalPages,
             'users' => $users,
         ]);
+    }
+
+    #[Route('/api/v1/leads/duplicate-check', name: 'api_v1_leads_duplicate_check', methods: ['GET'])]
+    public function duplicateCheck(
+        Request $request,
+        DuplicateFinderInterface $duplicateFinder,
+    ): JsonResponse
+    {
+        $duplicate = $duplicateFinder->find([
+            'email' => $request->query->get('email'),
+            'phone' => $request->query->get('phone'),
+            'excludeId' => $request->query->get('excludeId'),
+        ]);
+
+        return $this->json(['duplicate' => $duplicate === [] ? null : $duplicate]);
+    }
+
+    #[Route('/api/v1/leads', name: 'api_v1_leads_create', methods: ['POST'])]
+    public function create(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        LeadRepository $leadRepository,
+        UserRepository $userRepository,
+        DuplicateFinderInterface $duplicateFinder,
+        LeadAssignerInterface $leadAssigner,
+    ): JsonResponse
+    {
+        $payload = $this->readPayload($request);
+        $email = $this->nullableString($payload['email'] ?? null);
+        $phone = $this->nullableString($payload['phone'] ?? null);
+        $this->assertHasContact($email, $phone);
+
+        $actor = $this->resolveActorUser($request, $userRepository);
+        $admin = $this->isAdmin($request, $actor);
+        $commercial = $this->isCommercial($request, $actor);
+        $forceDuplicate = (bool) ($payload['forceDuplicate'] ?? false);
+        if ($forceDuplicate && !$admin) {
+            throw new ApiException(403, 'Seul un administrateur peut forcer un doublon.');
+        }
+
+        $candidate = [
+            'email' => $email,
+            'phone' => $phone,
+        ];
+        $duplicate = $duplicateFinder->find($candidate);
+        if ($duplicate !== [] && !$forceDuplicate) {
+            throw new ApiException(409, 'Duplicate lead.', ['existingLead' => $duplicate]);
+        }
+
+        $stage = $entityManager->getRepository(PipelineStage::class)->findOneBy(['position' => 1]);
+        if (!$stage instanceof PipelineStage) {
+            $stage = $entityManager->getRepository(PipelineStage::class)->findOneBy(['name' => 'Nouveau']);
+        }
+        if (!$stage instanceof PipelineStage) {
+            throw new ApiException(422, 'L\'etape initiale Nouveau est introuvable.');
+        }
+
+        $lead = (new Lead())
+            ->setFirstName($this->requiredString($payload, 'firstName'))
+            ->setLastName($this->requiredString($payload, 'lastName'))
+            ->setCompany($this->nullableString($payload['company'] ?? null))
+            ->setEmail($email)
+            ->setPhone($phone)
+            ->setCity($this->nullableString($payload['city'] ?? null) ?? '')
+            ->setCountry($this->nullableString($payload['country'] ?? null) ?? 'Maroc')
+            ->setSource($this->nullableString($payload['source'] ?? null) ?? '')
+            ->setNotes($this->nullableString($payload['notes'] ?? null))
+            ->setStage($stage);
+
+        if (array_key_exists('estimatedAmount', $payload) && $payload['estimatedAmount'] !== null) {
+            $lead->setEstimatedAmount(is_numeric($payload['estimatedAmount']) ? (float) $payload['estimatedAmount'] : null);
+        }
+
+        $assignee = null;
+        if ($admin && array_key_exists('assigneeId', $payload) && $payload['assigneeId'] !== null) {
+            $assignee = $this->findAssignee($payload['assigneeId'], $userRepository);
+        } elseif ($commercial) {
+            $assignee = $actor;
+        } else {
+            $assigneeId = $leadAssigner->pickNext(['email' => $email, 'phone' => $phone]);
+            if ($assigneeId !== null) {
+                $assignee = $userRepository->find((int) $assigneeId);
+            }
+        }
+        $lead->setAssignedTo($assignee);
+
+        $entityManager->persist($lead);
+        $entityManager->flush();
+
+        return $this->json($this->serializeLead($lead), 201);
+    }
+
+    #[Route('/api/v1/leads/{id}', name: 'api_v1_leads_update', methods: ['PATCH'])]
+    public function update(
+        string $id,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        LeadRepository $leadRepository,
+        UserRepository $userRepository,
+        DuplicateFinderInterface $duplicateFinder,
+    ): JsonResponse
+    {
+        $lead = $leadRepository->find((int) $id);
+        if (!$lead instanceof Lead) {
+            throw new ApiException(404, 'Lead introuvable.');
+        }
+
+        $payload = $this->readPayload($request);
+        $actor = $this->resolveActorUser($request, $userRepository);
+        $admin = $this->isAdmin($request, $actor);
+        $commercial = $this->isCommercial($request, $actor);
+        if ($commercial && ($lead->getAssignedTo()?->getId() !== $actor?->getId())) {
+            throw new ApiException(403, 'Acces interdit a ce lead.');
+        }
+
+        if (array_key_exists('version', $payload)) {
+            $submittedVersion = filter_var($payload['version'], FILTER_VALIDATE_INT);
+            if ($submittedVersion !== false && $submittedVersion !== $lead->getVersion()) {
+                throw new ApiException(409, 'Conflict version.', ['conflictVersion' => $lead->getVersion()]);
+            }
+        }
+
+        $email = array_key_exists('email', $payload)
+            ? $this->nullableString($payload['email'])
+            : $lead->getEmail();
+        $phone = array_key_exists('phone', $payload)
+            ? $this->nullableString($payload['phone'])
+            : $lead->getPhone();
+        $this->assertHasContact($email, $phone);
+
+        $forceDuplicate = (bool) ($payload['forceDuplicate'] ?? false);
+        if ($forceDuplicate && !$admin) {
+            throw new ApiException(403, 'Seul un administrateur peut forcer un doublon.');
+        }
+        $duplicate = $duplicateFinder->find([
+            'email' => $email,
+            'phone' => $phone,
+            'excludeId' => (string) $lead->getId(),
+        ]);
+        if ($duplicate !== [] && !$forceDuplicate) {
+            throw new ApiException(409, 'Duplicate lead.', ['existingLead' => $duplicate]);
+        }
+
+        if (array_key_exists('firstName', $payload)) {
+            $lead->setFirstName($this->requiredString($payload, 'firstName'));
+        }
+        if (array_key_exists('lastName', $payload)) {
+            $lead->setLastName($this->requiredString($payload, 'lastName'));
+        }
+        if (array_key_exists('company', $payload)) {
+            $lead->setCompany($this->nullableString($payload['company']));
+        }
+        if (array_key_exists('email', $payload)) {
+            $lead->setEmail($email);
+        }
+        if (array_key_exists('phone', $payload)) {
+            $lead->setPhone($phone);
+        }
+        if (array_key_exists('city', $payload)) {
+            $lead->setCity($this->nullableString($payload['city']) ?? '');
+        }
+        if (array_key_exists('country', $payload)) {
+            $lead->setCountry($this->nullableString($payload['country']) ?? 'Maroc');
+        }
+        if (array_key_exists('source', $payload)) {
+            $lead->setSource($this->nullableString($payload['source']) ?? '');
+        }
+        if (array_key_exists('estimatedAmount', $payload)) {
+            $lead->setEstimatedAmount($payload['estimatedAmount'] === null ? null : (is_numeric($payload['estimatedAmount']) ? (float) $payload['estimatedAmount'] : null));
+        }
+        if (array_key_exists('notes', $payload)) {
+            $lead->setNotes($this->nullableString($payload['notes']));
+        }
+        if ($admin && array_key_exists('assigneeId', $payload)) {
+            $lead->setAssignedTo($payload['assigneeId'] === null ? null : $this->findAssignee($payload['assigneeId'], $userRepository));
+        } elseif ($commercial) {
+            $lead->setAssignedTo($actor);
+        }
+
+        $lead->setUpdatedAt(new \DateTimeImmutable());
+        try {
+            $entityManager->flush();
+        } catch (OptimisticLockException) {
+            throw new ApiException(409, 'Conflict version.', ['conflictVersion' => $lead->getVersion()]);
+        }
+
+        return $this->json($this->serializeLead($lead));
+    }
+
+    /** @return array<string, mixed> */
+    private function readPayload(Request $request): array
+    {
+        $content = $request->getContent();
+        if ($content === '') {
+            return [];
+        }
+        try {
+            $payload = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            throw new ApiException(422, 'JSON invalide.');
+        }
+        if (!is_array($payload)) {
+            throw new ApiException(422, 'Corps de requete invalide.');
+        }
+        return $payload;
+    }
+
+    private function nullableString(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        if (!is_string($value) && !is_numeric($value)) {
+            throw new ApiException(422, 'Valeur textuelle invalide.');
+        }
+        $value = trim((string) $value);
+        return $value === '' ? null : $value;
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function requiredString(array $payload, string $field): string
+    {
+        $value = $this->nullableString($payload[$field] ?? null);
+        if ($value === null) {
+            throw new ApiException(422, sprintf('Le champ %s est obligatoire.', $field));
+        }
+        return $value;
+    }
+
+    private function assertHasContact(?string $email, ?string $phone): void
+    {
+        if ($email === null && $phone === null) {
+            throw new ApiException(422, 'Au moins un email ou un telephone est obligatoire.');
+        }
+    }
+
+    private function isAdmin(Request $request, ?User $actor): bool
+    {
+        $role = $this->actorRole($request, $actor);
+        return strtoupper($role) === 'ROLE_ADMIN' || strtoupper($role) === 'ADMIN';
+    }
+
+    private function isCommercial(Request $request, ?User $actor): bool
+    {
+        $role = $this->actorRole($request, $actor);
+        return strtoupper($role) === 'ROLE_COMMERCIAL' || strtoupper($role) === 'COMMERCIAL';
+    }
+
+    private function actorRole(Request $request, ?User $actor): string
+    {
+        $role = $request->headers->get('X-User-Role')
+            ?? $request->headers->get('X-Actor-Role')
+            ?? $request->query->get('role');
+        return strtoupper((string) ($role ?? $actor?->getRole() ?? ''));
+    }
+
+    private function resolveActorUser(Request $request, UserRepository $userRepository): ?User
+    {
+        $id = $request->headers->get('X-User-Id')
+            ?? $request->headers->get('X-Actor-Id')
+            ?? $request->query->get('actorId')
+            ?? $request->query->get('userId');
+        if (is_numeric($id)) {
+            $user = $userRepository->find((int) $id);
+            if ($user instanceof User) {
+                return $user;
+            }
+        } elseif (is_string($id) && str_starts_with($id, 'usr-') && ctype_digit(substr($id, 4))) {
+            $user = $userRepository->find((int) substr($id, 4));
+            if ($user instanceof User) {
+                return $user;
+            }
+        } elseif (is_string($id)) {
+            $user = $userRepository->findOneBy(['email' => strtolower($id)]);
+            if ($user instanceof User) {
+                return $user;
+            }
+        }
+
+        $role = $this->actorRole($request, null);
+        if ($role === 'ROLE_COMMERCIAL' || $role === 'COMMERCIAL') {
+            return $userRepository->createQueryBuilder('u')
+                ->andWhere('u.role = :role')
+                ->andWhere('u.isActive = true')
+                ->setParameter('role', 'ROLE_COMMERCIAL')
+                ->orderBy('u.id', 'ASC')
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getOneOrNullResult();
+        }
+        return null;
+    }
+
+    private function findAssignee(mixed $assigneeId, UserRepository $userRepository): User
+    {
+        $id = $this->nullableString($assigneeId);
+        if ($id !== null && str_starts_with($id, 'usr-')) {
+            $id = substr($id, 4);
+        }
+        if ($id === null || !is_numeric($id)) {
+            throw new ApiException(422, 'assigneeId invalide.');
+        }
+        $user = $userRepository->find((int) $id);
+        if (!$user instanceof User) {
+            throw new ApiException(422, 'Utilisateur assigne introuvable.');
+        }
+        return $user;
+    }
+
+    /** @return array<string, mixed> */
+    private function serializeLead(Lead $lead): array
+    {
+        return [
+            'id' => (string) $lead->getId(),
+            'firstName' => $lead->getFirstName(),
+            'lastName' => $lead->getLastName(),
+            'company' => $lead->getCompany(),
+            'email' => $lead->getEmail(),
+            'phone' => $lead->getPhone(),
+            'city' => $lead->getCity(),
+            'country' => $lead->getCountry(),
+            'source' => $lead->getSource(),
+            'estimatedAmount' => $lead->getEstimatedAmount() === null ? null : (float) $lead->getEstimatedAmount(),
+            'stageId' => $lead->getStage()->getId(),
+            'lostReason' => $lead->getLostReason(),
+            'notes' => $lead->getNotes(),
+            'assigneeId' => $lead->getAssignedTo() ? (string) $lead->getAssignedTo()->getId() : null,
+            'version' => $lead->getVersion(),
+            'score' => $lead->getScore(),
+            'scoreCategory' => $lead->getScoreCategory(),
+            'outboundCount' => $lead->getOutboundCount(),
+            'isAnonymized' => $lead->getAnonymizedAt() !== null,
+            'createdAt' => $lead->getCreatedAt()->format('Y-m-d\TH:i:s\Z'),
+            'updatedAt' => $lead->getUpdatedAt()->format('Y-m-d\TH:i:s\Z'),
+            'lastActivityAt' => $lead->getLastActivityAt()?->format('Y-m-d\TH:i:s\Z'),
+            'firstContactedAt' => $lead->getFirstContactedAt()?->format('Y-m-d\TH:i:s\Z'),
+        ];
     }
 
     /** @return array<string, mixed>|null */

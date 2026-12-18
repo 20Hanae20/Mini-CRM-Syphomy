@@ -19,5 +19,17 @@ services:
     App\:
         resource: '../src/'
 
+    App\Shared\Contract\PhoneNormalizerInterface:
+        alias: App\Shared\Normalizer\PhoneNormalizer
+        public: true
+
+    App\Shared\Contract\DuplicateFinderInterface:
+        alias: App\Lead\Service\DuplicateLeadFinder
+        public: true
+
+    App\Shared\Contract\LeadAssignerInterface:
+        alias: App\Lead\Service\RoundRobinLeadAssigner
+        public: true
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
