@@ -19,5 +19,18 @@ services:
     App\:
         resource: '../src/'
 
+    App\Shared\Contract\ScoringInterface:
+        alias: App\Interaction\Service\InteractionScoring
+
+    App\Shared\Contract\LeadAssignerInterface:
+        alias: App\Shared\Service\RoundRobinLeadAssigner
+
+    App\Shared\Contract\NotifierInterface:
+        alias: App\Shared\Service\LogNotifier
+
+    App\Auth\Security\PublicApiKeyAuthenticator:
+        arguments:
+            $publicApiKey: '%env(PUBLIC_LEAD_API_KEY)%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

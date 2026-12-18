@@ -13,6 +13,28 @@ class Task {
     #[ORM\Column(nullable: true)] private ?\DateTimeImmutable $completedAt = null;
     #[ORM\Column(nullable: true)] private ?\DateTimeImmutable $deletedAt = null;
     #[ORM\Column] private \DateTimeImmutable $createdAt;
-    public function __construct(){ $this->dueAt=new \DateTimeImmutable(); $this->createdAt=new \DateTimeImmutable(); }
-    public function setLead(?Lead $v):static{$this->lead=$v;return $this;} public function setAssignee(User $v):static{$this->assignee=$v;return $this;} public function setTitle(string $v):static{$this->title=$v;return $this;} public function setDescription(?string $v):static{$this->description=$v;return $this;} public function setDueAt(\DateTimeImmutable $v):static{$this->dueAt=$v;return $this;} public function setStatus(string $v):static{$this->status=$v;return $this;} public function setCompletedAt(?\DateTimeImmutable $v):static{$this->completedAt=$v;return $this;}
+    public function __construct()
+    {
+        $this->dueAt = new \DateTimeImmutable();
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
+    public function getId(): ?int { return $this->id; }
+    public function getLead(): ?Lead { return $this->lead; }
+    public function setLead(?Lead $lead): static { $this->lead = $lead; return $this; }
+    public function getAssignee(): User { return $this->assignee; }
+    public function setAssignee(User $assignee): static { $this->assignee = $assignee; return $this; }
+    public function getTitle(): string { return $this->title; }
+    public function setTitle(string $title): static { $this->title = $title; return $this; }
+    public function getDescription(): ?string { return $this->description; }
+    public function setDescription(?string $description): static { $this->description = $description; return $this; }
+    public function getDueAt(): \DateTimeImmutable { return $this->dueAt; }
+    public function setDueAt(\DateTimeImmutable $dueAt): static { $this->dueAt = $dueAt; return $this; }
+    public function getStatus(): string { return $this->status; }
+    public function setStatus(string $status): static { $this->status = $status; return $this; }
+    public function getCompletedAt(): ?\DateTimeImmutable { return $this->completedAt; }
+    public function setCompletedAt(?\DateTimeImmutable $completedAt): static { $this->completedAt = $completedAt; return $this; }
+    public function getDeletedAt(): ?\DateTimeImmutable { return $this->deletedAt; }
+    public function setDeletedAt(?\DateTimeImmutable $deletedAt): static { $this->deletedAt = $deletedAt; return $this; }
+    public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
 }
