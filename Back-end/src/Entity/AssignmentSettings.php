@@ -7,10 +7,19 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 class AssignmentSettings
 {
-    #[ORM\Id, ORM\GeneratedValue, ORM\Column] private ?int $id = null;
-    #[ORM\Column(length: 30)] private string $mode = 'ROUND_ROBIN';
-    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: true)] private ?User $lastAssignedUser = null;
-    #[ORM\Column] private \DateTimeImmutable $updatedAt;
+    #[ORM\Id, ORM\GeneratedValue, ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 30)]
+    private string $mode = 'ROUND_ROBIN';
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?User $lastAssignedUser = null;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $updatedAt;
+
     public function __construct()
     {
         $this->updatedAt = new \DateTimeImmutable();
@@ -36,6 +45,13 @@ class AssignmentSettings
     public function setLastAssignedUser(?User $v): static
     {
         $this->lastAssignedUser = $v;
+
+        return $this;
+    }
+
+    public function setUpdatedAt(\DateTimeImmutable $v): static
+    {
+        $this->updatedAt = $v;
 
         return $this;
     }
