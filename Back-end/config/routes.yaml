@@ -11,8 +11,7 @@ demo_controllers:
     resource: '../src/Demo/Controller/'
     type: attribute
 
-gesdinet_jwt_refresh_token:
-    resource: routes/gesdinet_jwt_refresh_token.yaml
+
 
 api_health:
     resource: '../src/Controller/Api/'

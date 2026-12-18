@@ -21,7 +21,7 @@ final class AuthController extends AbstractController
     #[OA\Post(
         path: '/api/v1/auth/login',
         summary: 'Authenticate and issue access and refresh tokens',
-        tags: ['Authentication'],////les info dial documentation de swagger
+        tags: ['Authentication'],// //les info dial documentation de swagger
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(
             required: ['email', 'password'],
             properties: [
@@ -40,29 +40,29 @@ final class AuthController extends AbstractController
         ],
     )]
     public function login(
-        Request $request,//request de frontend
-        UserRepository $users,//recherche fdatabase
-        UserPasswordHasherInterface $passwordHasher,//verification password
-        ApiTokenManager $tokens,//create token
-        UserNormalizer $normalizer,//preparartion donnees user
+        Request $request,// request de frontend
+        UserRepository $users,// recherche fdatabase
+        UserPasswordHasherInterface $passwordHasher,// verification password
+        ApiTokenManager $tokens,// create token
+        UserNormalizer $normalizer,// preparartion donnees user
     ): JsonResponse {
-        $payload = $this->jsonPayload($request);//Kat9ra json li seft frontend w kat7awlo l array PHP.
-        $email = strtolower(trim((string) ($payload['email'] ?? '')));//Katjib email, kat7yed espaces, w kat7awel les lettres l minuscules.
-        $password = $payload['password'] ?? null;//katjib password ila makaynch kat3ti null
+        $payload = $this->jsonPayload($request); // Kat9ra json li seft frontend w kat7awlo l array PHP.
+        $email = strtolower(trim((string) ($payload['email'] ?? ''))); // Katjib email, kat7yed espaces, w kat7awel les lettres l minuscules.
+        $password = $payload['password'] ?? null; // katjib password ila makaynch kat3ti null
         if ('' === $email || !is_string($password) || '' === $password) {
             throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Email and password are required.');
-        }//erreur 422
+        }// erreur 422
 
-        $user = $users->findOneBy(['email' => $email]);//cherche user dans database
+        $user = $users->findOneBy(['email' => $email]); // cherche user dans database
         if (!$user instanceof User || !$passwordHasher->isPasswordValid($user, $password)) {
             throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Invalid email or password.');
-        }//- Ila user ma kaynach → erreur 401. Ila password ghalta → erreur 401.
-        $tokens->assertActive($user);//Vérifier si compte actif
+        }// - Ila user ma kaynach → erreur 401. Ila password ghalta → erreur 401.
+        $tokens->assertActive($user); // Vérifier si compte actif
 
         return $this->json([
             ...$tokens->issuePair($user),
             'user' => $normalizer->normalizeEntity($user),
-        ]);//. Retourner résultat dyal login
+        ]); // . Retourner résultat dyal login
     }
 
     #[Route('/auth/refresh', name: 'api_v1_auth_refresh', methods: ['POST'])]
@@ -129,11 +129,11 @@ final class AuthController extends AbstractController
         return $payload;
     }
 }
-//kaydir les operations dial login, refresh, logout
-//post :pour envoyer les donnes
-//api/v1/auth/login :endpoint li kaydir login
-//requestBody:les info li frontend khas ysefet frequest
-//required: true Kat3ni body obligatoire.
-//content Kat7eded format dyal les données li f body.
-//new OA\JsonContent Katgol belli body khaso ykune JSON.
-//properties:kat7eded les chanps li khaso ykune f body
+// kaydir les operations dial login, refresh, logout
+// post :pour envoyer les donnes
+// api/v1/auth/login :endpoint li kaydir login
+// requestBody:les info li frontend khas ysefet frequest
+// required: true Kat3ni body obligatoire.
+// content Kat7eded format dyal les données li f body.
+// new OA\JsonContent Katgol belli body khaso ykune JSON.
+// properties:kat7eded les chanps li khaso ykune f body
