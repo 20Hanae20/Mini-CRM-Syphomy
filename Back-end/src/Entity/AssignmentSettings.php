@@ -10,4 +10,5 @@ class AssignmentSettings {
     public function __construct(){ $this->updatedAt=new \DateTimeImmutable(); }
     public function getMode(): string{return $this->mode;} public function setMode(string $v): static{$this->mode=$v;return $this;}
     public function getLastAssignedUser(): ?User{return $this->lastAssignedUser;} public function setLastAssignedUser(?User $v): static{$this->lastAssignedUser=$v;return $this;}
+    public function setUpdatedAt(\DateTimeImmutable $v): static{$this->updatedAt=$v;return $this;}
 }
