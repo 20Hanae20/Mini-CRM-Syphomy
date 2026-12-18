@@ -38,6 +38,10 @@ jobs:
           tools: composer:v2
       - run: composer install --no-interaction --prefer-dist
       - run: php bin/console lexik:jwt:generate-keypair --overwrite
+        env:
+          JWT_SECRET_KEY: "%kernel.project_dir%/config/jwt/private.pem"
+          JWT_PUBLIC_KEY: "%kernel.project_dir%/config/jwt/public.pem"
+          JWT_PASSPHRASE: 531caf9c9ab1d6e1a68d373070646ce347d67d08382ecc3cf4252747aefaf627
       - run: vendor/bin/php-cs-fixer fix --dry-run --diff
       - run: vendor/bin/phpstan analyse --configuration=phpstan.neon
       - run: php bin/console doctrine:migrations:migrate --env=test --no-interaction
