@@ -209,7 +209,7 @@ final class InteractionManager
         }
         try {
             return (new \DateTimeImmutable($date))->setTimezone(new \DateTimeZone('UTC'));
-        } catch (\DateTimeException) {
+        } catch (\Exception) {
             throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Follow-up date must be a valid ISO 8601 date.');
         }
     }

@@ -256,7 +256,7 @@ final class TaskController extends AbstractController
         $today = $today ?? $now->setTime(0, 0, 0);
 
         $status = $task->getStatus();
-        $bucket = $this->computeBucket($task->getDueAt(), $status, $now, $today);
+        $bucket = $this->computeBucket($now, $today, $task->getDueAt(), $status);
 
         return [
             'id' => (string) $task->getId(),
@@ -271,7 +271,7 @@ final class TaskController extends AbstractController
         ];
     }
 
-    private function computeBucket(?\DateTimeImmutable $dueAt = null, string $status = 'TODO', \DateTimeImmutable $now, \DateTimeImmutable $today): string
+    private function computeBucket(\DateTimeImmutable $now, \DateTimeImmutable $today, ?\DateTimeImmutable $dueAt = null, string $status = 'TODO'): string
     {
         if ('DONE' === $status) {
             return 'DONE';
@@ -314,7 +314,7 @@ final class TaskController extends AbstractController
         }
         try {
             return (new \DateTimeImmutable($date))->setTimezone(new \DateTimeZone('UTC'));
-        } catch (\DateTimeException) {
+        } catch (\Exception) {
             throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Date must be a valid ISO 8601 date.');
         }
     }

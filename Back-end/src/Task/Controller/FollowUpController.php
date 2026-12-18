@@ -4,6 +4,7 @@ namespace App\Task\Controller;
 
 use App\Entity\Interaction;
 use App\Entity\Lead;
+use App\Entity\Task;
 use App\Entity\User;
 use App\Shared\Exception\ApiException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -159,7 +160,7 @@ final class FollowUpController extends AbstractController
      */
     private function getTasks(User $user): array
     {
-        $qb = $this->entityManager->getRepository(\App\Entity\Task::class)->createQueryBuilder('t')
+        $qb = $this->entityManager->getRepository(Task::class)->createQueryBuilder('t')
             ->andWhere('t.deletedAt IS NULL');
 
         if ('ROLE_ADMIN' !== $user->getRole()) {
@@ -204,7 +205,7 @@ final class FollowUpController extends AbstractController
         $isDone = $i->isFollowUpDone();
 
         $status = $isDone ? 'DONE' : 'PENDING';
-        $bucket = $this->computeBucket($dueAt, $isDone ? 'DONE' : 'PENDING', $now, $today);
+        $bucket = $this->computeBucket($now, $today, $dueAt, $isDone ? 'DONE' : 'PENDING');
 
         return [
             'id' => (string) $i->getId(),
@@ -238,10 +239,10 @@ final class FollowUpController extends AbstractController
     }
 
     /** @return array<string, mixed> */
-    private function normalizeTask(\App\Entity\Task $task, \DateTimeImmutable $now, \DateTimeImmutable $today): array
+    private function normalizeTask(Task $task, \DateTimeImmutable $now, \DateTimeImmutable $today): array
     {
         $status = $task->getStatus();
-        $bucket = $this->computeBucket($task->getDueAt(), $status, $now, $today);
+        $bucket = $this->computeBucket($now, $today, $task->getDueAt(), $status);
         $lead = $task->getLead();
 
         return [
@@ -282,7 +283,7 @@ final class FollowUpController extends AbstractController
         return $result;
     }
 
-    private function computeBucket(?\DateTimeImmutable $dueAt = null, string $status = 'TODO', \DateTimeImmutable $now, \DateTimeImmutable $today): string
+    private function computeBucket(\DateTimeImmutable $now, \DateTimeImmutable $today, ?\DateTimeImmutable $dueAt = null, string $status = 'TODO'): string
     {
         if ('DONE' === $status) {
             return 'DONE';
@@ -325,7 +326,7 @@ final class FollowUpController extends AbstractController
         }
         try {
             return (new \DateTimeImmutable($date))->setTimezone(new \DateTimeZone('UTC'));
-        } catch (\DateTimeException) {
+        } catch (\Exception) {
             throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Date must be a valid ISO 8601 date.');
         }
     }
