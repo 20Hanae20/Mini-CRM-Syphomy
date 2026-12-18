@@ -1,0 +1,50 @@
+services:
+  php:
+    build:
+      context: ./Back-end
+      dockerfile: Dockerfile
+    volumes:
+      - ./Back-end:/var/www/html
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: mysql://yallead:yallead@mysql:3306/yallead?serverVersion=8.4.3&charset=utf8mb4
+      CORS_ALLOW_ORIGIN: '^https?://(localhost|127\.0\.0\.1):3000$'
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  nginx:
+    image: nginx:1.27.4-alpine
+    ports:
+      - "8000:80"
+    volumes:
+      - ./Back-end/public:/var/www/html/public:ro
+      - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+
+  mysql:
+    image: mysql:8.4.3
+    environment:
+      MYSQL_DATABASE: yallead
+      MYSQL_USER: yallead
+      MYSQL_PASSWORD: yallead
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.21.8
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  mysql_data:

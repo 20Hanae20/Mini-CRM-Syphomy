@@ -65,7 +65,7 @@ final class UserController extends AbstractController
         }
 
         $integer = filter_var($value, FILTER_VALIDATE_INT);
-        if ($integer === false || $integer < 1) {
+        if (false === $integer || $integer < 1) {
             throw new ApiException(JsonResponse::HTTP_BAD_REQUEST, sprintf('%s must be a positive integer.', $name));
         }
 

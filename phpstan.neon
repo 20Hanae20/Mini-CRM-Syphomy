@@ -1,0 +1,9 @@
+includes:
+    - Back-end/vendor/phpstan/phpstan-symfony/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - Back-end/src
+        - Back-end/tests
+    tmpDir: Back-end/var/phpstan

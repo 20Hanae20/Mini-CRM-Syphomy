@@ -2,21 +2,18 @@
 
 namespace App\Shared\Normalizer;
 
-use DateTimeInterface;
-use InvalidArgumentException;
-
 final class LeadNormalizer
 {
     public function normalize(array $lead): array
     {
         $id = ApiValueNormalizer::identifier($lead['id'] ?? null);
-        if ($id === null) {
-            throw new InvalidArgumentException('Lead id is required.');
+        if (null === $id) {
+            throw new \InvalidArgumentException('Lead id is required.');
         }
 
         $stageId = filter_var($lead['stageId'] ?? null, FILTER_VALIDATE_INT);
-        if ($stageId === false || $stageId < 1 || $stageId > 6) {
-            throw new InvalidArgumentException('Lead stageId must be an integer between 1 and 6.');
+        if (false === $stageId || $stageId < 1 || $stageId > 6) {
+            throw new \InvalidArgumentException('Lead stageId must be an integer between 1 and 6.');
         }
 
         return [
@@ -46,12 +43,12 @@ final class LeadNormalizer
         ];
     }
 
-    private function dateValue(mixed $value): DateTimeInterface|string|null
+    private function dateValue(mixed $value): \DateTimeInterface|string|null
     {
-        if ($value === null || is_string($value) || $value instanceof DateTimeInterface) {
+        if (null === $value || is_string($value) || $value instanceof \DateTimeInterface) {
             return $value;
         }
 
-        throw new InvalidArgumentException('Lead dates must be date strings or DateTimeInterface.');
+        throw new \InvalidArgumentException('Lead dates must be date strings or DateTimeInterface.');
     }
 }

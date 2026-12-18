@@ -9,3 +9,6 @@
 
 controllers:
     resource: routing.controllers
+
+gesdinet_jwt_refresh_token:
+    resource: routes/gesdinet_jwt_refresh_token.yaml
