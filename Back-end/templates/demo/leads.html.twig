@@ -1,14 +1,50 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Prospects{% endblock %}
+{% block title %}Leads{% endblock %}
 
 {% block body %}
-    <section class="page-card card">
-        <div class="card-body p-4 p-lg-5">
-            <p class="text-primary fw-semibold mb-2">Espace Yallead</p>
-            <h1 class="h2 mb-0">hello {{ prenom }}</h1>
-        </div>
-    </section>
+<h1>Liste des leads</h1>
+<table>
+    <thead>
+        <tr>
+            <th>Contact</th>
+            <th>Entreprise</th>
+            <th>Ville</th>
+            <th>Étape</th>
+            <th>Montant</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for lead in leads %}
+            <tr>
+                <td>{{ lead.firstName }} {{ lead.lastName }}</td>
+                <td>{{ lead.company }}</td>
+                <td>{{ lead.city }}</td>
+                <td>
+                    {% if lead.stage.name == 'Nouveau' %}
+                        <span class="badge" style="background-color: #0d6efd; color: #fff;">{{ lead.stage.name }}</span>
+                    {% elseif lead.stage.name == 'Qualification' %}
+                        <span class="badge" style="background-color: #6f42c1; color: #fff;">{{ lead.stage.name }}</span>
+                    {% elseif lead.stage.name == 'Proposition / Devis' %}
+                        <span class="badge" style="background-color: #fd7e14; color: #fff;">{{ lead.stage.name }}</span>
+                    {% elseif lead.stage.name == 'Negociation' %}
+                        <span class="badge" style="background-color: #0dcaf0; color: #000;">{{ lead.stage.name }}</span>
+                    {% elseif lead.stage.name == 'Gagne' %}
+                        <span class="badge" style="background-color: #198754; color: #fff;">{{ lead.stage.name }}</span>
+                    {% elseif lead.stage.name == 'Perdu' %}
+                        <span class="badge" style="background-color: #dc3545; color: #fff;">{{ lead.stage.name }}</span>
+                    {% else %}
+                        <span class="badge" style="background-color: #6c757d; color: #fff;">{{ lead.stage.name }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ lead.estimatedAmount }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">Aucun lead</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endblock %}
-
 
