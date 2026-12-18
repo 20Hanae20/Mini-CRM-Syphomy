@@ -9,7 +9,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class NotificationController extends AbstractController
 {
-    #[Route('/api/v1/notifications', name: 'api_v1_notifications_index', methods: ['GET'])]
+    #[Route('/notifications', name: 'api_v1_notifications_index', methods: ['GET'])]
     #[OA\Get(
         path: '/api/v1/notifications',
         summary: 'List notifications',

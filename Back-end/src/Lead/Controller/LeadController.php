@@ -15,7 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class LeadController extends AbstractController
 {
-    #[Route('/api/v1/leads', name: 'api_v1_leads_index', methods: ['GET'])]
+    #[Route('/leads', name: 'api_v1_leads_index', methods: ['GET'])]
     public function index(
         Request $request,
         LeadProvider $leadProvider,

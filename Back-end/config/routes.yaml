@@ -7,8 +7,79 @@
 # To list all registered routes, run the following command:
 #   bin/console debug:router
 
-controllers:
-    resource: routing.controllers
+demo_controllers:
+    resource: '../src/Demo/Controller/'
+    type: attribute
 
 gesdinet_jwt_refresh_token:
     resource: routes/gesdinet_jwt_refresh_token.yaml
+
+api_health:
+    resource: '../src/Controller/Api/'
+    type: attribute
+    prefix: /api/v1
+
+api_auth:
+    resource: '../src/Auth/Controller/'
+    type: attribute
+    prefix: /api/v1
+
+api_user:
+    resource: '../src/User/Controller/'
+    type: attribute
+    prefix: /api/v1
+
+api_assignment:
+    resource: '../src/Assignment/Controller/'
+    type: attribute
+    prefix: /api/v1
+
+api_audit:
+    resource: '../src/Audit/Controller/'
+    type: attribute
+    prefix: /api/v1
+
+api_lead:
+    resource: '../src/Lead/Controller/'
+    type: attribute
+    prefix: /api/v1
+
+api_pipeline:
+    resource: '../src/Pipeline/Controller/'
+    type: attribute
+    prefix: /api/v1
+
+api_scoring:
+    resource: '../src/Scoring/Controller/'
+    type: attribute
+    prefix: /api/v1
+
+api_interaction:
+    resource: '../src/Interaction/Controller/'
+    type: attribute
+    prefix: /api/v1
+
+api_task:
+    resource: '../src/Task/Controller/'
+    type: attribute
+    prefix: /api/v1
+
+api_public_lead:
+    resource: '../src/PublicLead/Controller/'
+    type: attribute
+    prefix: /api/v1
+
+api_import:
+    resource: '../src/Import/Controller/'
+    type: attribute
+    prefix: /api/v1
+
+api_notification:
+    resource: '../src/Notification/Controller/'
+    type: attribute
+    prefix: /api/v1
+
+api_dashboard:
+    resource: '../src/Dashboard/Controller/'
+    type: attribute
+    prefix: /api/v1

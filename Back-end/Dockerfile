@@ -1,6 +1,6 @@
 FROM php:8.3.14-fpm-alpine
 
-RUN apk add --no-cache bash icu-dev libzip-dev libsodium-dev git unzip
+RUN apk add --no-cache bash icu-dev libzip-dev libsodium-dev git unzip openssl
 
 RUN docker-php-ext-install -j$(nproc) intl pdo_mysql opcache sodium zip
 

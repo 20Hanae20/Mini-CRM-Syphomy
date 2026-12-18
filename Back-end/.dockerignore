@@ -1,6 +1,8 @@
 vendor/
+node_modules/
 var/
 .phpunit.cache/
 .env
 .env.local
 .env.*.local
+public/build/

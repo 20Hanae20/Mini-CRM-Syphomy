@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class UserController extends AbstractController
 {
-    #[Route('/api/v1/users', name: 'api_v1_users_index', methods: ['GET'])]
+    #[Route('/users', name: 'api_v1_users_index', methods: ['GET'])]
     #[OA\Get(
         path: '/api/v1/users',
         summary: 'List users',

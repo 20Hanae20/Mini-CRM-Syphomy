@@ -18,7 +18,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 
 final class InteractionController extends AbstractController
 {
-    #[Route('/api/v1/leads/{leadId}/interactions', name: 'api_v1_lead_interactions_index', requirements: ['leadId' => '\d+'], methods: ['GET'])]
+    #[Route('/leads/{leadId}/interactions', name: 'api_v1_lead_interactions_index', requirements: ['leadId' => '\d+'], methods: ['GET'])]
     #[OA\Get(
         path: '/api/v1/leads/{leadId}/interactions',
         summary: 'List interactions for a lead',
@@ -51,7 +51,7 @@ final class InteractionController extends AbstractController
         return $this->json(array_map($normalizer->normalize(...), $interactions));
     }
 
-    #[Route('/api/v1/leads/{leadId}/interactions', name: 'api_v1_lead_interactions_create', requirements: ['leadId' => '\d+'], methods: ['POST'])]
+    #[Route('/leads/{leadId}/interactions', name: 'api_v1_lead_interactions_create', requirements: ['leadId' => '\d+'], methods: ['POST'])]
     #[OA\Post(
         path: '/api/v1/leads/{leadId}/interactions',
         summary: 'Create a lead interaction',
@@ -103,7 +103,7 @@ final class InteractionController extends AbstractController
         ], JsonResponse::HTTP_CREATED);
     }
 
-    #[Route('/api/v1/interactions/{id}', name: 'api_v1_interactions_update', requirements: ['id' => '\d+'], methods: ['PATCH'])]
+    #[Route('/interactions/{id}', name: 'api_v1_interactions_update', requirements: ['id' => '\d+'], methods: ['PATCH'])]
     #[OA\Patch(
         path: '/api/v1/interactions/{id}',
         summary: 'Update an interaction as its author or an admin',
@@ -139,7 +139,7 @@ final class InteractionController extends AbstractController
         return $this->json(['interaction' => $normalizer->normalize($updated)]);
     }
 
-    #[Route('/api/v1/interactions/{id}', name: 'api_v1_interactions_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route('/interactions/{id}', name: 'api_v1_interactions_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
     #[OA\Delete(
         path: '/api/v1/interactions/{id}',
         summary: 'Delete an interaction as its author or an admin',

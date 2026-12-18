@@ -22,7 +22,7 @@ final class TaskController extends AbstractController
     ) {
     }
 
-    #[Route('/api/v1/tasks', name: 'api_v1_tasks_create', methods: ['POST'])]
+    #[Route('/tasks', name: 'api_v1_tasks_create', methods: ['POST'])]
     #[OA\Post(
         path: '/api/v1/tasks',
         summary: 'Create a task',
@@ -91,7 +91,7 @@ final class TaskController extends AbstractController
         return $this->json(['task' => $this->normalizeTask($task)], JsonResponse::HTTP_CREATED);
     }
 
-    #[Route('/api/v1/tasks/{id}', name: 'api_v1_tasks_update', methods: ['PATCH'])]
+    #[Route('/tasks/{id}', name: 'api_v1_tasks_update', methods: ['PATCH'])]
     #[OA\Patch(
         path: '/api/v1/tasks/{id}',
         summary: 'Update a task (empty body toggles TODO/DONE)',
@@ -192,7 +192,7 @@ final class TaskController extends AbstractController
         return $this->json(['task' => $this->normalizeTask($task)]);
     }
 
-    #[Route('/api/v1/tasks/{id}', name: 'api_v1_tasks_delete', methods: ['DELETE'])]
+    #[Route('/tasks/{id}', name: 'api_v1_tasks_delete', methods: ['DELETE'])]
     #[OA\Delete(
         path: '/api/v1/tasks/{id}',
         summary: 'Delete a task as its assignee or an admin',

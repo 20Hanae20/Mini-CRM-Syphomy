@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 
 final class ApiTokenManager
 {
-    private const ACCESS_TOKEN_TTL = 900;
+    private const ACCESS_TOKEN_TTL = 3600;
     private const REFRESH_TOKEN_TTL = 604800;
 
     public function __construct(private readonly EntityManagerInterface $entityManager)
@@ -45,7 +45,7 @@ final class ApiTokenManager
         ];
     }
 
-    /** @return array{accessToken: string, refreshToken: string, expiresIn: int} */
+    /** @return array{accessToken: string, refreshToken: string} */
     public function refresh(string $rawToken): array
     {
         if (!str_starts_with($rawToken, 'ref_')) {
@@ -67,7 +67,12 @@ final class ApiTokenManager
         $this->assertActive($user);
         $storedToken->setRevokedAt($now);
 
-        return $this->issuePair($user);
+        $pair = $this->issuePair($user);
+
+        return [
+            'accessToken' => $pair['accessToken'],
+            'refreshToken' => $pair['refreshToken'],
+        ];
     }
 
     public function revokeAllFor(User $user): void

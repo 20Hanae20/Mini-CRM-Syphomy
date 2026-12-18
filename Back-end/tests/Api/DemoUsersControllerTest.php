@@ -95,4 +95,150 @@ final class DemoUsersControllerTest extends WebTestCase
         self::assertSame('Karim', $users['items'][4]['firstName']);
         self::assertFalse($users['items'][4]['isActive']);
     }
+
+    public function testLoginRejectsInvalidCredentialsWith401(): void
+    {
+        $client = self::createClient();
+        $this->createSchemaAndAdmin();
+
+        $client->request(
+            'POST',
+            '/api/v1/auth/login',
+            [],
+            [],
+            ['HTTP_CONTENT_TYPE' => 'application/json'],
+            json_encode(['email' => 'admin@crm.ma', 'password' => 'WrongPassword']),
+        );
+
+        self::assertResponseStatusCodeSame(401);
+        $this->dropSchema();
+    }
+
+    public function testLoginRejectsInactiveUserWith403(): void
+    {
+        $client = self::createClient();
+        $this->createSchemaAndUser(
+            email: 'inactive@crm.ma',
+            password: 'Password123',
+            isActive: false,
+            approvalStatus: 'DISABLED',
+        );
+
+        $client->request(
+            'POST',
+            '/api/v1/auth/login',
+            [],
+            [],
+            ['HTTP_CONTENT_TYPE' => 'application/json'],
+            json_encode(['email' => 'inactive@crm.ma', 'password' => 'Password123']),
+        );
+
+        self::assertResponseStatusCodeSame(403);
+        $this->dropSchema();
+    }
+
+    public function testRefreshAndLogoutRotateAndRevokeTokens(): void
+    {
+        $client = self::createClient();
+        $this->createSchemaAndAdmin();
+        $login = $this->loginAsAdmin($client);
+
+        self::assertSame(3600, $login['expiresIn']);
+
+        $client->request(
+            'POST',
+            '/api/v1/auth/refresh',
+            [],
+            [],
+            ['HTTP_CONTENT_TYPE' => 'application/json'],
+            json_encode(['refreshToken' => $login['refreshToken']]),
+        );
+        self::assertResponseIsSuccessful();
+        $refresh = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertArrayHasKey('accessToken', $refresh);
+        self::assertArrayHasKey('refreshToken', $refresh);
+        self::assertArrayNotHasKey('expiresIn', $refresh);
+
+        $client->request(
+            'POST',
+            '/api/v1/auth/logout',
+            [],
+            [],
+            ['HTTP_AUTHORIZATION' => 'Bearer '.$refresh['accessToken']],
+            null,
+        );
+        self::assertResponseIsSuccessful();
+
+        $client->request(
+            'POST',
+            '/api/v1/auth/refresh',
+            [],
+            [],
+            ['HTTP_CONTENT_TYPE' => 'application/json'],
+            json_encode(['refreshToken' => $refresh['refreshToken']]),
+        );
+        self::assertResponseStatusCodeSame(401);
+
+        $client->request(
+            'GET',
+            '/api/v1/auth/me',
+            [],
+            [],
+            ['HTTP_AUTHORIZATION' => 'Bearer '.$refresh['accessToken']],
+        );
+        self::assertResponseStatusCodeSame(401);
+
+        $this->dropSchema();
+    }
+
+    private function createSchemaAndAdmin(): void
+    {
+        $this->createSchemaAndUser(
+            email: 'admin@crm.ma',
+            password: 'Password123',
+            isActive: true,
+            approvalStatus: 'ACTIVE',
+        );
+    }
+
+    private function createSchemaAndUser(
+        string $email,
+        string $password,
+        bool $isActive,
+        string $approvalStatus,
+    ): void {
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
+        $schemaTool = new SchemaTool($entityManager);
+        $schemaTool->dropSchema($metadata);
+        $schemaTool->createSchema($metadata);
+
+        $passwordHasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        $user = (new User())
+            ->setFirstName('Kawtar')
+            ->setLastName('Saydi')
+            ->setEmail($email)
+            ->setRole('ROLE_ADMIN')
+            ->setIsActive($isActive)
+            ->setApprovalStatus($approvalStatus);
+        $user->setPasswordHash($passwordHasher->hashPassword($user, $password));
+        $entityManager->persist($user);
+        $entityManager->flush();
+    }
+
+    /** @return array<string, mixed> */
+    private function loginAsAdmin($client): array
+    {
+        $client->request(
+            'POST',
+            '/api/v1/auth/login',
+            [],
+            [],
+            ['HTTP_CONTENT_TYPE' => 'application/json'],
+            json_encode(['email' => 'admin@crm.ma', 'password' => 'Password123']),
+        );
+        self::assertResponseIsSuccessful();
+
+        return json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+    }
 }

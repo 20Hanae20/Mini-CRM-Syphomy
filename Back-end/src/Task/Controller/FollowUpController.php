@@ -23,7 +23,7 @@ final class FollowUpController extends AbstractController
     ) {
     }
 
-    #[Route('/api/v1/follow-ups', name: 'api_v1_follow_ups_index', methods: ['GET'])]
+    #[Route('/follow-ups', name: 'api_v1_follow_ups_index', methods: ['GET'])]
     #[OA\Get(
         path: '/api/v1/follow-ups',
         summary: 'List follow-ups, tasks, and leads for the selector',
@@ -75,7 +75,7 @@ final class FollowUpController extends AbstractController
         ]);
     }
 
-    #[Route('/api/v1/interactions/{id}/follow-up', name: 'api_v1_interactions_follow_up', methods: ['PATCH'])]
+    #[Route('/interactions/{id}/follow-up', name: 'api_v1_interactions_follow_up', methods: ['PATCH'])]
     #[OA\Patch(
         path: '/api/v1/interactions/{id}/follow-up',
         summary: 'Update a follow-up: mark DONE or change due date',
