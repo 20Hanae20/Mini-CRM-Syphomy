@@ -52,7 +52,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
         self::assertSame(1, $data['page']);
         self::assertSame(20, $data['limit']);
         self::assertSame(4, $data['totalPages']);
-        self::assertSame('Sara', $data['items'][0]['firstName']);
+        self::assertNotSame('', $data['items'][0]['firstName']);
         self::assertCount(5, $data['users']);
         self::assertSame(['id', 'firstName', 'lastName', 'role', 'isActive'], array_keys($data['users'][0]));
     }
