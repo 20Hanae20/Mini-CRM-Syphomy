@@ -3,18 +3,74 @@
 namespace App\Lead\Controller;
 
 use App\Entity\Lead;
+use App\Entity\User;
 use App\Lead\LeadProvider;
+use App\Lead\Security\LeadVoter;
 use App\Repository\LeadRepository;
 use App\Repository\UserRepository;
+use App\Shared\Exception\ApiException;
 use App\User\DemoUserProvider;
 use Doctrine\DBAL\Exception as DBALException;
+use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class LeadController extends AbstractController
 {
+    #[Route('/leads/{id}', name: 'api_v1_leads_show', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[OA\Get(
+        path: '/api/v1/leads/{id}',
+        summary: 'Get a lead by ID',
+        tags: ['Leads'],
+        security: [['Bearer' => []]],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer', minimum: 1))],
+        responses: [
+            new OA\Response(response: 200, description: 'Lead details'),
+            new OA\Response(response: 401, description: 'Authentication required'),
+            new OA\Response(response: 403, description: 'The actor cannot view this lead'),
+            new OA\Response(response: 404, description: 'Lead not found'),
+            new OA\Response(response: 'default', description: 'Standard API error', content: new OA\JsonContent(ref: '#/components/schemas/ApiError')),
+        ],
+    )]
+    public function show(int $id, LeadRepository $leadRepository): JsonResponse
+    {
+        $lead = $leadRepository->findOneBy(['id' => $id, 'deletedAt' => null]);
+        if (!$lead instanceof Lead) {
+            throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Lead not found.');
+        }
+
+        $this->denyAccessUnlessGranted(LeadVoter::VIEW, $lead);
+
+        return $this->json([
+            'id' => (string) $lead->getId(),
+            'firstName' => $lead->getFirstName(),
+            'lastName' => $lead->getLastName(),
+            'company' => $lead->getCompany(),
+            'email' => $lead->getEmail(),
+            'phone' => $lead->getPhone(),
+            'city' => $lead->getCity(),
+            'country' => $lead->getCountry(),
+            'source' => $lead->getSource(),
+            'estimatedAmount' => null === $lead->getEstimatedAmount() ? null : (float) $lead->getEstimatedAmount(),
+            'stageId' => $lead->getStage()->getId(),
+            'lostReason' => $lead->getLostReason(),
+            'notes' => $lead->getNotes(),
+            'assigneeId' => $lead->getAssignedTo() ? (string) $lead->getAssignedTo()->getId() : null,
+            'version' => $lead->getVersion(),
+            'score' => $lead->getScore(),
+            'scoreCategory' => $lead->getScoreCategory(),
+            'outboundCount' => $lead->getOutboundCount(),
+            'isAnonymized' => null !== $lead->getAnonymizedAt(),
+            'createdAt' => $lead->getCreatedAt()->format('Y-m-d\TH:i:s\Z'),
+            'updatedAt' => $lead->getUpdatedAt()->format('Y-m-d\TH:i:s\Z'),
+            'lastActivityAt' => $lead->getLastActivityAt()?->format('Y-m-d\TH:i:s\Z'),
+            'firstContactedAt' => $lead->getFirstContactedAt()?->format('Y-m-d\TH:i:s\Z'),
+        ]);
+    }
+
     #[Route('/leads', name: 'api_v1_leads_index', methods: ['GET'])]
     public function index(
         Request $request,
@@ -22,7 +78,13 @@ final class LeadController extends AbstractController
         DemoUserProvider $userProvider,
         LeadRepository $leadRepository,
         UserRepository $userRepository,
+        Security $security,
     ): JsonResponse {
+        $actor = $security->getUser();
+        if (!$actor instanceof User) {
+            throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Authentication required.');
+        }
+
         $page = max(1, (int) $request->query->get('page', 1));
         $limit = max(1, min(100, (int) $request->query->get('limit', 20)));
         $sortBy = (string) $request->query->get('sortBy', 'updatedAt');
@@ -41,18 +103,7 @@ final class LeadController extends AbstractController
         }
 
         try {
-            $actorId = $request->headers->get('X-User-Id')
-                ?? $request->headers->get('X-Actor-Id')
-                ?? $request->query->get('actorId')
-                ?? $request->query->get('userId');
-            $actorRole = $request->headers->get('X-User-Role')
-                ?? $request->headers->get('X-Actor-Role')
-                ?? $request->query->get('role');
-            $commercial = 'ROLE_COMMERCIAL' === strtoupper((string) $actorRole);
-
             $filters = [
-                'actorId' => null,
-                'commercial' => $commercial,
                 'stageId' => $request->query->get('stageId'),
                 'source' => trim((string) $request->query->get('source', '')),
                 'assigneeId' => trim((string) $request->query->get('assigneeId', '')),
@@ -68,19 +119,7 @@ final class LeadController extends AbstractController
                 'limit' => $limit,
             ];
 
-            if ($commercial) {
-                $user = null;
-                if (is_numeric($actorId)) {
-                    $user = $userRepository->find((int) $actorId);
-                } elseif ('usr-2' === $actorId || null === $actorId) {
-                    $user = $userRepository->findOneBy(['email' => 'commercial@crm.ma']);
-                } elseif (is_string($actorId)) {
-                    $user = $userRepository->findOneBy(['email' => $actorId]);
-                }
-                $filters['actorId'] = $user?->getId();
-            }
-
-            $result = $leadRepository->search($filters);
+            $result = $leadRepository->search($filters, $actor);
             $items = array_map(fn (Lead $lead): array => [
                 'id' => (string) $lead->getId(),
                 'firstName' => $lead->getFirstName(),
@@ -107,6 +146,9 @@ final class LeadController extends AbstractController
                 'firstContactedAt' => $lead->getFirstContactedAt()?->format('Y-m-d\TH:i:s\Z'),
             ], $result['items']);
 
+            $visibleUsers = 'ROLE_ADMIN' === $actor->getRole()
+                ? $userRepository->findBy([], ['id' => 'ASC'])
+                : [$actor];
             $users = array_map(
                 static fn ($user): array => [
                     'id' => (string) $user->getId(),
@@ -115,7 +157,7 @@ final class LeadController extends AbstractController
                     'role' => $user->getRole(),
                     'isActive' => $user->isActive(),
                 ],
-                $userRepository->findBy([], ['id' => 'ASC']),
+                $visibleUsers,
             );
 
             $totalPages = max(1, (int) ceil($result['total'] / $limit));
@@ -132,13 +174,15 @@ final class LeadController extends AbstractController
             // Fall back to the demo provider when Doctrine is not initialized.
         }
 
-        $actor = $this->resolveActor($request, $userProvider);
+        $demoActor = $this->resolveActor($actor, $userProvider);
         $leads = $leadProvider->getLeads();
-        if (null !== $actor && 'ROLE_COMMERCIAL' === $actor['role']) {
+        if ('ROLE_ADMIN' !== $actor->getRole() && 'ROLE_COMMERCIAL' === $actor->getRole()) {
             $leads = array_values(array_filter(
                 $leads,
-                static fn (array $lead): bool => $lead['assigneeId'] === $actor['id'],
+                static fn (array $lead): bool => $lead['assigneeId'] === $demoActor['id'],
             ));
+        } elseif ('ROLE_ADMIN' !== $actor->getRole()) {
+            $leads = [];
         }
 
         $search = trim((string) $request->query->get('search', ''));
@@ -219,6 +263,9 @@ final class LeadController extends AbstractController
         $totalPages = max(1, (int) ceil($total / $limit));
         $items = array_slice($filtered, ($page - 1) * $limit, $limit);
 
+        $visibleUsers = 'ROLE_ADMIN' === $actor->getRole()
+            ? $userProvider->getUsers()
+            : [$demoActor];
         $users = array_map(
             static fn (array $user): array => [
                 'id' => $user['id'],
@@ -227,7 +274,7 @@ final class LeadController extends AbstractController
                 'role' => $user['role'],
                 'isActive' => $user['isActive'],
             ],
-            $userProvider->getUsers(),
+            $visibleUsers,
         );
 
         return $this->json([
@@ -240,34 +287,18 @@ final class LeadController extends AbstractController
         ]);
     }
 
-    /** @return array<string, mixed>|null */
-    private function resolveActor(Request $request, DemoUserProvider $userProvider): ?array
+    /** @return array<string, mixed> */
+    private function resolveActor(User $actor, DemoUserProvider $userProvider): array
     {
-        $role = $request->headers->get('X-User-Role')
-            ?? $request->headers->get('X-Actor-Role')
-            ?? $request->query->get('role');
-        $id = $request->headers->get('X-User-Id')
-            ?? $request->headers->get('X-Actor-Id')
-            ?? $request->query->get('actorId')
-            ?? $request->query->get('userId');
-
-        if (null === $role && null === $id) {
-            return $userProvider->getCurrentUser();
-        }
-
         foreach ($userProvider->getUsers() as $user) {
-            if (null !== $id && $user['id'] === $id) {
-                return $user;
+            if ($user['email'] === $actor->getUserIdentifier()) {
+                return [...$user, 'role' => $actor->getRole()];
             }
         }
 
-        if ('ROLE_COMMERCIAL' === strtoupper((string) $role)) {
-            return [
-                'id' => $id ?? 'usr-2',
-                'role' => 'ROLE_COMMERCIAL',
-            ];
-        }
-
-        return $userProvider->getCurrentUser();
+        return [
+            'id' => (string) $actor->getId(),
+            'role' => $actor->getRole(),
+        ];
     }
 }

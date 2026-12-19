@@ -3,7 +3,9 @@
 namespace App\Repository;
 
 use App\Entity\Lead;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 class LeadRepository extends ServiceEntityRepository
@@ -18,15 +20,12 @@ class LeadRepository extends ServiceEntityRepository
      *
      * @return array{items: array<int, Lead>, total: int}
      */
-    public function search(array $filters): array
+    public function search(array $filters, User $actor): array
     {
-        $qb = $this->createQueryBuilder('l')
-            ->andWhere('l.deletedAt IS NULL');
-
-        if (!empty($filters['actorId']) && !empty($filters['commercial'])) {
-            $qb->andWhere('l.assignedTo = :actorId')
-                ->setParameter('actorId', $filters['actorId']);
-        }
+        $qb = $this->applyActorFilter(
+            $this->createQueryBuilder('l')->andWhere('l.deletedAt IS NULL'),
+            $actor,
+        );
         if (!empty($filters['stageId'])) {
             $qb->andWhere('l.stage = :stageId')
                 ->setParameter('stageId', (int) $filters['stageId']);
@@ -114,5 +113,36 @@ class LeadRepository extends ServiceEntityRepository
             ->getResult();
 
         return ['items' => $items, 'total' => $total];
+    }
+
+    /** @return array<int, Lead> */
+    public function findForActor(User $actor): array
+    {
+        return $this->applyActorFilter(
+            $this->createQueryBuilder('l')->andWhere('l.deletedAt IS NULL'),
+            $actor,
+        )
+            ->orderBy('l.updatedAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function applyActorFilter(QueryBuilder $queryBuilder, User $actor, string $alias = 'l'): QueryBuilder
+    {
+        if (1 !== preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D', $alias)) {
+            throw new \InvalidArgumentException('The lead query alias is invalid.');
+        }
+
+        if ('ROLE_ADMIN' === $actor->getRole()) {
+            return $queryBuilder;
+        }
+
+        if ('ROLE_COMMERCIAL' === $actor->getRole()) {
+            return $queryBuilder
+                ->andWhere(sprintf('%s.assignedTo = :leadActor', $alias))
+                ->setParameter('leadActor', $actor);
+        }
+
+        return $queryBuilder->andWhere(sprintf('%s.id IS NULL', $alias));
     }
 }
