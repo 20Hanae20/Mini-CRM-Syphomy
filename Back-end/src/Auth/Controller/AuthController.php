@@ -5,6 +5,7 @@ namespace App\Auth\Controller;
 use App\Auth\Service\ApiTokenManager;
 use App\Entity\User;
 use App\Repository\UserRepository;
+use App\Shared\Contract\AuditLoggerInterface;
 use App\Shared\Exception\ApiException;
 use App\Shared\Normalizer\UserNormalizer;
 use OpenApi\Attributes as OA;
@@ -13,10 +14,17 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class AuthController extends AbstractController
 {
+    public function __construct(
+        private readonly RateLimiterFactory $loginLimiter,
+        private readonly AuditLoggerInterface $auditLogger,
+    ) {
+    }
+
     #[Route('/auth/login', name: 'api_v1_auth_login', methods: ['POST'])]
     #[OA\Post(
         path: '/api/v1/auth/login',
@@ -53,11 +61,43 @@ final class AuthController extends AbstractController
             throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Email and password are required.');
         }// erreur 422
 
+        $limiter = $this->loginLimiter->create(($request->getClientIp() ?? 'unknown').'|'.$email);
+
         $user = $users->findOneBy(['email' => $email]); // cherche user dans database
         if (!$user instanceof User || !$passwordHasher->isPasswordValid($user, $password)) {
+            $limit = $limiter->consume();
+            $this->auditLogger->log('AUTH_LOGIN_FAILED', [
+                'actor' => $user,
+                'entityType' => 'Auth',
+                'afterValue' => json_encode(['email' => $email, 'reason' => 'invalid_credentials'], JSON_THROW_ON_ERROR),
+            ]);
+            if (!$limit->isAccepted()) {
+                $retryAfter = max(1, $limit->getRetryAfter()->getTimestamp() - time());
+                throw new ApiException(429, 'Too many login attempts.', ['retryAfter' => $retryAfter], headers: ['Retry-After' => (string) $retryAfter]);
+            }
             throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Invalid email or password.');
         }// - Ila user ma kaynach → erreur 401. Ila password ghalta → erreur 401.
-        $tokens->assertActive($user); // Vérifier si compte actif
+        if (!$user->isActive() || 'ACTIVE' !== $user->getApprovalStatus()) {
+            $limit = $limiter->consume();
+            $this->auditLogger->log('AUTH_LOGIN_FAILED', [
+                'actor' => $user,
+                'entityType' => 'Auth',
+                'entityId' => $user->getId(),
+                'afterValue' => json_encode(['email' => $email, 'reason' => 'inactive_account'], JSON_THROW_ON_ERROR),
+            ]);
+            if (!$limit->isAccepted()) {
+                $retryAfter = max(1, $limit->getRetryAfter()->getTimestamp() - time());
+                throw new ApiException(429, 'Too many login attempts.', ['retryAfter' => $retryAfter], headers: ['Retry-After' => (string) $retryAfter]);
+            }
+            $tokens->assertActive($user); // Vérifier si compte actif
+        }
+        $limiter->reset();
+        $user->setLastLoginAt(new \DateTimeImmutable());
+        $this->auditLogger->log('AUTH_LOGIN_SUCCESS', [
+            'actor' => $user,
+            'entityType' => 'Auth',
+            'entityId' => $user->getId(),
+        ]);
 
         return $this->json([
             ...$tokens->issuePair($user),

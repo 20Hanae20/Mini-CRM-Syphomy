@@ -2,6 +2,7 @@
 
 namespace App\Tests\Api;
 
+use App\Entity\AuditLog;
 use App\Entity\User;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -134,6 +135,58 @@ final class DemoUsersControllerTest extends WebTestCase
         );
 
         self::assertResponseStatusCodeSame(403);
+        $this->dropSchema();
+    }
+
+    public function testSuccessfulLoginUpdatesLastLoginAt(): void
+    {
+        $client = self::createClient();
+        $this->createSchemaAndAdmin();
+
+        $login = $this->loginAsAdmin($client);
+
+        self::assertArrayHasKey('accessToken', $login);
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $user = $entityManager->getRepository(User::class)->findOneBy(['email' => 'admin@crm.ma']);
+        self::assertInstanceOf(User::class, $user);
+        self::assertInstanceOf(\DateTimeImmutable::class, $user->getLastLoginAt());
+
+        $this->dropSchema();
+    }
+
+    public function testLoginRateLimitAndAuditFailedAttempts(): void
+    {
+        $client = self::createClient();
+        $this->createSchemaAndAdmin();
+        static::getContainer()->get('cache.app')->clear();
+
+        for ($attempt = 1; $attempt <= 6; ++$attempt) {
+            $client->request(
+                'POST',
+                '/api/v1/auth/login',
+                [],
+                [],
+                [
+                    'HTTP_CONTENT_TYPE' => 'application/json',
+                    'REMOTE_ADDR' => '192.0.2.10',
+                ],
+                json_encode(['email' => 'admin@crm.ma', 'password' => 'WrongPassword']),
+            );
+
+            if ($attempt < 6) {
+                self::assertResponseStatusCodeSame(401);
+            } else {
+                self::assertResponseStatusCodeSame(429);
+                $retryBody = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+                self::assertIsInt($retryBody['retryAfter']);
+                self::assertGreaterThan(0, $retryBody['retryAfter']);
+            }
+        }
+
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $failures = $entityManager->getRepository(AuditLog::class)->findBy(['action' => 'AUTH_LOGIN_FAILED']);
+        self::assertCount(6, $failures);
+
         $this->dropSchema();
     }
 
