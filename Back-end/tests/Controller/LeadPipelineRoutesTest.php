@@ -123,6 +123,95 @@ final class LeadPipelineRoutesTest extends WebTestCase
         self::assertSame(5000, $data['total']);
     }
 
+    public function testLeadDetailReturnsCompleteAggregateAndCommercialCanAccessAssignedLead(): void
+    {
+        $client = static::createClient();
+        $client->request(
+            'GET',
+            '/api/v1/leads/lead-1',
+            [],
+            [],
+            ['HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-2'],
+        );
+
+        self::assertResponseIsSuccessful();
+        $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame(
+            ['lead', 'assignee', 'interactions', 'followUps', 'tasks', 'stageHistory', 'assignmentHistory', 'users', 'settings'],
+            array_keys($data),
+        );
+        self::assertSame('lead-1', $data['lead']['id']);
+        self::assertSame('int-6', $data['followUps'][0]['id']);
+        self::assertSame($data['followUps'][0]['interactionId'], $data['followUps'][0]['id']);
+    }
+
+    public function testLeadDetailReturns403And404(): void
+    {
+        $client = static::createClient();
+        $client->request(
+            'GET',
+            '/api/v1/leads/lead-1',
+            [],
+            [],
+            ['HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-3'],
+        );
+        self::assertResponseStatusCodeSame(403);
+
+        $client->request('GET', '/api/v1/leads/missing');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testCommercialCannotDeleteOrAnonymizeLead(): void
+    {
+        $client = static::createClient();
+        $commercialHeaders = ['HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-2'];
+
+        $client->request('DELETE', '/api/v1/leads/lead-1', [], [], $commercialHeaders);
+        self::assertResponseStatusCodeSame(403);
+
+        $client->request('POST', '/api/v1/leads/lead-1/anonymize', [], [], $commercialHeaders);
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testAdminCanAnonymizeWithoutChangingAmount(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/api/v1/leads/lead-2');
+        $before = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+
+        $client->request(
+            'POST',
+            '/api/v1/leads/lead-2/anonymize',
+            [],
+            [],
+            ['HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
+        );
+        self::assertResponseIsSuccessful();
+        $after = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame($before['lead']['estimatedAmount'], $after['estimatedAmount']);
+        self::assertNull($after['email']);
+        self::assertNull($after['phone']);
+        self::assertNull($after['notes']);
+        self::assertTrue($after['isAnonymized']);
+    }
+
+    public function testAdminCanSoftDeleteLead(): void
+    {
+        $client = static::createClient();
+        $client->request(
+            'DELETE',
+            '/api/v1/leads/lead-4999',
+            [],
+            [],
+            ['HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
+        );
+        self::assertResponseIsSuccessful();
+        self::assertSame(['deleted' => true], json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR));
+
+        $client->request('GET', '/api/v1/leads/lead-4999');
+        self::assertResponseStatusCodeSame(404);
+    }
+
     public function testPipelineStagesReturnsSixStages(): void
     {
         $client = static::createClient();

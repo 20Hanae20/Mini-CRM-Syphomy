@@ -17,4 +17,5 @@ class StageHistory {
     public function getToStage(): PipelineStage { return $this->toStage; } public function setToStage(PipelineStage $v): static {$this->toStage=$v; return $this;}
     public function getChangedBy(): User { return $this->changedBy; } public function setChangedBy(User $v): static {$this->changedBy=$v; return $this;}
     public function getReason(): ?string {return $this->reason;} public function setReason(?string $v): static {$this->reason=$v; return $this;}
+    public function getChangedAt(): ?\DateTimeImmutable {return $this->changedAt;}
 }
