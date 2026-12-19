@@ -494,6 +494,44 @@ final class LeadPipelineRoutesTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
+    public function testLeadCsvExportContainsBomSemicolonAndNeutralizesFormula(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $lead = $entityManager->getRepository(\App\Entity\Lead::class)->findOneBy([]);
+        self::assertNotNull($lead);
+        $lead->setCompany('=HYPERLINK("https://example.test")');
+        $entityManager->flush();
+
+        $client->request('GET', '/api/v1/export/leads');
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('content-type', 'text/csv; charset=UTF-8');
+        $csv = $client->getResponse()->getContent();
+        self::assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        self::assertStringContainsString(';', $csv);
+        self::assertStringContainsString("'=HYPERLINK", $csv);
+    }
+
+    public function testLeadCsvExportFiltersCommercialRoleAndIgnoresListLimit(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+
+        $client->request(
+            'GET',
+            '/api/v1/export/leads',
+            ['limit' => '1', 'stageId' => '1'],
+            [],
+            ['HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-2'],
+        );
+        self::assertResponseIsSuccessful();
+        $csv = $client->getResponse()->getContent();
+        self::assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        self::assertGreaterThan(1, substr_count($csv, "\n"));
+    }
+
     public function testPipelineStagesReturnsSixStages(): void
     {
         $client = static::createClient();

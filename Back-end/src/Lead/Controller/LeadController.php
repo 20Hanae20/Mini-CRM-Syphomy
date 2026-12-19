@@ -11,6 +11,7 @@ use App\Entity\PipelineStage;
 use App\Entity\StageHistory;
 use App\Entity\Task;
 use App\Entity\User;
+use App\Lead\Export\LeadCsvExporter;
 use App\Lead\LeadProvider;
 use App\Repository\LeadRepository;
 use App\Repository\UserRepository;
@@ -24,6 +25,7 @@ use Doctrine\ORM\OptimisticLockException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
@@ -258,6 +260,96 @@ final class LeadController extends AbstractController
             'totalPages' => $totalPages,
             'users' => $users,
         ]);
+    }
+
+    #[Route('/export/leads', name: 'api_v1_export_leads', methods: ['GET'])]
+    public function export(
+        Request $request,
+        LeadProvider $leadProvider,
+        DemoUserProvider $userProvider,
+        LeadRepository $leadRepository,
+        UserRepository $userRepository,
+        TokenStorageInterface $security,
+        LeadCsvExporter $csvExporter,
+    ): Response {
+        $filters = [
+            'actorId' => null,
+            'commercial' => false,
+            'stageId' => $request->query->get('stageId'),
+            'source' => trim((string) $request->query->get('source', '')),
+            'assigneeId' => trim((string) $request->query->get('assigneeId', '')),
+            'category' => trim((string) $request->query->get('category', '')),
+            'dateFrom' => trim((string) $request->query->get('dateFrom', '')),
+            'dateTo' => trim((string) $request->query->get('dateTo', '')),
+            'minAmount' => $request->query->get('minAmount'),
+            'maxAmount' => $request->query->get('maxAmount'),
+            'search' => trim((string) $request->query->get('search', '')),
+            'sortBy' => (string) $request->query->get('sortBy', 'updatedAt'),
+            'sortDir' => strtolower((string) $request->query->get('sortDir', 'desc')),
+        ];
+
+        try {
+            $actor = $this->resolveActorUser($request, $userRepository, $security);
+            $commercial = $this->isCommercial($request, $actor);
+            $filters['commercial'] = $commercial;
+            if ($commercial) {
+                $filters['actorId'] = $actor?->getId();
+            }
+            $leads = $leadRepository->export($filters);
+            $csv = $csvExporter->export($leads);
+        } catch (\Throwable $exception) {
+            if (!$exception instanceof DBALException) {
+                throw $exception;
+            }
+
+            $actor = $this->resolveActor($request, $userProvider);
+            $leads = $leadProvider->getLeads();
+            if (null !== $actor && 'ROLE_COMMERCIAL' === $actor['role']) {
+                $leads = array_values(array_filter(
+                    $leads,
+                    static fn (array $lead): bool => $lead['assigneeId'] === $actor['id'],
+                ));
+            }
+            $search = mb_strtolower($filters['search']);
+            $leads = array_values(array_filter($leads, static function (array $lead) use ($filters, $search): bool {
+                if (null !== $filters['stageId'] && '' !== $filters['stageId'] && $lead['stageId'] !== (int) $filters['stageId']) {
+                    return false;
+                }
+                if ('' !== $filters['source'] && $lead['source'] !== $filters['source']) {
+                    return false;
+                }
+                if ('UNASSIGNED' === $filters['assigneeId'] && null !== $lead['assigneeId']) {
+                    return false;
+                }
+                if ('' !== $filters['assigneeId'] && 'UNASSIGNED' !== $filters['assigneeId'] && $lead['assigneeId'] !== $filters['assigneeId']) {
+                    return false;
+                }
+                if ('' !== $filters['category'] && $lead['scoreCategory'] !== $filters['category']) {
+                    return false;
+                }
+                if ('' !== $search) {
+                    $haystack = mb_strtolower(implode(' ', [
+                        $lead['firstName'], $lead['lastName'], $lead['company'],
+                        $lead['email'], $lead['phone'], $lead['city'], $lead['country'],
+                    ]));
+                    if (!str_contains($haystack, $search)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }));
+            $csv = $this->exportDemoCsv($leads);
+        }
+
+        return new Response(
+            $csv,
+            Response::HTTP_OK,
+            [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="leads.csv"',
+            ],
+        );
     }
 
     #[Route('/leads/duplicate-check', name: 'api_v1_leads_duplicate_check', methods: ['GET'])]
@@ -913,6 +1005,53 @@ final class LeadController extends AbstractController
         }
 
         return null;
+    }
+
+    /** @param array<int, array<string, mixed>> $leads */
+    private function exportDemoCsv(array $leads): string
+    {
+        $stream = fopen('php://temp', 'w+');
+        if (false === $stream) {
+            throw new \RuntimeException('Impossible de créer le fichier CSV.');
+        }
+        fwrite($stream, "\xEF\xBB\xBF");
+        fputcsv($stream, [
+            'ID', 'Prénom', 'Nom', 'Entreprise', 'Email', 'Téléphone', 'Ville', 'Pays',
+            'Source', 'Montant estimé', 'Étape', 'Commercial', 'Score', 'Catégorie',
+            'Notes', 'Motif perte', 'Créé le', 'Mis à jour le',
+        ], ';');
+        foreach ($leads as $lead) {
+            fputcsv($stream, [
+                $this->neutralizeCsv((string) ($lead['id'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['firstName'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['lastName'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['company'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['email'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['phone'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['city'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['country'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['source'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['estimatedAmount'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['stageId'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['assigneeId'] ?? '')),
+                (string) ($lead['score'] ?? ''),
+                $this->neutralizeCsv((string) ($lead['scoreCategory'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['notes'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['lostReason'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['createdAt'] ?? '')),
+                $this->neutralizeCsv((string) ($lead['updatedAt'] ?? '')),
+            ], ';');
+        }
+        rewind($stream);
+        $csv = stream_get_contents($stream);
+        fclose($stream);
+
+        return false === $csv ? '' : $csv;
+    }
+
+    private function neutralizeCsv(string $value): string
+    {
+        return preg_match('/^\s*[=\+\-\@]/', $value) ? "'".$value : $value;
     }
 
     private function findAssignee(mixed $assigneeId, UserRepository $userRepository): User
