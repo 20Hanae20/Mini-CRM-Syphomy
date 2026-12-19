@@ -451,6 +451,49 @@ final class LeadPipelineRoutesTest extends WebTestCase
         self::assertResponseStatusCodeSame(409);
     }
 
+    public function testScoringSettingsGetAndPutRecalculateLeads(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+
+        $client->request('GET', '/api/v1/settings/scoring');
+        self::assertResponseIsSuccessful();
+        self::assertSame(
+            ['scoreAmountThreshold' => 25000, 'retentionMonths' => 24],
+            json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR),
+        );
+
+        $client->request(
+            'PUT',
+            '/api/v1/settings/scoring',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode(['scoreAmountThreshold' => 100000, 'retentionMonths' => 12], JSON_THROW_ON_ERROR),
+        );
+        self::assertResponseIsSuccessful();
+        self::assertSame(
+            ['scoreAmountThreshold' => 100000, 'retentionMonths' => 12],
+            json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR),
+        );
+    }
+
+    public function testScoringSettingsRejectInvalidValues(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+
+        $client->request(
+            'PUT',
+            '/api/v1/settings/scoring',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode(['scoreAmountThreshold' => -1, 'retentionMonths' => 12], JSON_THROW_ON_ERROR),
+        );
+        self::assertResponseStatusCodeSame(422);
+    }
+
     public function testPipelineStagesReturnsSixStages(): void
     {
         $client = static::createClient();

@@ -109,11 +109,15 @@ final class InteractionManager
     private function updateLeadActivity(Lead $lead, string $type, string $direction, \DateTimeImmutable $now): void
     {
         $outbound = 'OUTBOUND' === $direction;
-        $bonus = $outbound && in_array($type, ['CALL', 'EMAIL'], true) ? 5 : 0;
         $outboundCount = $lead->getOutboundCount() + ($outbound ? 1 : 0);
         $score = $this->scoring->compute([
-            'score' => $lead->getScore(),
-            'outboundBonus' => $bonus,
+            'phone' => $lead->getPhone(),
+            'company' => $lead->getCompany(),
+            'estimatedAmount' => $lead->getEstimatedAmount(),
+            'stageId' => $lead->getStage()->getId(),
+            'outboundCount' => $outboundCount,
+            'lastActivityAt' => $now->format(\DATE_ATOM),
+            'nowMs' => (float) $now->getTimestamp() * 1000,
         ]);
         if (!isset($score['score'], $score['category']) || !is_int($score['score']) || !is_string($score['category'])) {
             throw new \UnexpectedValueException('ScoringInterface::compute must return integer score and string category.');
