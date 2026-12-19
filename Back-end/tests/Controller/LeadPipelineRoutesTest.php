@@ -32,6 +32,91 @@ final class LeadPipelineRoutesTest extends WebTestCase
         self::assertSelectorTextContains('h1', 'Liste des leads');
         self::assertSelectorExists('table');
         self::assertSelectorTextContains('th', 'Contact');
+        self::assertSelectorExists('a[href="/demo/leads/new"]');
+    }
+
+    public function testDemoNewLeadPageAddsLead(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+
+        $crawler = $client->request('GET', '/demo/leads/new');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Ajouter un lead');
+        self::assertSelectorExists('form');
+
+        $form = $crawler->selectButton('Ajouter')->form([
+            'lead[firstName]' => 'Nadia',
+            'lead[lastName]' => 'Atelier',
+            'lead[company]' => 'AT4 SARL',
+            'lead[email]' => 'nadia.atelier@example.ma',
+            'lead[estimatedAmount]' => '35000',
+        ]);
+        $client->submit($form);
+
+        self::assertResponseRedirects('/demo/leads');
+        $lead = static::getContainer()->get('doctrine')->getManager()
+            ->getRepository(\App\Entity\Lead::class)
+            ->findOneBy(['emailNormalized' => 'nadia.atelier@example.ma']);
+        self::assertNotNull($lead);
+        self::assertSame('AT4 SARL', $lead->getCompany());
+        self::assertSame(35000.0, (float) $lead->getEstimatedAmount());
+    }
+
+    public function testDemoEditLeadPageUpdatesLead(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $lead = $entityManager->getRepository(\App\Entity\Lead::class)->findOneBy([]);
+        self::assertNotNull($lead);
+        $leadId = $lead->getId();
+
+        $crawler = $client->request('GET', '/demo/leads/edit/'.$leadId);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Modifier le lead');
+
+        $form = $crawler->selectButton('Modifier')->form([
+            'lead[firstName]' => 'Modifie',
+            'lead[lastName]' => 'Atelier',
+            'lead[company]' => 'Societe modifiee',
+        ]);
+        $client->submit($form);
+
+        self::assertResponseRedirects('/demo/leads');
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $lead = $entityManager->find(\App\Entity\Lead::class, $leadId);
+        self::assertNotNull($lead);
+        self::assertSame('Modifie', $lead->getFirstName());
+        self::assertSame('Societe modifiee', $lead->getCompany());
+    }
+
+    public function testDemoDeleteLeadPageUsesCsrfAndSoftDeletes(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $lead = $entityManager->getRepository(\App\Entity\Lead::class)->findOneBy([]);
+        self::assertNotNull($lead);
+        $leadId = $lead->getId();
+
+        $crawler = $client->request('GET', '/demo/leads');
+        self::assertResponseIsSuccessful();
+        $form = $crawler->filter('form[action="/demo/leads/delete/'.$leadId.'"]')->form();
+        $client->submit($form);
+
+        self::assertResponseRedirects('/demo/leads');
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $lead = $entityManager->find(\App\Entity\Lead::class, $leadId);
+        self::assertNotNull($lead);
+        self::assertNotNull($lead->getDeletedAt());
+
+        $client->request('GET', '/demo/leads');
+        self::assertSelectorNotExists(
+            'form[action="/demo/leads/delete/'.$leadId.'"]',
+        );
     }
 
     public function testLeadsReturnsFixedList(): void

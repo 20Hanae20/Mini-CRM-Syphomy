@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter un lead{% endblock %}
+
+{% block body %}
+<h1>Ajouter un lead</h1>
+
+{{ form_start(form) }}
+    {{ form_widget(form) }}
+    <button type="submit">Ajouter</button>
+{{ form_end(form) }}
+
+<p><a href="{{ path('demo_leads') }}">Retour à la liste</a></p>
+{% endblock %}
