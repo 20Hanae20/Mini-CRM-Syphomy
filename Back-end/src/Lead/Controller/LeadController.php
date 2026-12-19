@@ -19,6 +19,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 final class LeadController extends AbstractController
 {
@@ -264,6 +265,7 @@ final class LeadController extends AbstractController
     #[Route('/leads', name: 'api_v1_leads_create', methods: ['POST'])]
     public function create(
         Request $request,
+        TokenStorageInterface $security,
         EntityManagerInterface $entityManager,
         LeadRepository $leadRepository,
         UserRepository $userRepository,
@@ -275,7 +277,7 @@ final class LeadController extends AbstractController
         $phone = $this->nullableString($payload['phone'] ?? null);
         $this->assertHasContact($email, $phone);
 
-        $actor = $this->resolveActorUser($request, $userRepository);
+        $actor = $this->resolveActorUser($request, $userRepository, $security);
         $admin = $this->isAdmin($request, $actor);
         $commercial = $this->isCommercial($request, $actor);
         $forceDuplicate = (bool) ($payload['forceDuplicate'] ?? false);
@@ -339,6 +341,7 @@ final class LeadController extends AbstractController
     public function update(
         string $id,
         Request $request,
+        TokenStorageInterface $security,
         EntityManagerInterface $entityManager,
         LeadRepository $leadRepository,
         UserRepository $userRepository,
@@ -350,7 +353,7 @@ final class LeadController extends AbstractController
         }
 
         $payload = $this->readPayload($request);
-        $actor = $this->resolveActorUser($request, $userRepository);
+        $actor = $this->resolveActorUser($request, $userRepository, $security);
         $admin = $this->isAdmin($request, $actor);
         $commercial = $this->isCommercial($request, $actor);
         if ($commercial && ($lead->getAssignedTo()?->getId() !== $actor?->getId())) {
@@ -359,7 +362,10 @@ final class LeadController extends AbstractController
 
         if (array_key_exists('version', $payload)) {
             $submittedVersion = filter_var($payload['version'], FILTER_VALIDATE_INT);
-            if (false !== $submittedVersion && $submittedVersion !== $lead->getVersion()) {
+            if (false === $submittedVersion) {
+                throw new ApiException(422, 'Le champ version est invalide.');
+            }
+            if ($submittedVersion !== $lead->getVersion()) {
                 throw new ApiException(409, 'Conflict version.', ['conflictVersion' => $lead->getVersion()]);
             }
         }
@@ -504,8 +510,19 @@ final class LeadController extends AbstractController
         return strtoupper((string) ($role ?? $actor?->getRole() ?? ''));
     }
 
-    private function resolveActorUser(Request $request, UserRepository $userRepository): ?User
-    {
+    private function resolveActorUser(
+        Request $request,
+        UserRepository $userRepository,
+        ?TokenStorageInterface $security = null,
+    ): ?User {
+        $token = $security?->getToken();
+        if ($token) {
+            $authenticatedUser = $token->getUser();
+            if ($authenticatedUser instanceof User) {
+                return $authenticatedUser;
+            }
+        }
+
         $id = $request->headers->get('X-User-Id')
             ?? $request->headers->get('X-Actor-Id')
             ?? $request->query->get('actorId')
