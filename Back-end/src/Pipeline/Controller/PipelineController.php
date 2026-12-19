@@ -8,7 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class PipelineController extends AbstractController
 {
-    #[Route('/api/v1/pipeline/stages', name: 'api_v1_pipeline_stages', methods: ['GET'])]
+    #[Route('/pipeline/stages', name: 'api_v1_pipeline_stages', methods: ['GET'])]
     public function stages(): JsonResponse
     {
         return $this->json([

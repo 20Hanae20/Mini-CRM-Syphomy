@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Mini CRM{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f5f5f5; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.9em; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/demo/comptes"{% if app.request.pathInfo == '/demo/comptes' %} class="active"{% endif %}>Comptes</a>
+        <a href="/demo/leads"{% if app.request.pathInfo == '/demo/leads' %} class="active"{% endif %}>Leads</a>
+        <a href="/demo/relances"{% if app.request.pathInfo == '/demo/relances' %} class="active"{% endif %}>Relances</a>
+    </nav>
+    {% block body %}{% endblock %}
+</body>
+</html>

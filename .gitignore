@@ -1,0 +1,13 @@
+.env
+.env.local
+.env.*.local
+/Back-end/.env
+/Back-end/.env.local
+/Back-end/config/jwt/*.pem
+/Back-end/config/jwt/*.key
+/Back-end/var/
+/Back-end/vendor/
+/Front-end/node_modules/
+/Front-end/dist/
+/Front-end/bun.lock
+/Front-end/bun.lockb

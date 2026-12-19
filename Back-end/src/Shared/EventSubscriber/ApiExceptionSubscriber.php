@@ -20,7 +20,7 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
     {
         $request = $event->getRequest();
         $path = $request->getPathInfo();
-        if ($path !== '/api/v1' && !str_starts_with($path, '/api/v1/')) {
+        if ('/api/v1' !== $path && !str_starts_with($path, '/api/v1/')) {
             return;
         }
 
@@ -33,7 +33,7 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
             : 'An unexpected error occurred.';
         $body = [
             'code' => sprintf('HTTP_%d', $statusCode),
-            'message' => $message !== '' ? $message : 'The request could not be completed.',
+            'message' => '' !== $message ? $message : 'The request could not be completed.',
         ];
 
         if ($exception instanceof ApiException) {
@@ -43,7 +43,7 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
         $headers = $exception instanceof HttpExceptionInterface
             ? $exception->getHeaders()
             : [];
-        if ($statusCode === JsonResponse::HTTP_TOO_MANY_REQUESTS && isset($headers['Retry-After'])) {
+        if (JsonResponse::HTTP_TOO_MANY_REQUESTS === $statusCode && isset($headers['Retry-After'])) {
             $body['retryAfter'] = ctype_digit((string) $headers['Retry-After'])
                 ? (int) $headers['Retry-After']
                 : $headers['Retry-After'];

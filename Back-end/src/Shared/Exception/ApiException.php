@@ -3,7 +3,6 @@
 namespace App\Shared\Exception;
 
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Throwable;
 
 final class ApiException extends HttpException
 {
@@ -13,7 +12,7 @@ final class ApiException extends HttpException
         int $statusCode,
         string $message,
         private readonly array $details = [],
-        ?Throwable $previous = null,
+        ?\Throwable $previous = null,
         array $headers = [],
     ) {
         parent::__construct($statusCode, $message, $previous, $headers);
