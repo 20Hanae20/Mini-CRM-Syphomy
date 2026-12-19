@@ -5,6 +5,10 @@ security:
 
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
+        app_users:
+            entity:
+                class: App\Entity\User
+                property: email
         users_in_memory: { memory: null }
 
     firewalls:
@@ -12,6 +16,20 @@ security:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
+        public_api:
+            pattern: ^/api/v1/public/leads$
+            stateless: true
+            provider: app_users
+            custom_authenticators:
+                - App\Auth\Security\PublicApiKeyAuthenticator
+            entry_point: App\Auth\Security\PublicApiKeyAuthenticator
+        api:
+            pattern: ^/api/v1
+            stateless: true
+            provider: app_users
+            custom_authenticators:
+                - App\Auth\Security\ApiTokenAuthenticator
+            entry_point: App\Auth\Security\ApiTokenAuthenticator
         main:
             lazy: true
             provider: users_in_memory
@@ -24,6 +42,14 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
+        - { path: '^/api/v1/public/leads$', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/api/v1/auth/(login|refresh)$', roles: PUBLIC_ACCESS }
+        - { path: '^/api/v1/auth/(me|logout)$', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/api/v1/leads/\d+(/interactions)?$', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/api/v1/interactions/\d+$', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/api/v1/interactions/\d+/follow-up$', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/api/v1/follow-ups$', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/api/v1/tasks', roles: IS_AUTHENTICATED_FULLY }
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
 

@@ -12,7 +12,9 @@ final class LeadPipelineRoutesTest extends WebTestCase
         $client->request('GET', '/demo/leads');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'hello Nouhail');
+        self::assertSelectorTextContains('h1', 'Liste des leads');
+        self::assertSelectorExists('table');
+        self::assertSelectorTextContains('th', 'Contact');
     }
 
     public function testLeadsReturnsFixedList(): void

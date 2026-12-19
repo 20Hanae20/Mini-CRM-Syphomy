@@ -27,7 +27,7 @@ final class ApiCorsSubscriber implements EventSubscriberInterface
         if (
             $event->isMainRequest()
             && $request->isMethod('OPTIONS')
-            && ($path === '/api/v1' || str_starts_with($path, '/api/v1/'))
+            && ('/api/v1' === $path || str_starts_with($path, '/api/v1/'))
         ) {
             $event->setResponse(new Response('', Response::HTTP_NO_CONTENT));
         }
@@ -37,14 +37,14 @@ final class ApiCorsSubscriber implements EventSubscriberInterface
     {
         $request = $event->getRequest();
         $path = $request->getPathInfo();
-        if ($path !== '/api/v1' && !str_starts_with($path, '/api/v1/')) {
+        if ('/api/v1' !== $path && !str_starts_with($path, '/api/v1/')) {
             return;
         }
 
         $response = $event->getResponse();
         $response->setVary('Origin');
 
-        if ($request->headers->get('Origin') !== self::ALLOWED_ORIGIN) {
+        if (self::ALLOWED_ORIGIN !== $request->headers->get('Origin')) {
             return;
         }
 
