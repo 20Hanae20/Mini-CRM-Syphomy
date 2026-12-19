@@ -13,6 +13,11 @@
     </style>
 </head>
 <body>
+    <nav>
+        <a href="/demo/comptes"{% if app.request.pathInfo == '/demo/comptes' %} class="active"{% endif %}>Comptes</a>
+        <a href="/demo/leads"{% if app.request.pathInfo == '/demo/leads' %} class="active"{% endif %}>Leads</a>
+        <a href="/demo/relances"{% if app.request.pathInfo == '/demo/relances' %} class="active"{% endif %}>Relances</a>
+    </nav>
     {% block body %}{% endblock %}
 </body>
 </html>
