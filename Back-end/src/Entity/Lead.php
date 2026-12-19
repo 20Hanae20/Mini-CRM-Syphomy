@@ -170,8 +170,25 @@ class Lead
 
     public function setPhone(?string $value): static
     {
-        $this->phone = $value;
-        $this->phoneNormalized = $value ? preg_replace('/[^0-9+]/', '', $value) : null;
+        if (null === $value || '' === trim($value)) {
+            $this->phone = null;
+            $this->phoneNormalized = null;
+
+            return $this;
+        }
+
+        $digits = preg_replace('/\D+/', '', trim($value)) ?? '';
+        if (str_starts_with($digits, '00')) {
+            $digits = substr($digits, 2);
+        } elseif (str_starts_with($digits, '0')) {
+            $digits = '212'.substr($digits, 1);
+        } elseif (9 === strlen($digits) && str_starts_with($digits, '6')) {
+            $digits = '212'.$digits;
+        }
+
+        $normalized = '' === $digits ? null : '+'.$digits;
+        $this->phone = $normalized;
+        $this->phoneNormalized = $normalized;
 
         return $this;
     }
