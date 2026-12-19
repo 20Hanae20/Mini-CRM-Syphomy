@@ -10,7 +10,7 @@ final class PhoneNormalizer implements PhoneNormalizerInterface
     {
         $digits = preg_replace('/\D+/', '', $phone) ?? '';
 
-        if ($digits === '') {
+        if ('' === $digits) {
             return '';
         }
 
@@ -19,17 +19,17 @@ final class PhoneNormalizer implements PhoneNormalizerInterface
         }
 
         if (str_starts_with($digits, '0')) {
-            $digits = '212' . substr($digits, 1);
+            $digits = '212'.substr($digits, 1);
         }
 
-        if (strlen($digits) === 9 && str_starts_with($digits, '6')) {
-            $digits = '212' . $digits;
+        if (9 === strlen($digits) && str_starts_with($digits, '6')) {
+            $digits = '212'.$digits;
         }
 
         if (str_starts_with($digits, '212')) {
-            return '+' . $digits;
+            return '+'.$digits;
         }
 
-        return '+' . $digits;
+        return '+'.$digits;
     }
 }

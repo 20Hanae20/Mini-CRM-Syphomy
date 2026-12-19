@@ -21,12 +21,12 @@ final class DuplicateLeadFinder implements DuplicateFinderInterface
         $phone = $this->normalizePhone($lead['phone'] ?? null);
         $excludeId = isset($lead['excludeId']) ? ApiValueNormalizer::identifier($lead['excludeId']) : null;
 
-        if ($email === null && $phone === null) {
+        if (null === $email && null === $phone) {
             return [];
         }
 
         $match = $this->leadRepository->findDuplicate($email, $phone, $excludeId);
-        if ($match === null) {
+        if (null === $match) {
             return [];
         }
 
@@ -40,7 +40,7 @@ final class DuplicateLeadFinder implements DuplicateFinderInterface
             'city' => $match->getCity(),
             'country' => $match->getCountry(),
             'source' => $match->getSource(),
-            'estimatedAmount' => $match->getEstimatedAmount() === null ? null : (float) $match->getEstimatedAmount(),
+            'estimatedAmount' => null === $match->getEstimatedAmount() ? null : (float) $match->getEstimatedAmount(),
             'stageId' => $match->getStage()->getId(),
             'lostReason' => $match->getLostReason(),
             'notes' => $match->getNotes(),
@@ -49,7 +49,7 @@ final class DuplicateLeadFinder implements DuplicateFinderInterface
             'score' => $match->getScore(),
             'scoreCategory' => $match->getScoreCategory(),
             'outboundCount' => $match->getOutboundCount(),
-            'isAnonymized' => $match->getAnonymizedAt() !== null,
+            'isAnonymized' => null !== $match->getAnonymizedAt(),
             'createdAt' => $match->getCreatedAt()->format('Y-m-d\TH:i:s\Z'),
             'updatedAt' => $match->getUpdatedAt()->format('Y-m-d\TH:i:s\Z'),
             'lastActivityAt' => $match->getLastActivityAt()?->format('Y-m-d\TH:i:s\Z'),
@@ -63,7 +63,8 @@ final class DuplicateLeadFinder implements DuplicateFinderInterface
             return null;
         }
         $email = strtolower(trim($value));
-        return $email === '' ? null : $email;
+
+        return '' === $email ? null : $email;
     }
 
     private function normalizePhone(mixed $value): ?string
@@ -72,10 +73,11 @@ final class DuplicateLeadFinder implements DuplicateFinderInterface
             return null;
         }
         $phone = trim($value);
-        if ($phone === '') {
+        if ('' === $phone) {
             return null;
         }
         $normalized = $this->phoneNormalizer->normalize($phone);
-        return $normalized === '' ? null : $normalized;
+
+        return '' === $normalized ? null : $normalized;
     }
 }

@@ -8,10 +8,10 @@ use App\Entity\User;
 use App\Lead\LeadProvider;
 use App\Repository\LeadRepository;
 use App\Repository\UserRepository;
-use App\User\DemoUserProvider;
 use App\Shared\Contract\DuplicateFinderInterface;
 use App\Shared\Contract\LeadAssignerInterface;
 use App\Shared\Exception\ApiException;
+use App\User\DemoUserProvider;
 use Doctrine\DBAL\Exception as DBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\OptimisticLockException;
@@ -251,15 +251,14 @@ final class LeadController extends AbstractController
     public function duplicateCheck(
         Request $request,
         DuplicateFinderInterface $duplicateFinder,
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $duplicate = $duplicateFinder->find([
             'email' => $request->query->get('email'),
             'phone' => $request->query->get('phone'),
             'excludeId' => $request->query->get('excludeId'),
         ]);
 
-        return $this->json(['duplicate' => $duplicate === [] ? null : $duplicate]);
+        return $this->json(['duplicate' => [] === $duplicate ? null : $duplicate]);
     }
 
     #[Route('/leads', name: 'api_v1_leads_create', methods: ['POST'])]
@@ -270,8 +269,7 @@ final class LeadController extends AbstractController
         UserRepository $userRepository,
         DuplicateFinderInterface $duplicateFinder,
         LeadAssignerInterface $leadAssigner,
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $payload = $this->readPayload($request);
         $email = $this->nullableString($payload['email'] ?? null);
         $phone = $this->nullableString($payload['phone'] ?? null);
@@ -290,7 +288,7 @@ final class LeadController extends AbstractController
             'phone' => $phone,
         ];
         $duplicate = $duplicateFinder->find($candidate);
-        if ($duplicate !== [] && !$forceDuplicate) {
+        if ([] !== $duplicate && !$forceDuplicate) {
             throw new ApiException(409, 'Duplicate lead.', ['existingLead' => $duplicate]);
         }
 
@@ -314,18 +312,18 @@ final class LeadController extends AbstractController
             ->setNotes($this->nullableString($payload['notes'] ?? null))
             ->setStage($stage);
 
-        if (array_key_exists('estimatedAmount', $payload) && $payload['estimatedAmount'] !== null) {
+        if (array_key_exists('estimatedAmount', $payload) && null !== $payload['estimatedAmount']) {
             $lead->setEstimatedAmount(is_numeric($payload['estimatedAmount']) ? (float) $payload['estimatedAmount'] : null);
         }
 
         $assignee = null;
-        if ($admin && array_key_exists('assigneeId', $payload) && $payload['assigneeId'] !== null) {
+        if ($admin && array_key_exists('assigneeId', $payload) && null !== $payload['assigneeId']) {
             $assignee = $this->findAssignee($payload['assigneeId'], $userRepository);
         } elseif ($commercial) {
             $assignee = $actor;
         } else {
             $assigneeId = $leadAssigner->pickNext(['email' => $email, 'phone' => $phone]);
-            if ($assigneeId !== null) {
+            if (null !== $assigneeId) {
                 $assignee = $userRepository->find((int) $assigneeId);
             }
         }
@@ -345,8 +343,7 @@ final class LeadController extends AbstractController
         LeadRepository $leadRepository,
         UserRepository $userRepository,
         DuplicateFinderInterface $duplicateFinder,
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $lead = $leadRepository->find((int) $id);
         if (!$lead instanceof Lead) {
             throw new ApiException(404, 'Lead introuvable.');
@@ -362,7 +359,7 @@ final class LeadController extends AbstractController
 
         if (array_key_exists('version', $payload)) {
             $submittedVersion = filter_var($payload['version'], FILTER_VALIDATE_INT);
-            if ($submittedVersion !== false && $submittedVersion !== $lead->getVersion()) {
+            if (false !== $submittedVersion && $submittedVersion !== $lead->getVersion()) {
                 throw new ApiException(409, 'Conflict version.', ['conflictVersion' => $lead->getVersion()]);
             }
         }
@@ -384,7 +381,7 @@ final class LeadController extends AbstractController
             'phone' => $phone,
             'excludeId' => (string) $lead->getId(),
         ]);
-        if ($duplicate !== [] && !$forceDuplicate) {
+        if ([] !== $duplicate && !$forceDuplicate) {
             throw new ApiException(409, 'Duplicate lead.', ['existingLead' => $duplicate]);
         }
 
@@ -413,13 +410,13 @@ final class LeadController extends AbstractController
             $lead->setSource($this->nullableString($payload['source']) ?? '');
         }
         if (array_key_exists('estimatedAmount', $payload)) {
-            $lead->setEstimatedAmount($payload['estimatedAmount'] === null ? null : (is_numeric($payload['estimatedAmount']) ? (float) $payload['estimatedAmount'] : null));
+            $lead->setEstimatedAmount(null === $payload['estimatedAmount'] ? null : (is_numeric($payload['estimatedAmount']) ? (float) $payload['estimatedAmount'] : null));
         }
         if (array_key_exists('notes', $payload)) {
             $lead->setNotes($this->nullableString($payload['notes']));
         }
         if ($admin && array_key_exists('assigneeId', $payload)) {
-            $lead->setAssignedTo($payload['assigneeId'] === null ? null : $this->findAssignee($payload['assigneeId'], $userRepository));
+            $lead->setAssignedTo(null === $payload['assigneeId'] ? null : $this->findAssignee($payload['assigneeId'], $userRepository));
         } elseif ($commercial) {
             $lead->setAssignedTo($actor);
         }
@@ -438,7 +435,7 @@ final class LeadController extends AbstractController
     private function readPayload(Request $request): array
     {
         $content = $request->getContent();
-        if ($content === '') {
+        if ('' === $content) {
             return [];
         }
         try {
@@ -449,34 +446,37 @@ final class LeadController extends AbstractController
         if (!is_array($payload)) {
             throw new ApiException(422, 'Corps de requete invalide.');
         }
+
         return $payload;
     }
 
     private function nullableString(mixed $value): ?string
     {
-        if ($value === null) {
+        if (null === $value) {
             return null;
         }
         if (!is_string($value) && !is_numeric($value)) {
             throw new ApiException(422, 'Valeur textuelle invalide.');
         }
         $value = trim((string) $value);
-        return $value === '' ? null : $value;
+
+        return '' === $value ? null : $value;
     }
 
     /** @param array<string, mixed> $payload */
     private function requiredString(array $payload, string $field): string
     {
         $value = $this->nullableString($payload[$field] ?? null);
-        if ($value === null) {
+        if (null === $value) {
             throw new ApiException(422, sprintf('Le champ %s est obligatoire.', $field));
         }
+
         return $value;
     }
 
     private function assertHasContact(?string $email, ?string $phone): void
     {
-        if ($email === null && $phone === null) {
+        if (null === $email && null === $phone) {
             throw new ApiException(422, 'Au moins un email ou un telephone est obligatoire.');
         }
     }
@@ -484,13 +484,15 @@ final class LeadController extends AbstractController
     private function isAdmin(Request $request, ?User $actor): bool
     {
         $role = $this->actorRole($request, $actor);
-        return strtoupper($role) === 'ROLE_ADMIN' || strtoupper($role) === 'ADMIN';
+
+        return 'ROLE_ADMIN' === strtoupper($role) || 'ADMIN' === strtoupper($role);
     }
 
     private function isCommercial(Request $request, ?User $actor): bool
     {
         $role = $this->actorRole($request, $actor);
-        return strtoupper($role) === 'ROLE_COMMERCIAL' || strtoupper($role) === 'COMMERCIAL';
+
+        return 'ROLE_COMMERCIAL' === strtoupper($role) || 'COMMERCIAL' === strtoupper($role);
     }
 
     private function actorRole(Request $request, ?User $actor): string
@@ -498,6 +500,7 @@ final class LeadController extends AbstractController
         $role = $request->headers->get('X-User-Role')
             ?? $request->headers->get('X-Actor-Role')
             ?? $request->query->get('role');
+
         return strtoupper((string) ($role ?? $actor?->getRole() ?? ''));
     }
 
@@ -525,7 +528,7 @@ final class LeadController extends AbstractController
         }
 
         $role = $this->actorRole($request, null);
-        if ($role === 'ROLE_COMMERCIAL' || $role === 'COMMERCIAL') {
+        if ('ROLE_COMMERCIAL' === $role || 'COMMERCIAL' === $role) {
             return $userRepository->createQueryBuilder('u')
                 ->andWhere('u.role = :role')
                 ->andWhere('u.isActive = true')
@@ -535,22 +538,24 @@ final class LeadController extends AbstractController
                 ->getQuery()
                 ->getOneOrNullResult();
         }
+
         return null;
     }
 
     private function findAssignee(mixed $assigneeId, UserRepository $userRepository): User
     {
         $id = $this->nullableString($assigneeId);
-        if ($id !== null && str_starts_with($id, 'usr-')) {
+        if (null !== $id && str_starts_with($id, 'usr-')) {
             $id = substr($id, 4);
         }
-        if ($id === null || !is_numeric($id)) {
+        if (null === $id || !is_numeric($id)) {
             throw new ApiException(422, 'assigneeId invalide.');
         }
         $user = $userRepository->find((int) $id);
         if (!$user instanceof User) {
             throw new ApiException(422, 'Utilisateur assigne introuvable.');
         }
+
         return $user;
     }
 
@@ -567,7 +572,7 @@ final class LeadController extends AbstractController
             'city' => $lead->getCity(),
             'country' => $lead->getCountry(),
             'source' => $lead->getSource(),
-            'estimatedAmount' => $lead->getEstimatedAmount() === null ? null : (float) $lead->getEstimatedAmount(),
+            'estimatedAmount' => null === $lead->getEstimatedAmount() ? null : (float) $lead->getEstimatedAmount(),
             'stageId' => $lead->getStage()->getId(),
             'lostReason' => $lead->getLostReason(),
             'notes' => $lead->getNotes(),
@@ -576,7 +581,7 @@ final class LeadController extends AbstractController
             'score' => $lead->getScore(),
             'scoreCategory' => $lead->getScoreCategory(),
             'outboundCount' => $lead->getOutboundCount(),
-            'isAnonymized' => $lead->getAnonymizedAt() !== null,
+            'isAnonymized' => null !== $lead->getAnonymizedAt(),
             'createdAt' => $lead->getCreatedAt()->format('Y-m-d\TH:i:s\Z'),
             'updatedAt' => $lead->getUpdatedAt()->format('Y-m-d\TH:i:s\Z'),
             'lastActivityAt' => $lead->getLastActivityAt()?->format('Y-m-d\TH:i:s\Z'),

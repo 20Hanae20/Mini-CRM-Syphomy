@@ -28,14 +28,14 @@ final class RoundRobinLeadAssigner implements LeadAssignerInterface
             ->getQuery()
             ->getResult();
 
-        if ($commercials === []) {
+        if ([] === $commercials) {
             return null;
         }
 
         $settings = $this->entityManager->getRepository(AssignmentSettings::class)->findOneBy([]);
         $lastId = $settings?->getLastAssignedUser()?->getId();
         $next = $commercials[0];
-        if ($lastId !== null) {
+        if (null !== $lastId) {
             $found = false;
             foreach ($commercials as $commercial) {
                 if ($found) {
@@ -52,7 +52,7 @@ final class RoundRobinLeadAssigner implements LeadAssignerInterface
             }
         }
 
-        if ($settings === null) {
+        if (null === $settings) {
             $settings = new AssignmentSettings();
             $this->entityManager->persist($settings);
         }
