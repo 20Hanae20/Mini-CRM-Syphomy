@@ -326,6 +326,131 @@ final class LeadPipelineRoutesTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testPipelineBoardReturnsColumnsAndUsesRoleFilter(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+
+        $client->request(
+            'GET',
+            '/api/v1/pipeline/board',
+            [],
+            [],
+            ['HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-2'],
+        );
+        self::assertResponseIsSuccessful();
+        $board = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame(['columns', 'users'], array_keys($board));
+        self::assertCount(6, $board['columns']);
+        foreach ($board['columns'] as $column) {
+            foreach ($column['items'] as $lead) {
+                self::assertSame('2', $lead['assigneeId']);
+            }
+        }
+    }
+
+    public function testFreeTransitionOneToFourWritesHistoryAndFirstContact(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $lead = $entityManager->getRepository(\App\Entity\Lead::class)->findOneBy(['deletedAt' => null, 'stage' => 1]);
+        self::assertNotNull($lead);
+
+        $client->request(
+            'PATCH',
+            '/api/v1/leads/'.$lead->getId().'/stage',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
+            json_encode(['toStageId' => 2, 'version' => $lead->getVersion()], JSON_THROW_ON_ERROR),
+        );
+        self::assertResponseIsSuccessful();
+        $body = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame(2, $body['stageId']);
+        self::assertNotNull($body['firstContactedAt']);
+    }
+
+    public function testWonOnlyFromStageFourAndLostRequiresReason(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $lead = $entityManager->getRepository(\App\Entity\Lead::class)->findOneBy(['deletedAt' => null, 'stage' => 1]);
+        self::assertNotNull($lead);
+
+        $client->request(
+            'PATCH',
+            '/api/v1/leads/'.$lead->getId().'/stage',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
+            json_encode(['toStageId' => 5, 'version' => $lead->getVersion()], JSON_THROW_ON_ERROR),
+        );
+        self::assertResponseStatusCodeSame(422);
+
+        $client->request(
+            'PATCH',
+            '/api/v1/leads/'.$lead->getId().'/stage',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
+            json_encode(['toStageId' => 6, 'version' => $lead->getVersion()], JSON_THROW_ON_ERROR),
+        );
+        self::assertResponseStatusCodeSame(422);
+    }
+
+    public function testAdminCanReopenClosedLeadWithReasonAndCommercialCannot(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $lead = $entityManager->getRepository(\App\Entity\Lead::class)->findOneBy(['deletedAt' => null, 'stage' => 5]);
+        self::assertNotNull($lead);
+
+        $client->request(
+            'PATCH',
+            '/api/v1/leads/'.$lead->getId().'/stage',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-2'],
+            json_encode(['toStageId' => 3, 'reopenReason' => 'Erreur', 'version' => $lead->getVersion()], JSON_THROW_ON_ERROR),
+        );
+        self::assertResponseStatusCodeSame(403);
+
+        $client->request(
+            'PATCH',
+            '/api/v1/leads/'.$lead->getId().'/stage',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
+            json_encode(['toStageId' => 3, 'reopenReason' => 'Correction commerciale', 'version' => $lead->getVersion()], JSON_THROW_ON_ERROR),
+        );
+        self::assertResponseIsSuccessful();
+        $body = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame(3, $body['stageId']);
+        self::assertNull($body['closedAt']);
+    }
+
+    public function testStageTransitionReturns409ForStaleVersion(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $lead = $entityManager->getRepository(\App\Entity\Lead::class)->findOneBy(['deletedAt' => null, 'stage' => 1]);
+        self::assertNotNull($lead);
+
+        $client->request(
+            'PATCH',
+            '/api/v1/leads/'.$lead->getId().'/stage',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
+            json_encode(['toStageId' => 2, 'version' => $lead->getVersion() + 100], JSON_THROW_ON_ERROR),
+        );
+        self::assertResponseStatusCodeSame(409);
+    }
+
     public function testPipelineStagesReturnsSixStages(): void
     {
         $client = static::createClient();

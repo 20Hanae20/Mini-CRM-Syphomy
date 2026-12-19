@@ -124,6 +124,7 @@ final class LeadController extends AbstractController
                 'updatedAt' => $lead->getUpdatedAt()->format('Y-m-d\TH:i:s\Z'),
                 'lastActivityAt' => $lead->getLastActivityAt()?->format('Y-m-d\TH:i:s\Z'),
                 'firstContactedAt' => $lead->getFirstContactedAt()?->format('Y-m-d\TH:i:s\Z'),
+                'closedAt' => $lead->getClosedAt()?->format('Y-m-d\TH:i:s\Z'),
             ], $result['items']);
 
             $users = array_map(
@@ -958,6 +959,7 @@ final class LeadController extends AbstractController
             'updatedAt' => $lead->getUpdatedAt()->format('Y-m-d\TH:i:s\Z'),
             'lastActivityAt' => $lead->getLastActivityAt()?->format('Y-m-d\TH:i:s\Z'),
             'firstContactedAt' => $lead->getFirstContactedAt()?->format('Y-m-d\TH:i:s\Z'),
+            'closedAt' => $lead->getClosedAt()?->format('Y-m-d\TH:i:s\Z'),
         ];
     }
 

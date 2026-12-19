@@ -77,6 +77,9 @@ class Lead
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $anonymizedAt = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $closedAt = null;
+
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private PipelineStage $stage;
@@ -350,6 +353,18 @@ class Lead
     public function setAnonymizedAt(?\DateTimeImmutable $value): static
     {
         $this->anonymizedAt = $value;
+
+        return $this;
+    }
+
+    public function getClosedAt(): ?\DateTimeImmutable
+    {
+        return $this->closedAt;
+    }
+
+    public function setClosedAt(?\DateTimeImmutable $value): static
+    {
+        $this->closedAt = $value;
 
         return $this;
     }
