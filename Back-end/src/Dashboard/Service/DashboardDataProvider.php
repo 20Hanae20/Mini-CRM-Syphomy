@@ -75,7 +75,7 @@ final class DashboardDataProvider
     }
 
     /** @param array<int, Lead> $leads
-     *  @return array<int, Lead>
+     * @return array<int, Lead>
      */
     private function filterByPeriod(array $leads, string $period): array
     {
@@ -106,7 +106,7 @@ final class DashboardDataProvider
     }
 
     /** @param array<int, Lead> $leads
-     *  @return array<int, array<string, int|float|string>>
+     * @return array<int, array<string, int|float|string>>
      */
     private function stageSummary(array $leads): array
     {
@@ -125,7 +125,7 @@ final class DashboardDataProvider
     }
 
     /** @param array<int, Lead> $leads
-     *  @return array<int, array{source: string, count: int, amount: float}>
+     * @return array<int, array{source: string, count: int, amount: float}>
      */
     private function groupBySource(array $leads): array
     {
@@ -144,7 +144,7 @@ final class DashboardDataProvider
     }
 
     /** @param array<int, Lead> $leads
-     *  @return array<int, array<string, int|float|string|bool|null>>
+     * @return array<int, array<string, int|float|string|bool|null>>
      */
     private function leaderboard(User $actor, array $leads): array
     {
@@ -182,7 +182,7 @@ final class DashboardDataProvider
     }
 
     /** @param array<int, Lead> $leads
-     *  @return array<int, array{date: string, label: string, leads: int, won: int}>
+     * @return array<int, array{date: string, label: string, leads: int, won: int}>
      */
     private function trend(array $leads): array
     {
@@ -202,7 +202,7 @@ final class DashboardDataProvider
     }
 
     /** @param array<int, Lead> $leads
-     *  @return array<int, array{reason: string, count: int}>
+     * @return array<int, array{reason: string, count: int}>
      */
     private function lostReasons(array $leads): array
     {
@@ -221,7 +221,7 @@ final class DashboardDataProvider
     }
 
     /** @param array<int, Lead> $leads
-     *  @return array<int, array<string, int|float|string|null>>
+     * @return array<int, array<string, int|float|string|null>>
      */
     private function recentLeads(array $leads): array
     {
