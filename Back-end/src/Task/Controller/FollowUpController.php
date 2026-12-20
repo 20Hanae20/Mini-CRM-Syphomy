@@ -3,7 +3,6 @@
 namespace App\Task\Controller;
 
 use App\Entity\Interaction;
-use App\Entity\Lead;
 use App\Entity\Task;
 use App\Entity\User;
 use App\Repository\LeadRepository;
