@@ -262,7 +262,6 @@ final class LeadController extends AbstractController
         LeadProvider $leadProvider,
         DemoUserProvider $userProvider,
         LeadRepository $leadRepository,
-        UserRepository $userRepository,
         TokenStorageInterface $security,
         LeadCsvExporter $csvExporter,
     ): Response {
@@ -283,8 +282,8 @@ final class LeadController extends AbstractController
         ];
 
         try {
-            $actor = $this->resolveActorUser($request, $userRepository, $security);
-            $commercial = $this->isCommercial($request, $actor);
+            $actor = $this->resolveActorUser($security);
+            $commercial = $this->isCommercial($actor);
             $filters['commercial'] = $commercial;
             if ($commercial) {
                 $filters['actorId'] = $actor?->getId();
