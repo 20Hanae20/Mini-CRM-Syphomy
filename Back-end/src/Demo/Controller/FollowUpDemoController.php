@@ -103,7 +103,7 @@ final class FollowUpDemoController extends AbstractController
 
     private function syncCompletion(Task $task): void
     {
-        if ($task->getStatus() === 'DONE') {
+        if ('DONE' === $task->getStatus()) {
             $task->setCompletedAt($task->getCompletedAt() ?? new \DateTimeImmutable());
         } else {
             $task->setCompletedAt(null);

@@ -491,7 +491,7 @@ final class LeadController extends AbstractController
         $interactions = [];
         $followUps = [];
         for ($i = 1; $i <= 3; ++$i) {
-            $interactionId = 'int-' . ($i * 6);
+            $interactionId = 'int-'.($i * 6);
             $interactions[] = [
                 'id' => $interactionId,
                 'leadId' => $id,
@@ -770,7 +770,7 @@ final class LeadController extends AbstractController
             if (null !== $interaction->getDeletedAt()) {
                 continue;
             }
-            $interactionId = 'int-' . $interaction->getId();
+            $interactionId = 'int-'.$interaction->getId();
             $interactionRows[] = [
                 'id' => $interactionId,
                 'leadId' => (string) $lead->getId(),
@@ -801,7 +801,7 @@ final class LeadController extends AbstractController
                 continue;
             }
             $taskRows[] = [
-                'id' => 'task-' . $task->getId(),
+                'id' => 'task-'.$task->getId(),
                 'leadId' => (string) $lead->getId(),
                 'userId' => (string) $task->getAssignee()->getId(),
                 'title' => $task->getTitle(),
@@ -817,12 +817,12 @@ final class LeadController extends AbstractController
         $stageRows = [];
         foreach ($stageHistory as $history) {
             $stageRows[] = [
-                'id' => 'sh-' . $history->getId(),
+                'id' => 'sh-'.$history->getId(),
                 'leadId' => (string) $lead->getId(),
                 'fromStageId' => $history->getFromStage()?->getId(),
                 'toStageId' => $history->getToStage()->getId(),
                 'actorId' => (string) $history->getChangedBy()->getId(),
-                'actorName' => $history->getChangedBy()->getFirstName() . ' ' . $history->getChangedBy()->getLastName(),
+                'actorName' => $history->getChangedBy()->getFirstName().' '.$history->getChangedBy()->getLastName(),
                 'reason' => $history->getReason(),
                 'createdAt' => $history->getChangedAt()?->format('Y-m-d\TH:i:s\Z'),
             ];
@@ -832,7 +832,7 @@ final class LeadController extends AbstractController
         $assignmentRows = [];
         foreach ($assignmentHistory as $history) {
             $assignmentRows[] = [
-                'id' => 'ah-' . $history->getId(),
+                'id' => 'ah-'.$history->getId(),
                 'leadId' => (string) $lead->getId(),
                 'fromUserId' => $history->getAssignedBy() ? (string) $history->getAssignedBy()->getId() : null,
                 'toUserId' => (string) $history->getAssignee()->getId(),

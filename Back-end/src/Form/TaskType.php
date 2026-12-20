@@ -43,7 +43,7 @@ final class TaskType extends AbstractType
                     '%s %s%s',
                     $lead->getFirstName(),
                     $lead->getLastName(),
-                    $lead->getCompany() ? ' — ' . $lead->getCompany() : '',
+                    $lead->getCompany() ? ' — '.$lead->getCompany() : '',
                 ),
                 'placeholder' => '— Aucun —',
                 'required' => false,

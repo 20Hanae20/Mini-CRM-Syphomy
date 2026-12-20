@@ -175,7 +175,7 @@ final class PipelineController extends AbstractController
         }
         if (6 === $toStageId) {
             $lead->setLostReason($this->requiredReason($payload['lostReason'] ?? null, 'Veuillez préciser le motif de perte.'));
-        } elseif ($fromStageId === 6 || $fromStageId === 5) {
+        } elseif (6 === $fromStageId || 5 === $fromStageId) {
             $lead->setLostReason(null);
         }
 
