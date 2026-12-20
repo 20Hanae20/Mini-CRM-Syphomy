@@ -50,4 +50,29 @@ class Assignment
 
         return $this;
     }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getLead(): Lead
+    {
+        return $this->lead;
+    }
+
+    public function getAssignee(): User
+    {
+        return $this->assignee;
+    }
+
+    public function getAssignedBy(): ?User
+    {
+        return $this->assignedBy;
+    }
+
+    public function getAssignedAt(): \DateTimeImmutable
+    {
+        return $this->assignedAt;
+    }
 }

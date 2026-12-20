@@ -2,13 +2,30 @@
 
 namespace App\Tests\Controller;
 
+use App\DataFixtures\AppFixtures;
+use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class LeadPipelineRoutesTest extends WebTestCase
 {
+    private function bootSchema(): void
+    {
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
+        $schemaTool = new SchemaTool($entityManager);
+        $schemaTool->dropSchema($metadata);
+        $schemaTool->createSchema($metadata);
+
+        $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        (new AppFixtures($hasher))->load($entityManager);
+    }
+
     public function testDemoLeadsPageRendersTwigTemplate(): void
     {
         $client = static::createClient();
+        $this->bootSchema();
+
         $client->request('GET', '/demo/leads');
 
         self::assertResponseIsSuccessful();
@@ -31,13 +48,15 @@ final class LeadPipelineRoutesTest extends WebTestCase
     public function testLeadListFiltersRequireAuthentication(): void
     {
         $client = static::createClient();
+        $this->bootSchema();
+
         $client->request('GET', '/api/v1/leads', [
             'search' => 'Sara',
             'stageId' => '1',
             'source' => 'Site web',
-            'assigneeId' => 'usr-2',
-            'minAmount' => '20000',
-            'maxAmount' => '30000',
+            'assigneeId' => '2',
+            'minAmount' => '10000',
+            'maxAmount' => '13000',
         ]);
 
         self::assertResponseStatusCodeSame(401);
@@ -46,6 +65,8 @@ final class LeadPipelineRoutesTest extends WebTestCase
     public function testLeadListRequiresAuthenticationBeforeApplyingFilters(): void
     {
         $client = static::createClient();
+        $this->bootSchema();
+
         $client->request('GET', '/api/v1/leads', [
             'dateFrom' => '2026-12-10',
             'dateTo' => '2026-12-12',
@@ -61,6 +82,8 @@ final class LeadPipelineRoutesTest extends WebTestCase
     public function testClientCannotSelectTheirRoleForLeadListFiltering(): void
     {
         $client = static::createClient();
+        $this->bootSchema();
+
         $client->request(
             'GET',
             '/api/v1/leads',
@@ -75,6 +98,8 @@ final class LeadPipelineRoutesTest extends WebTestCase
     public function testLeadListSortParametersDoNotBypassAuthentication(): void
     {
         $client = static::createClient();
+        $this->bootSchema();
+
         $client->request('GET', '/api/v1/leads', [
             'sortBy' => 'notes',
             'sortDir' => 'sideways',
@@ -87,6 +112,8 @@ final class LeadPipelineRoutesTest extends WebTestCase
     public function testPipelineStagesReturnsSixStages(): void
     {
         $client = static::createClient();
+        $this->bootSchema();
+
         $client->request('GET', '/api/v1/pipeline/stages');
 
         self::assertResponseIsSuccessful();

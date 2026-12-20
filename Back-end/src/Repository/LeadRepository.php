@@ -15,6 +15,36 @@ class LeadRepository extends ServiceEntityRepository
         parent::__construct($registry, Lead::class);
     }
 
+    public function findDuplicate(?string $emailNormalized, ?string $phoneNormalized, ?string $excludeId = null): ?Lead
+    {
+        if (null === $emailNormalized && null === $phoneNormalized) {
+            return null;
+        }
+
+        $qb = $this->createQueryBuilder('l')
+            ->andWhere('l.deletedAt IS NULL')
+            ->setMaxResults(1);
+
+        $conditions = [];
+        if (null !== $emailNormalized) {
+            $conditions[] = 'l.emailNormalized = :email';
+            $qb->setParameter('email', $emailNormalized);
+        }
+        if (null !== $phoneNormalized) {
+            $conditions[] = 'l.phoneNormalized = :phone';
+            $qb->setParameter('phone', $phoneNormalized);
+        }
+        $qb->andWhere(implode(' OR ', $conditions));
+
+        if (null !== $excludeId && is_numeric($excludeId)) {
+            $qb->andWhere('l.id != :excludeId')->setParameter('excludeId', (int) $excludeId);
+        }
+
+        $result = $qb->getQuery()->getOneOrNullResult();
+
+        return $result instanceof Lead ? $result : null;
+    }
+
     /**
      * @param array<string, mixed> $filters
      *
