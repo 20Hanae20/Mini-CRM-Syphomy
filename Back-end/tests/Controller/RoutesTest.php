@@ -9,7 +9,12 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class RoutesTest extends WebTestCase
 {
-    private function authenticateAsAdmin($client): void
+    private function authenticateAsAdmin($client): string
+    {
+        return $this->authenticateAsRole($client, 'ROLE_ADMIN');
+    }
+
+    private function authenticateAsRole($client, string $role): string
     {
         $entityManager = static::getContainer()->get('doctrine')->getManager();
         $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
@@ -18,11 +23,12 @@ final class RoutesTest extends WebTestCase
         $schemaTool->createSchema($metadata);
 
         $passwordHasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        $email = 'ROLE_ADMIN' === $role ? 'admin@crm.ma' : 'commercial@crm.ma';
         $user = (new User())
             ->setFirstName('Kawtar')
             ->setLastName('Saydi')
-            ->setEmail('admin@crm.ma')
-            ->setRole('ROLE_ADMIN')
+            ->setEmail($email)
+            ->setRole($role)
             ->setIsActive(true)
             ->setApprovalStatus('ACTIVE');
         $user->setPasswordHash($passwordHasher->hashPassword($user, 'Password123'));
@@ -35,7 +41,7 @@ final class RoutesTest extends WebTestCase
             [],
             [],
             ['HTTP_CONTENT_TYPE' => 'application/json'],
-            json_encode(['email' => 'admin@crm.ma', 'password' => 'Password123'])
+            json_encode(['email' => $email, 'password' => 'Password123'])
         );
         self::assertResponseStatusCodeSame(200);
 
@@ -49,6 +55,8 @@ final class RoutesTest extends WebTestCase
             [],
             ['HTTP_AUTHORIZATION' => 'Bearer '.$payload['accessToken']]
         );
+
+        return $payload['accessToken'];
     }
 
     private function dropSchema(): void
@@ -88,10 +96,13 @@ final class RoutesTest extends WebTestCase
         $this->dropSchema();
     }
 
-    public function testUsersReturnsFiveMockUsersInPaginatedFormat(): void
+    public function testUsersReturnsFiveMockUsersInPaginatedFormatForAdministrator(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/api/v1/users');
+        $accessToken = $this->authenticateAsAdmin($client);
+        $client->request('GET', '/api/v1/users', [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$accessToken,
+        ]);
 
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('content-type', 'application/json');
@@ -109,12 +120,32 @@ final class RoutesTest extends WebTestCase
         self::assertFalse($users['items'][4]['isActive']);
         self::assertSame('usr-1', $users['items'][0]['id']);
         self::assertArrayHasKey('approvalStatus', $users['items'][0]);
+
+        $this->dropSchema();
+    }
+
+    public function testUsersRejectsAnonymousAndNonAdministratorActors(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/api/v1/users');
+        self::assertResponseStatusCodeSame(401);
+
+        $accessToken = $this->authenticateAsRole($client, 'ROLE_COMMERCIAL');
+        $client->request('GET', '/api/v1/users', [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$accessToken,
+        ]);
+        self::assertResponseStatusCodeSame(403);
+
+        $this->dropSchema();
     }
 
     public function testInvalidPaginationUsesTheStandardApiErrorFormat(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/api/v1/users?page=0');
+        $accessToken = $this->authenticateAsAdmin($client);
+        $client->request('GET', '/api/v1/users?page=0', [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$accessToken,
+        ]);
 
         self::assertResponseStatusCodeSame(400);
         self::assertSame(
@@ -124,6 +155,8 @@ final class RoutesTest extends WebTestCase
             ],
             json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR),
         );
+
+        $this->dropSchema();
     }
 
     public function testApiNotFoundUsesTheStandardErrorFormat(): void

@@ -47,4 +47,18 @@ class AuditLog
 
         return $this;
     }
+
+    public function setBeforeValue(?string $v): static
+    {
+        $this->beforeValue = $v;
+
+        return $this;
+    }
+
+    public function setAfterValue(?string $v): static
+    {
+        $this->afterValue = $v;
+
+        return $this;
+    }
 }
