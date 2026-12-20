@@ -10,9 +10,28 @@
         th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
         th { background-color: #f5f5f5; }
         .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.9em; font-weight: 600; }
+        .demo-nav { display: flex; gap: 8px; margin-bottom: 24px; }
+        .demo-nav a { padding: 6px 12px; border-radius: 6px; text-decoration: none; color: #0d6efd; }
+        .demo-nav a.active { background: #0d6efd; color: #fff; }
+        .alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+        .alert-success { background: #d1e7dd; color: #0f5132; }
+        .alert-warning { background: #fff3cd; color: #664d03; }
+        .alert-danger { background: #f8d7da; color: #842029; }
+        .form-row { margin-bottom: 14px; }
+        .form-row label { display: block; font-weight: 600; margin-bottom: 4px; }
+        .form-row input, .form-row select { padding: 6px 8px; min-width: 320px; }
+        .btn { display: inline-block; padding: 7px 14px; border-radius: 6px; border: 1px solid #0d6efd; background: #0d6efd; color: #fff; text-decoration: none; cursor: pointer; }
+        .btn-secondary { background: #fff; color: #0d6efd; }
+        .btn-danger { background: #dc3545; border-color: #dc3545; }
     </style>
 </head>
 <body>
+    {% include 'demo/_nav.html.twig' %}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
     {% block body %}{% endblock %}
 </body>
 </html>
