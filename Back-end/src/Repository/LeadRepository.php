@@ -15,6 +15,87 @@ class LeadRepository extends ServiceEntityRepository
         parent::__construct($registry, Lead::class);
     }
 
+    /** @param array<string, mixed> $filters */
+    public function export(array $filters): array
+    {
+        $qb = $this->createQueryBuilder('l')
+            ->leftJoin('l.assignedTo', 'assignee')
+            ->addSelect('assignee')
+            ->leftJoin('l.stage', 'stage')
+            ->addSelect('stage')
+            ->andWhere('l.deletedAt IS NULL');
+
+        if (!empty($filters['actorId']) && !empty($filters['commercial'])) {
+            $qb->andWhere('l.assignedTo = :actorId')
+                ->setParameter('actorId', $filters['actorId']);
+        }
+        if (!empty($filters['stageId'])) {
+            $qb->andWhere('l.stage = :stageId')->setParameter('stageId', (int) $filters['stageId']);
+        }
+        if (!empty($filters['source'])) {
+            $qb->andWhere('l.source = :source')->setParameter('source', $filters['source']);
+        }
+        if (!empty($filters['assigneeId']) && 'UNASSIGNED' === $filters['assigneeId']) {
+            $qb->andWhere('l.assignedTo IS NULL');
+        } elseif (!empty($filters['assigneeId'])) {
+            $qb->andWhere('l.assignedTo = :assigneeId')->setParameter('assigneeId', (int) $filters['assigneeId']);
+        }
+        if (!empty($filters['category'])) {
+            $qb->andWhere('l.scoreCategory = :category')->setParameter('category', $filters['category']);
+        }
+        if (null !== ($filters['minAmount'] ?? null) && '' !== $filters['minAmount']) {
+            $qb->andWhere('l.estimatedAmount >= :minAmount')->setParameter('minAmount', (string) $filters['minAmount']);
+        }
+        if (null !== ($filters['maxAmount'] ?? null) && '' !== $filters['maxAmount']) {
+            $qb->andWhere('l.estimatedAmount <= :maxAmount')->setParameter('maxAmount', (string) $filters['maxAmount']);
+        }
+        if (!empty($filters['dateFrom'])) {
+            $qb->andWhere('l.createdAt >= :dateFrom')->setParameter('dateFrom', new \DateTimeImmutable($filters['dateFrom'].'T00:00:00Z'));
+        }
+        if (!empty($filters['dateTo'])) {
+            $qb->andWhere('l.createdAt <= :dateTo')->setParameter('dateTo', new \DateTimeImmutable(substr($filters['dateTo'], 0, 10).'T23:59:59Z'));
+        }
+        if (!empty($filters['search'])) {
+            $search = '%'.mb_strtolower($filters['search']).'%';
+            $qb->andWhere($qb->expr()->orX(
+                'LOWER(l.firstName) LIKE :search',
+                'LOWER(l.lastName) LIKE :search',
+                'LOWER(l.company) LIKE :search',
+                'LOWER(l.email) LIKE :search',
+                'LOWER(l.phone) LIKE :search',
+                'LOWER(l.city) LIKE :search',
+                'LOWER(l.country) LIKE :search',
+            ))->setParameter('search', $search);
+        }
+
+        $sortFields = [
+            'id' => 'l.id',
+            'firstName' => 'l.firstName',
+            'lastName' => 'l.lastName',
+            'company' => 'l.company',
+            'email' => 'l.email',
+            'phone' => 'l.phone',
+            'city' => 'l.city',
+            'country' => 'l.country',
+            'source' => 'l.source',
+            'estimatedAmount' => 'l.estimatedAmount',
+            'stageId' => 'l.stage',
+            'assigneeId' => 'l.assignedTo',
+            'version' => 'l.version',
+            'score' => 'l.score',
+            'scoreCategory' => 'l.scoreCategory',
+            'outboundCount' => 'l.outboundCount',
+            'createdAt' => 'l.createdAt',
+            'updatedAt' => 'l.updatedAt',
+            'lastActivityAt' => 'l.lastActivityAt',
+            'firstContactedAt' => 'l.firstContactedAt',
+        ];
+        $sortField = $sortFields[$filters['sortBy'] ?? 'updatedAt'] ?? 'l.updatedAt';
+        $sortDir = 'asc' === ($filters['sortDir'] ?? 'desc') ? 'ASC' : 'DESC';
+
+        return $qb->orderBy($sortField, $sortDir)->getQuery()->getResult();
+    }
+
     public function findDuplicate(?string $emailNormalized, ?string $phoneNormalized, ?string $excludeId = null): ?Lead
     {
         if (null === $emailNormalized && null === $phoneNormalized) {

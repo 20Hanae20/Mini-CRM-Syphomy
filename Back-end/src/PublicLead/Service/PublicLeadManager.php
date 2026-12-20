@@ -136,8 +136,12 @@ final class PublicLeadManager
 
         // Calcul du score initial via ScoringInterface.
         $scoreResult = $this->scoring->compute([
-            'score' => $lead->getScore(),
-            'outboundBonus' => 0,
+            'phone' => $lead->getPhone(),
+            'company' => $lead->getCompany(),
+            'estimatedAmount' => $lead->getEstimatedAmount(),
+            'stageId' => $lead->getStage()->getId(),
+            'outboundCount' => 0,
+            'lastActivityAt' => $lead->getCreatedAt()->format(\DATE_ATOM),
         ]);
         if (isset($scoreResult['score'], $scoreResult['category'])) {
             $lead->setScore((int) $scoreResult['score'])
