@@ -6,7 +6,40 @@
     <section class="page-card card">
         <div class="card-body p-4 p-lg-5">
             <p class="text-primary fw-semibold mb-2">Espace Yallead</p>
-            <h1 class="h2 mb-0">hello {{ prenom }}</h1>
+            <h1 class="h2 mb-4">Comptes</h1>
+            {# Les comptes sont chargés depuis le repository Doctrine. #}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Rôle</th>
+                        <th>Ville</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td>{{ user.firstName }} {{ user.lastName }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.role }}</td>
+                            <td>{{ user.city ?? '-' }}</td>
+                            <td>
+                                {% if user.isActive %}
+                                    <span class="badge badge-active">Actif</span>
+                                {% else %}
+                                    <span class="badge badge-inactive">Inactif</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5">Aucun compte.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </section>
 {% endblock %}
