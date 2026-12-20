@@ -279,7 +279,7 @@ final class FollowUpController extends AbstractController
         return $result;
     }
 
-    private function computeBucket(\DateTimeImmutable $dueAt = null, string $status = 'TODO', \DateTimeImmutable $now, \DateTimeImmutable $today): string
+    private function computeBucket(?\DateTimeImmutable $dueAt, string $status, \DateTimeImmutable $now, \DateTimeImmutable $today): string
     {
         if ($status === 'DONE') {
             return 'DONE';

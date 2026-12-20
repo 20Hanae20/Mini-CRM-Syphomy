@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class LeadPipelineRoutesTest extends WebTestCase
@@ -9,12 +10,23 @@ final class LeadPipelineRoutesTest extends WebTestCase
     public function testDemoLeadsPageRendersTwigTemplate(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/demo/leads');
 
-        self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'Liste des leads');
-        self::assertSelectorExists('table');
-        self::assertSelectorTextContains('th', 'Contact');
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
+        $schemaTool = new SchemaTool($entityManager);
+        $schemaTool->dropSchema($metadata);
+        $schemaTool->createSchema($metadata);
+
+        try {
+            $client->request('GET', '/demo/leads');
+
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextContains('h1', 'Liste des leads');
+            self::assertSelectorExists('table');
+            self::assertSelectorTextContains('th', 'Contact');
+        } finally {
+            $schemaTool->dropSchema($metadata);
+        }
     }
 
     public function testLeadsReturnsFixedList(): void
