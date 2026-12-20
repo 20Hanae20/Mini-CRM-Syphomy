@@ -10,7 +10,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class DemoUsersControllerTest extends WebTestCase
 {
-    private function authenticateAsAdmin($client): void
+    private function authenticateAsAdmin($client): string
     {
         $entityManager = static::getContainer()->get('doctrine')->getManager();
         $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
@@ -50,6 +50,8 @@ final class DemoUsersControllerTest extends WebTestCase
             [],
             ['HTTP_AUTHORIZATION' => 'Bearer '.$payload['accessToken']]
         );
+
+        return (string) $payload['accessToken'];
     }
 
     private function dropSchema(): void
@@ -80,7 +82,10 @@ final class DemoUsersControllerTest extends WebTestCase
     public function testUsersEndpointReturnsTheFiveDemoUsers(): void
     {
         $client = self::createClient();
-        $client->request('GET', '/api/v1/users');
+        $accessToken = $this->authenticateAsAdmin($client);
+        $client->request('GET', '/api/v1/users', [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$accessToken,
+        ]);
 
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('content-type', 'application/json');
