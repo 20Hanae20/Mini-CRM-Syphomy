@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\DataFixtures\AppFixtures;
 use App\Entity\User;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -62,13 +63,53 @@ final class RoutesTest extends WebTestCase
     public function testComptesPageRendersTwigTemplate(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/demo/comptes');
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
+        $schemaTool = new SchemaTool($entityManager);
+        $schemaTool->dropSchema($metadata);
+        $schemaTool->createSchema($metadata);
+
+        $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        (new AppFixtures($hasher))->load($entityManager);
+
+        $crawler = $client->request('GET', '/demo/comptes');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'hello Kawtar');
+        self::assertCount(5, $crawler->filter('tbody tr'));
+        self::assertSelectorTextContains('h1', 'Comptes');
+        self::assertSelectorTextContains('thead', 'Nom');
+        self::assertSelectorTextContains('thead', 'Email');
+        self::assertSelectorTextContains('thead', 'Rôle');
+        self::assertSelectorTextContains('thead', 'Ville');
+        foreach ([
+            'Kawtar Saydi',
+            'Salma El Fassi',
+            'Youssef Amrani',
+            'Nadia Tazi',
+            'Karim Bennani',
+            'admin@crm.ma',
+            'commercial@crm.ma',
+            'youssef.amrani@crm.ma',
+            'nadia.tazi@crm.ma',
+            'karim.bennani@crm.ma',
+            'ROLE_ADMIN',
+            'ROLE_COMMERCIAL',
+            'Casablanca',
+            'Rabat',
+            'Marrakech',
+            'Tanger',
+        ] as $value) {
+            self::assertSelectorTextContains('tbody', $value);
+        }
+        self::assertCount(4, $crawler->filter('.badge-active'));
+        self::assertSelectorTextContains('.badge-active', 'Actif');
+        self::assertCount(1, $crawler->filter('.badge-inactive'));
+        self::assertSelectorTextContains('.badge-inactive', 'Inactif');
         self::assertSelectorExists('nav a[href="/demo/comptes"].active');
         self::assertSelectorExists('nav a[href="/demo/leads"]');
         self::assertSelectorExists('nav a[href="/demo/relances"]');
+
+        $this->dropSchema();
     }
 
     public function testAuthMeReturnsTheAuthenticatedAdministrator(): void
