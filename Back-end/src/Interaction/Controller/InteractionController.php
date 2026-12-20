@@ -18,7 +18,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 
 final class InteractionController extends AbstractController
 {
-    #[Route('/api/v1/leads/{leadId}/interactions', name: 'api_v1_lead_interactions_index', requirements: ['leadId' => '\d+'], methods: ['GET'])]
+    #[Route('/leads/{leadId}/interactions', name: 'api_v1_lead_interactions_index', requirements: ['leadId' => '\d+'], methods: ['GET'])]
     #[OA\Get(
         path: '/api/v1/leads/{leadId}/interactions',
         summary: 'List interactions for a lead',
@@ -38,7 +38,7 @@ final class InteractionController extends AbstractController
         InteractionNormalizer $normalizer,
     ): JsonResponse {
         $lead = $entityManager->getRepository(Lead::class)->find($leadId);
-        if (!$lead instanceof Lead || $lead->getDeletedAt() !== null) {
+        if (!$lead instanceof Lead || null !== $lead->getDeletedAt()) {
             throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Lead not found.');
         }
         $manager->assertCanCreateOn($lead, $this->currentUser($security));
@@ -51,7 +51,7 @@ final class InteractionController extends AbstractController
         return $this->json(array_map($normalizer->normalize(...), $interactions));
     }
 
-    #[Route('/api/v1/leads/{leadId}/interactions', name: 'api_v1_lead_interactions_create', requirements: ['leadId' => '\d+'], methods: ['POST'])]
+    #[Route('/leads/{leadId}/interactions', name: 'api_v1_lead_interactions_create', requirements: ['leadId' => '\d+'], methods: ['POST'])]
     #[OA\Post(
         path: '/api/v1/leads/{leadId}/interactions',
         summary: 'Create a lead interaction',
@@ -82,7 +82,7 @@ final class InteractionController extends AbstractController
         InteractionNormalizer $normalizer,
     ): JsonResponse {
         $lead = $entityManager->getRepository(Lead::class)->find($leadId);
-        if (!$lead instanceof Lead || $lead->getDeletedAt() !== null) {
+        if (!$lead instanceof Lead || null !== $lead->getDeletedAt()) {
             throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Lead not found.');
         }
         $actor = $this->currentUser($security);
@@ -103,7 +103,7 @@ final class InteractionController extends AbstractController
         ], JsonResponse::HTTP_CREATED);
     }
 
-    #[Route('/api/v1/interactions/{id}', name: 'api_v1_interactions_update', requirements: ['id' => '\d+'], methods: ['PATCH'])]
+    #[Route('/interactions/{id}', name: 'api_v1_interactions_update', requirements: ['id' => '\d+'], methods: ['PATCH'])]
     #[OA\Patch(
         path: '/api/v1/interactions/{id}',
         summary: 'Update an interaction as its author or an admin',
@@ -139,7 +139,7 @@ final class InteractionController extends AbstractController
         return $this->json(['interaction' => $normalizer->normalize($updated)]);
     }
 
-    #[Route('/api/v1/interactions/{id}', name: 'api_v1_interactions_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route('/interactions/{id}', name: 'api_v1_interactions_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
     #[OA\Delete(
         path: '/api/v1/interactions/{id}',
         summary: 'Delete an interaction as its author or an admin',
@@ -181,7 +181,7 @@ final class InteractionController extends AbstractController
     private function findInteraction(EntityManagerInterface $entityManager, int $id): Interaction
     {
         $interaction = $entityManager->getRepository(Interaction::class)->find($id);
-        if (!$interaction instanceof Interaction || $interaction->getDeletedAt() !== null) {
+        if (!$interaction instanceof Interaction || null !== $interaction->getDeletedAt()) {
             throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Interaction not found.');
         }
 

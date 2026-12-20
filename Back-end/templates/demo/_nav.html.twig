@@ -1,6 +1,0 @@
-{% set currentRoute = app.request.attributes.get('_route') %}
-<nav class="demo-nav">
-    <a href="{{ path('demo_comptes') }}" class="{{ currentRoute == 'demo_comptes' ? 'active' }}">Comptes</a>
-    <a href="{{ path('demo_leads') }}" class="{{ currentRoute == 'demo_leads' ? 'active' }}">Leads</a>
-    <a href="{{ path('demo_relances') }}" class="{{ currentRoute starts with 'demo_relances' ? 'active' }}">Relances</a>
-</nav>

@@ -8,7 +8,6 @@ use App\Entity\PipelineStage;
 use App\Entity\User;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class PublicLeadRoutesTest extends WebTestCase
 {
@@ -305,7 +304,7 @@ final class PublicLeadRoutesTest extends WebTestCase
             'website' => 'spam', // honeypot : évite d'écrire des leads
         ];
 
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 10; ++$i) {
             $this->submit($client, $payload, ['REMOTE_ADDR' => '192.0.2.55']);
             self::assertResponseStatusCodeSame(200);
         }

@@ -8,7 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class HealthController
 {
-    #[Route('/api/v1/health', name: 'api_v1_health', methods: ['GET'])]
+    #[Route('/health', name: 'api_v1_health', methods: ['GET'])]
     #[OA\Get(
         path: '/api/v1/health',
         summary: 'Check API health',

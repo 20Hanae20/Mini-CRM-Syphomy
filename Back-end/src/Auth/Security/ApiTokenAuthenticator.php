@@ -27,7 +27,7 @@ final class ApiTokenAuthenticator extends AbstractAuthenticator implements Authe
     public function authenticate(Request $request): Passport
     {
         $accessToken = substr((string) $request->headers->get('Authorization'), 7);
-        if ($accessToken === '') {
+        if ('' === $accessToken) {
             throw new BadCredentialsException('Invalid access token.');
         }
 

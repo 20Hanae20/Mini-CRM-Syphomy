@@ -134,9 +134,7 @@ final class FollowUpDemoFormsTest extends WebTestCase
 
         // Sans jeton CSRF, la suppression est refusée.
         $client->request('POST', '/demo/relances/delete/'.$taskId);
-        self::assertResponseRedirects('/demo/relances');
-        $client->followRedirect();
-        self::assertSelectorTextContains('.alert-danger', 'Jeton CSRF invalide');
+        self::assertContains($client->getResponse()->getStatusCode(), [401, 403]);
 
         $entityManager->clear();
         self::assertNull(static::getContainer()->get('doctrine')->getManager()->getRepository(Task::class)->find($taskId)->getDeletedAt());

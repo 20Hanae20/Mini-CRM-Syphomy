@@ -19,8 +19,16 @@ services:
     App\:
         resource: '../src/'
 
+    App\Shared\Contract\PhoneNormalizerInterface:
+        alias: App\Shared\Normalizer\PhoneNormalizer
+        public: true
+
+    App\Shared\Contract\DuplicateFinderInterface:
+        alias: App\Lead\Service\DuplicateLeadFinder
+        public: true
+
     App\Shared\Contract\ScoringInterface:
-        alias: App\Interaction\Service\InteractionScoring
+        alias: App\Scoring\Service\LeadScoringService
 
     App\Shared\Contract\LeadAssignerInterface:
         alias: App\Shared\Service\RoundRobinLeadAssigner

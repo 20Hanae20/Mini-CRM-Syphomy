@@ -29,33 +29,33 @@ final class LeadProvider
             $contact = $contacts[$i % count($contacts)];
             $variant = intdiv($i, count($contacts));
             $stageId = ($i % 6) + 1;
-            $assigneeId = $i % 16 === 15 ? null : $commercialIds[$i % count($commercialIds)];
+            $assigneeId = 15 === $i % 16 ? null : $commercialIds[$i % count($commercialIds)];
             $createdTimestamp = strtotime('2026-12-12T10:00:00Z') - (($i % 365) * 86400) - (($i % 7) * 3600);
             $updatedTimestamp = $createdTimestamp + ((($i % 12) + 1) * 3600);
             $firstContactedAt = $stageId >= 2 ? gmdate('Y-m-d\TH:i:s\Z', $createdTimestamp + 7200) : null;
             $estimatedAmount = 12000 + (($i * 13500) % 165001);
-            $outboundCount = $stageId === 1 ? $i % 2 : min(3, $stageId - 1 + ($i % 2));
+            $outboundCount = 1 === $stageId ? $i % 2 : min(3, $stageId - 1 + ($i % 2));
             $score = min(100, 20 + ($estimatedAmount > 25000 ? 25 : 0) + ($outboundCount * 10) + (($i % 4) * 5));
-            $lastName = $variant === 0 ? $contact[1] : $contact[1] . ' ' . ($variant + 1);
-            $company = $variant === 0 ? $contact[2] : $contact[2] . ' ' . ['Maroc', 'Plus', 'Group', 'Pro'][$variant % 4];
+            $lastName = 0 === $variant ? $contact[1] : $contact[1].' '.($variant + 1);
+            $company = 0 === $variant ? $contact[2] : $contact[2].' '.['Maroc', 'Plus', 'Group', 'Pro'][$variant % 4];
             $firstName = $contact[0];
-            $emailName = strtolower($firstName . '.' . preg_replace('/[^a-z]/', '', strtolower(explode(' ', $contact[1])[0])));
-            $email = $emailName . ($variant === 0 ? '' : $variant) . '@example.ma';
+            $emailName = strtolower($firstName.'.'.preg_replace('/[^a-z]/', '', strtolower(explode(' ', $contact[1])[0])));
+            $email = $emailName.(0 === $variant ? '' : $variant).'@example.ma';
 
             $leads[] = [
-                'id' => 'lead-' . ($i + 1),
+                'id' => 'lead-'.($i + 1),
                 'firstName' => $firstName,
                 'lastName' => $lastName,
                 'company' => $company,
                 'email' => $email,
-                'phone' => $i % 9 === 0 ? '' : '+212 6 ' . sprintf('%02d', $i % 100) . ' ' . sprintf('%02d', ($i * 3) % 100) . ' ' . sprintf('%02d', ($i * 7) % 100) . ' ' . sprintf('%02d', ($i * 11) % 100),
+                'phone' => 0 === $i % 9 ? '' : '+212 6 '.sprintf('%02d', $i % 100).' '.sprintf('%02d', ($i * 3) % 100).' '.sprintf('%02d', ($i * 7) % 100).' '.sprintf('%02d', ($i * 11) % 100),
                 'city' => $contact[3],
                 'country' => 'Maroc',
                 'source' => $sources[$i % count($sources)],
                 'estimatedAmount' => $estimatedAmount,
                 'stageId' => $stageId,
-                'lostReason' => $stageId === 6 ? $lostReasons[$i % count($lostReasons)] : null,
-                'notes' => 'Projet d equipement CRM et suivi commercial pour ' . $company . ' a ' . $contact[3] . '.',
+                'lostReason' => 6 === $stageId ? $lostReasons[$i % count($lostReasons)] : null,
+                'notes' => 'Projet d equipement CRM et suivi commercial pour '.$company.' a '.$contact[3].'.',
                 'assigneeId' => $assigneeId,
                 'version' => 1,
                 'score' => $score,

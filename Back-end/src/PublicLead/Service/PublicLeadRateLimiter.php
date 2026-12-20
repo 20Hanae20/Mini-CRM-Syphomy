@@ -15,7 +15,7 @@ final class PublicLeadRateLimiter
 
     public function isAllowed(string $ip): bool
     {
-        $key = 'public_lead_rate_' . md5($ip);
+        $key = 'public_lead_rate_'.md5($ip);
         $now = time();
 
         $item = $this->cache->getItem($key);

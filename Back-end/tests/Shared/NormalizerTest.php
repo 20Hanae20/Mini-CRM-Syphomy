@@ -4,8 +4,6 @@ namespace App\Tests\Shared;
 
 use App\Shared\Normalizer\LeadNormalizer;
 use App\Shared\Normalizer\UserNormalizer;
-use DateTimeImmutable;
-use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 
 final class NormalizerTest extends TestCase
@@ -22,7 +20,7 @@ final class NormalizerTest extends TestCase
             'city' => 'Rabat',
             'isActive' => true,
             'approvalStatus' => 'APPROVED',
-            'createdAt' => new DateTimeImmutable('2026-01-10 09:00:00', new DateTimeZone('Africa/Casablanca')),
+            'createdAt' => new \DateTimeImmutable('2026-01-10 09:00:00', new \DateTimeZone('Africa/Casablanca')),
             'password_hash' => 'must-not-leak',
         ]);
 

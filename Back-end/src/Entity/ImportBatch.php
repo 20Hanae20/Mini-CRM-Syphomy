@@ -1,8 +1,12 @@
 <?php
+
 namespace App\Entity;
+
 use Doctrine\ORM\Mapping as ORM;
+
 #[ORM\Entity]
-class ImportBatch {
+class ImportBatch
+{
     #[ORM\Id, ORM\GeneratedValue, ORM\Column] private ?int $id = null;
     #[ORM\Column(length: 255)] private string $fileName = '';
     #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: false)] private User $createdBy;
@@ -12,6 +16,36 @@ class ImportBatch {
     #[ORM\Column(length: 20)] private string $status = 'PENDING';
     #[ORM\Column] private \DateTimeImmutable $createdAt;
     #[ORM\Column(nullable: true)] private ?\DateTimeImmutable $completedAt = null;
-    public function __construct(){ $this->createdAt=new \DateTimeImmutable(); }
-    public function setFileName(string $v):static{$this->fileName=$v;return $this;} public function setCreatedBy(User $v):static{$this->createdBy=$v;return $this;} public function setTotalRows(int $v):static{$this->totalRows=$v;return $this;} public function setStatus(string $v):static{$this->status=$v;return $this;}
+    public function __construct()
+    {
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
+    public function setFileName(string $v): static
+    {
+        $this->fileName = $v;
+
+        return $this;
+    }
+
+    public function setCreatedBy(User $v): static
+    {
+        $this->createdBy = $v;
+
+        return $this;
+    }
+
+    public function setTotalRows(int $v): static
+    {
+        $this->totalRows = $v;
+
+        return $this;
+    }
+
+    public function setStatus(string $v): static
+    {
+        $this->status = $v;
+
+        return $this;
+    }
 }

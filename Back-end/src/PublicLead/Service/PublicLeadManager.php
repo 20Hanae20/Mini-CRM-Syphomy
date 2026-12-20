@@ -22,6 +22,7 @@ final class PublicLeadManager
 
     /**
      * @param array<string, mixed> $input
+     *
      * @return array{accepted: bool, reference: ?string, message: string}
      */
     public function process(array $input): array
@@ -31,7 +32,7 @@ final class PublicLeadManager
         $website = $input['website'] ?? null;
 
         // Honeypot: si le champ website est rempli, c'est un spam → succès factice sans écriture.
-        if ($website !== null && $website !== '') {
+        if (null !== $website && '' !== $website) {
             return [
                 'accepted' => true,
                 'reference' => null,
@@ -40,14 +41,14 @@ final class PublicLeadManager
         }
 
         // Validation des champs obligatoires.
-        if (!is_string($email) || trim($email) === '') {
+        if (!is_string($email) || '' === trim($email)) {
             return [
                 'accepted' => false,
                 'reference' => null,
                 'message' => 'L\'adresse e-mail est requise.',
             ];
         }
-        if ($consent !== true && $consent !== 1 && $consent !== '1' && $consent !== 'true') {
+        if (true !== $consent && 1 !== $consent && '1' !== $consent && 'true' !== $consent) {
             return [
                 'accepted' => false,
                 'reference' => null,
@@ -64,7 +65,7 @@ final class PublicLeadManager
         $notes = $input['notes'] ?? null;
 
         // Validation téléphone +212 si fourni.
-        if ($phone !== null && $phone !== '') {
+        if (null !== $phone && '' !== $phone) {
             $phone = (string) $phone;
             if (!str_starts_with($phone, '+212')) {
                 return [
@@ -84,10 +85,10 @@ final class PublicLeadManager
         if ($existingLead instanceof Lead) {
             // Contact connu : ajouter une note sans révéler l'existence du lead.
             $existingNotes = $existingLead->getNotes();
-            $note = is_string($notes) && trim($notes) !== '' ? trim($notes) : 'Nouvelle demande via le site web.';
-            $combined = $existingNotes !== null
-                ? $existingNotes . "\n[" . $now->format('Y-m-d H:i') . "] " . $note
-                : '[' . $now->format('Y-m-d H:i') . "] " . $note;
+            $note = is_string($notes) && '' !== trim($notes) ? trim($notes) : 'Nouvelle demande via le site web.';
+            $combined = null !== $existingNotes
+                ? $existingNotes."\n[".$now->format('Y-m-d H:i').'] '.$note
+                : '['.$now->format('Y-m-d H:i').'] '.$note;
             $existingLead->setNotes($combined)->setUpdatedAt($now);
             $this->entityManager->flush();
 
@@ -114,7 +115,7 @@ final class PublicLeadManager
             ->setCountry('Maroc')
             ->setSource('Site web')
             ->setEstimatedAmount(null)
-            ->setNotes(is_string($notes) && trim($notes) !== '' ? trim($notes) : null)
+            ->setNotes(is_string($notes) && '' !== trim($notes) ? trim($notes) : null)
             ->setConsentGivenAt($now)
             ->setStage($nouveauStage)
             ->setScore(0)
@@ -126,7 +127,7 @@ final class PublicLeadManager
             'email' => $email,
             'source' => 'Site web',
         ]);
-        if ($assigneeId !== null) {
+        if (null !== $assigneeId) {
             $assignee = $this->entityManager->getRepository(User::class)->find((int) $assigneeId);
             if ($assignee instanceof User && $assignee->isActive()) {
                 $lead->setAssignedTo($assignee);
@@ -135,8 +136,12 @@ final class PublicLeadManager
 
         // Calcul du score initial via ScoringInterface.
         $scoreResult = $this->scoring->compute([
-            'score' => $lead->getScore(),
-            'outboundBonus' => 0,
+            'phone' => $lead->getPhone(),
+            'company' => $lead->getCompany(),
+            'estimatedAmount' => $lead->getEstimatedAmount(),
+            'stageId' => $lead->getStage()->getId(),
+            'outboundCount' => 0,
+            'lastActivityAt' => $lead->getCreatedAt()->format(\DATE_ATOM),
         ]);
         if (isset($scoreResult['score'], $scoreResult['category'])) {
             $lead->setScore((int) $scoreResult['score'])
@@ -150,7 +155,7 @@ final class PublicLeadManager
         if ($lead->getAssignedTo() instanceof User) {
             $this->notifier->notify(
                 (string) $lead->getAssignedTo()->getId(),
-                'Nouveau lead web : ' . $lead->getFirstName() . ' ' . $lead->getLastName(),
+                'Nouveau lead web : '.$lead->getFirstName().' '.$lead->getLastName(),
                 ['leadId' => (string) $lead->getId(), 'email' => $email]
             );
         }

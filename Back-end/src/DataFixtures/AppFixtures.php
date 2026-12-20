@@ -39,7 +39,7 @@ class AppFixtures extends Fixture
                 ->setCity($city)
                 ->setIsActive($active)
                 ->setApprovalStatus($approval)
-                ->setPhone('+212 6 ' . str_pad((string) (61 + $index), 2, '0', STR_PAD_LEFT) . ' 10 20 30');
+                ->setPhone('+212 6 '.str_pad((string) (61 + $index), 2, '0', STR_PAD_LEFT).' 10 20 30');
             $user->setPasswordHash($this->passwordHasher->hashPassword($user, $plainPassword));
             $manager->persist($user);
             $users[$email] = $user;
@@ -68,18 +68,18 @@ class AppFixtures extends Fixture
         $commercials = [$users['commercial@crm.ma'], $users['youssef.amrani@crm.ma'], $users['nadia.tazi@crm.ma']];
         $distribution = array_merge(array_fill(0, 16, 1), array_fill(0, 15, 2), array_fill(0, 15, 3), array_fill(0, 14, 4), array_fill(0, 12, 5), array_fill(0, 8, 6));
 
-        for ($i = 0; $i < 80; $i++) {
+        for ($i = 0; $i < 80; ++$i) {
             $contact = $contacts[$i % count($contacts)];
             $variant = intdiv($i, count($contacts));
             $firstName = $contact[0];
-            $lastName = $variant === 0 ? $contact[1] : $contact[1] . ' ' . ($variant + 1);
-            $company = $variant === 0 ? $contact[2] : $contact[2] . ' ' . ['Maroc', 'Plus', 'Group', 'Pro'][$variant % 4];
+            $lastName = 0 === $variant ? $contact[1] : $contact[1].' '.($variant + 1);
+            $company = 0 === $variant ? $contact[2] : $contact[2].' '.['Maroc', 'Plus', 'Group', 'Pro'][$variant % 4];
             $city = $contact[3];
             $stageId = $distribution[$i];
-            $assignee = $i % 16 === 15 ? null : $commercials[$i % count($commercials)];
-            $emailSlug = strtolower(preg_replace('/[^a-z0-9.]/', '', str_replace(' ', '.', $firstName . '.' . $contact[1])));
+            $assignee = 15 === $i % 16 ? null : $commercials[$i % count($commercials)];
+            $emailSlug = strtolower(preg_replace('/[^a-z0-9.]/', '', str_replace(' ', '.', $firstName.'.'.$contact[1])));
             $companySlug = strtolower(preg_replace('/[^a-z0-9]/', '', $company));
-            $email = $emailSlug . ($variant ? ($variant + 1) : '') . '@' . $companySlug . '.ma';
+            $email = $emailSlug.($variant ? ($variant + 1) : '').'@'.$companySlug.'.ma';
             $amount = 12000 + (($i * 13500) % 165000);
             $score = min(100, 20 + (($i % 5) * 12) + ($stageId * 5) + ($amount >= 25000 ? 15 : 0));
             $category = $score >= 70 ? 'CHAUD' : ($score >= 40 ? 'TIEDE' : 'FROID');
@@ -96,14 +96,14 @@ class AppFixtures extends Fixture
                 ->setNotes("Projet d'equipement CRM et suivi commercial pour {$company} a {$city}.")
                 ->setScore($score)
                 ->setScoreCategory($category)
-                ->setOutboundCount($stageId === 1 ? ($i % 2) : min(3, $stageId - 1 + ($i % 2)))
+                ->setOutboundCount(1 === $stageId ? ($i % 2) : min(3, $stageId - 1 + ($i % 2)))
                 ->setStage($stages[$stageId])
                 ->setAssignedTo($assignee);
-            if ($i % 9 !== 0) {
+            if (0 !== $i % 9) {
                 $digits = 10000000 + (($i * 7919) % 89999999);
-                $lead->setPhone('+212 6 ' . substr((string) $digits, 0, 2) . ' ' . substr((string) $digits, 2, 2) . ' ' . substr((string) $digits, 4, 2) . ' ' . substr((string) $digits, 6, 2));
+                $lead->setPhone('+212 6 '.substr((string) $digits, 0, 2).' '.substr((string) $digits, 2, 2).' '.substr((string) $digits, 4, 2).' '.substr((string) $digits, 6, 2));
             }
-            if ($stageId === 6) {
+            if (6 === $stageId) {
                 $lead->setLostReason(['Budget insuffisant', 'Concurrent', 'Delais trop longs'][$i % 3]);
             }
             $manager->persist($lead);
@@ -112,12 +112,12 @@ class AppFixtures extends Fixture
                 $interaction = (new Interaction())
                     ->setLead($lead)
                     ->setType(['CALL', 'EMAIL', 'MEETING', 'NOTE'][$i % 4])
-                    ->setDirection($i % 4 === 3 ? 'INTERNAL' : 'OUTBOUND')
+                    ->setDirection(3 === $i % 4 ? 'INTERNAL' : 'OUTBOUND')
                     ->setContent("Premier echange qualification avec {$firstName} ({$company})")
-                    ->setOccurredAt($anchor->modify('-' . ($i % 4) . ' days'))
+                    ->setOccurredAt($anchor->modify('-'.($i % 4).' days'))
                     ->setCreatedBy($assignee ?? $users['commercial@crm.ma']);
                 $hours = $i < 6 ? -28 : ($i < 14 ? 4 : 48);
-                $interaction->setNextFollowUpAt($anchor->modify(($hours >= 0 ? '+' : '') . $hours . ' hours'));
+                $interaction->setNextFollowUpAt($anchor->modify(($hours >= 0 ? '+' : '').$hours.' hours'));
                 $interaction->setFollowUpNote($i < 6 ? "Relance urgente devis {$company}" : "Suivi proposition {$company}");
                 $interaction->setFollowUpDone($i >= 20);
                 if ($i >= 20) {
@@ -130,10 +130,10 @@ class AppFixtures extends Fixture
                     ->setLead($lead)
                     ->setAssignee($assignee ?? $users['commercial@crm.ma'])
                     ->setTitle("Preparer devis personnalise pour {$company}")
-                    ->setDescription("Preparation commerciale du devis.")
-                    ->setDueAt($anchor->modify(($i - 3) . ' days'))
-                    ->setStatus($i % 4 === 0 ? 'DONE' : 'TODO');
-                if ($i % 4 === 0) {
+                    ->setDescription('Preparation commerciale du devis.')
+                    ->setDueAt($anchor->modify(($i - 3).' days'))
+                    ->setStatus(0 === $i % 4 ? 'DONE' : 'TODO');
+                if (0 === $i % 4) {
                     $task->setCompletedAt($anchor);
                 }
                 $manager->persist($task);

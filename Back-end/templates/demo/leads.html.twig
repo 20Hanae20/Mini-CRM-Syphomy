@@ -4,6 +4,10 @@
 
 {% block body %}
 <h1>Liste des leads</h1>
+{% for message in app.flashes('success') %}
+    <p role="status">{{ message }}</p>
+{% endfor %}
+<p><a href="{{ path('demo_leads_new') }}">Ajouter</a></p>
 <table>
     <thead>
         <tr>
@@ -12,6 +16,7 @@
             <th>Ville</th>
             <th>Étape</th>
             <th>Montant</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -38,6 +43,13 @@
                     {% endif %}
                 </td>
                 <td>{{ lead.estimatedAmount }}</td>
+                <td>
+                    <a href="{{ path('demo_leads_edit', {id: lead.id}) }}" aria-label="Modifier {{ lead.firstName }} {{ lead.lastName }}">✎ Modifier</a>
+                    <form method="post" action="{{ path('demo_leads_delete', {id: lead.id}) }}" style="display:inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete-lead-' ~ lead.id) }}">
+                        <button type="submit" onclick="return confirm('Supprimer ce lead ?');">Supprimer</button>
+                    </form>
+                </td>
             </tr>
         {% else %}
             <tr>

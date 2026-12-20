@@ -6,7 +6,7 @@ final class DemoUserProvider
 {
     public function getCurrentUser(): array
     {
-        return $this->getUsers()[0]; //kay 3ayet 3la methode li fiha ga3 users
+        return $this->getUsers()[0]; // kay 3ayet 3la methode li fiha ga3 users
     }
 
     public function getUsers(): array
@@ -70,6 +70,6 @@ final class DemoUserProvider
         ];
     }
 }
-//final:class qui ne peut pas etre herité
-//getUsers()katraja3 liste fiha ga3 les 5 users 
-//getCurrentUser()katraja3 user li kayn f session daba awel user
+// final:class qui ne peut pas etre herité
+// getUsers()katraja3 liste fiha ga3 les 5 users
+// getCurrentUser()katraja3 user li kayn f session daba awel user

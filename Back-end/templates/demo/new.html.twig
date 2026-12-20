@@ -1,32 +1,14 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Nouvelle relance{% endblock %}
+{% block title %}Ajouter un lead{% endblock %}
 
 {% block body %}
-    <h1>Nouvelle relance</h1>
+<h1>Ajouter un lead</h1>
 
-    {{ form_start(form) }}
-        <div class="form-row">
-            {{ form_label(form.title) }}
-            {{ form_widget(form.title) }}
-            {{ form_errors(form.title) }}
-        </div>
-        <div class="form-row">
-            {{ form_label(form.dueAt) }}
-            {{ form_widget(form.dueAt) }}
-            {{ form_errors(form.dueAt) }}
-        </div>
-        <div class="form-row">
-            {{ form_label(form.status) }}
-            {{ form_widget(form.status) }}
-            {{ form_errors(form.status) }}
-        </div>
-        <div class="form-row">
-            {{ form_label(form.lead) }}
-            {{ form_widget(form.lead) }}
-            {{ form_errors(form.lead) }}
-        </div>
-        <button type="submit" class="btn">Ajouter</button>
-        <a href="{{ path('demo_relances') }}" class="btn btn-secondary">Annuler</a>
-    {{ form_end(form) }}
+{{ form_start(form) }}
+    {{ form_widget(form) }}
+    <button type="submit">Ajouter</button>
+{{ form_end(form) }}
+
+<p><a href="{{ path('demo_leads') }}">Retour à la liste</a></p>
 {% endblock %}

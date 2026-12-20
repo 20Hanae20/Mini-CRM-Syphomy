@@ -24,13 +24,13 @@ final class RoundRobinLeadAssigner implements LeadAssignerInterface
         $users = $this->entityManager->getRepository(User::class)
             ->findBy(['isActive' => true, 'approvalStatus' => 'ACTIVE'], ['id' => 'ASC']);
 
-        if (count($users) === 0) {
+        if (0 === count($users)) {
             return null;
         }
 
         $lastId = $settings->getLastAssignedUser()?->getId();
         $startIndex = 0;
-        if ($lastId !== null) {
+        if (null !== $lastId) {
             foreach ($users as $index => $user) {
                 if ($user->getId() === $lastId) {
                     $startIndex = ($index + 1) % count($users);

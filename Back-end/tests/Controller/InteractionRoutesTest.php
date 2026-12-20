@@ -176,7 +176,7 @@ final class InteractionRoutesTest extends WebTestCase
         self::assertNotNull($leadBody['firstContactedAt']);
         self::assertNotNull($leadBody['lastActivityAt']);
         self::assertSame(1, $leadBody['outboundCount']);
-        self::assertSame(15, $leadBody['score']); // 10 + 5 outbound bonus
+        self::assertSame(10, $leadBody['score']); // 10 points for one outbound interaction
         self::assertSame('FROID', $leadBody['scoreCategory']);
 
         // A stage history row must record the automatic transition.
@@ -225,8 +225,8 @@ final class InteractionRoutesTest extends WebTestCase
         self::assertSame(2, $leadBody['stageId']);
         self::assertNotNull($leadBody['firstContactedAt']);
         self::assertSame(1, $leadBody['outboundCount']);
-        self::assertSame(65, $leadBody['score']); // 60 + 5 outbound bonus
-        self::assertSame('TIEDE', $leadBody['scoreCategory']);
+        self::assertSame(10, $leadBody['score']); // Rules are recomputed from lead attributes
+        self::assertSame('FROID', $leadBody['scoreCategory']);
     }
 
     public function testMeetingDoesNotTriggerAutomaticTransition(): void
@@ -305,7 +305,7 @@ final class InteractionRoutesTest extends WebTestCase
 
         self::assertSame(1, $body['lead']['stageId']); // no automatic transition for INBOUND
         self::assertNull($body['lead']['firstContactedAt']);
-        self::assertSame(10, $body['lead']['score']); // no outbound bonus
+        self::assertSame(0, $body['lead']['score']); // no identity or outbound points
         self::assertSame(0, $body['lead']['outboundCount']);
     }
 
@@ -346,7 +346,7 @@ final class InteractionRoutesTest extends WebTestCase
         self::assertSame('INTERNAL', $body['interaction']['direction']);
         self::assertSame(1, $body['lead']['stageId']);
         self::assertNull($body['lead']['firstContactedAt']);
-        self::assertSame(10, $body['lead']['score']);
+        self::assertSame(0, $body['lead']['score']);
         self::assertSame(0, $body['lead']['outboundCount']);
     }
 
