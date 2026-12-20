@@ -9,7 +9,7 @@ class Task
 {
     #[ORM\Id, ORM\GeneratedValue, ORM\Column] private ?int $id = null;
     #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: true)] private ?Lead $lead = null;
-    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: false)] private User $assignee;
+    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')] private ?User $assignee = null;
     #[ORM\Column(length: 180)] private string $title = '';
     #[ORM\Column(type: 'text', nullable: true)] private ?string $description = null;
     #[ORM\Column] private \DateTimeImmutable $dueAt;
@@ -40,12 +40,12 @@ class Task
         return $this;
     }
 
-    public function getAssignee(): User
+    public function getAssignee(): ?User
     {
         return $this->assignee;
     }
 
-    public function setAssignee(User $assignee): static
+    public function setAssignee(?User $assignee): static
     {
         $this->assignee = $assignee;
 

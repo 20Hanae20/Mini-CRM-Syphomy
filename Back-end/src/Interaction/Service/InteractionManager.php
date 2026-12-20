@@ -100,7 +100,7 @@ final class InteractionManager
     {
         if (
             'ROLE_ADMIN' !== $actor->getRole()
-            && $interaction->getCreatedBy()->getId() !== $actor->getId()
+            && $interaction->getCreatedBy()?->getId() !== $actor->getId()
         ) {
             throw new ApiException(JsonResponse::HTTP_FORBIDDEN, 'Only the author or an admin can modify this interaction.');
         }

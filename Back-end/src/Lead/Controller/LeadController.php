@@ -786,7 +786,7 @@ final class LeadController extends AbstractController
             $interactionRows[] = [
                 'id' => $interactionId,
                 'leadId' => (string) $lead->getId(),
-                'userId' => (string) $interaction->getCreatedBy()->getId(),
+                'userId' => $interaction->getCreatedBy() ? (string) $interaction->getCreatedBy()->getId() : null,
                 'type' => $interaction->getType(),
                 'direction' => $interaction->getDirection(),
                 'summary' => $interaction->getContent(),
@@ -797,7 +797,7 @@ final class LeadController extends AbstractController
                     'id' => $interactionId,
                     'interactionId' => $interactionId,
                     'leadId' => (string) $lead->getId(),
-                    'userId' => (string) $interaction->getCreatedBy()->getId(),
+                    'userId' => $interaction->getCreatedBy() ? (string) $interaction->getCreatedBy()->getId() : null,
                     'note' => $interaction->getFollowUpNote() ?? '',
                     'dueAt' => $interaction->getNextFollowUpAt()->format('Y-m-d\TH:i:s\Z'),
                     'completedAt' => $interaction->getFollowUpCompletedAt()?->format('Y-m-d\TH:i:s\Z'),
@@ -815,7 +815,7 @@ final class LeadController extends AbstractController
             $taskRows[] = [
                 'id' => 'task-'.$task->getId(),
                 'leadId' => (string) $lead->getId(),
-                'userId' => (string) $task->getAssignee()->getId(),
+                'userId' => $task->getAssignee() ? (string) $task->getAssignee()->getId() : null,
                 'title' => $task->getTitle(),
                 'description' => $task->getDescription(),
                 'dueAt' => $task->getDueAt()->format('Y-m-d\TH:i:s\Z'),
@@ -833,8 +833,8 @@ final class LeadController extends AbstractController
                 'leadId' => (string) $lead->getId(),
                 'fromStageId' => $history->getFromStage()?->getId(),
                 'toStageId' => $history->getToStage()->getId(),
-                'actorId' => (string) $history->getChangedBy()->getId(),
-                'actorName' => $history->getChangedBy()->getFirstName().' '.$history->getChangedBy()->getLastName(),
+                'actorId' => $history->getChangedBy() ? (string) $history->getChangedBy()->getId() : null,
+                'actorName' => $history->getChangedBy() ? $history->getChangedBy()->getFirstName().' '.$history->getChangedBy()->getLastName() : null,
                 'reason' => $history->getReason(),
                 'createdAt' => $history->getChangedAt()?->format('Y-m-d\TH:i:s\Z'),
             ];
@@ -847,7 +847,7 @@ final class LeadController extends AbstractController
                 'id' => 'ah-'.$history->getId(),
                 'leadId' => (string) $lead->getId(),
                 'fromUserId' => $history->getAssignedBy() ? (string) $history->getAssignedBy()->getId() : null,
-                'toUserId' => (string) $history->getAssignee()->getId(),
+                'toUserId' => $history->getAssignee() ? (string) $history->getAssignee()->getId() : null,
                 'mode' => $history->getReason(),
                 'createdAt' => $history->getAssignedAt()->format('Y-m-d\TH:i:s\Z'),
             ];

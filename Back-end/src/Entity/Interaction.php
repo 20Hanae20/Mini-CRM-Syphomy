@@ -13,7 +13,7 @@ class Interaction
     #[ORM\Column(length: 20)] private string $direction = 'INTERNAL';
     #[ORM\Column(type: 'text')] private string $content = '';
     #[ORM\Column] private \DateTimeImmutable $occurredAt;
-    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: false)] private User $createdBy;
+    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')] private ?User $createdBy = null;
     #[ORM\Column(nullable: true)] private ?\DateTimeImmutable $nextFollowUpAt = null;
     #[ORM\Column(type: 'text', nullable: true)] private ?string $followUpNote = null;
     #[ORM\Column] private bool $followUpDone = false;
@@ -92,12 +92,12 @@ class Interaction
         return $this;
     }
 
-    public function getCreatedBy(): User
+    public function getCreatedBy(): ?User
     {
         return $this->createdBy;
     }
 
-    public function setCreatedBy(User $createdBy): static
+    public function setCreatedBy(?User $createdBy): static
     {
         $this->createdBy = $createdBy;
 

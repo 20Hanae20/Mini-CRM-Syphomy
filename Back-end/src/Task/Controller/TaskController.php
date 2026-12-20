@@ -247,7 +247,7 @@ final class TaskController extends AbstractController
 
     private function assertCanManageTask(Task $task, User $user): void
     {
-        if ('ROLE_ADMIN' !== $user->getRole() && $task->getAssignee()->getId() !== $user->getId()) {
+        if ('ROLE_ADMIN' !== $user->getRole() && $task->getAssignee()?->getId() !== $user->getId()) {
             throw new ApiException(JsonResponse::HTTP_FORBIDDEN, 'Only the assignee or an admin can manage this task.');
         }
     }
@@ -264,7 +264,7 @@ final class TaskController extends AbstractController
         return [
             'id' => (string) $task->getId(),
             'leadId' => $task->getLead() ? (string) $task->getLead()->getId() : null,
-            'userId' => (string) $task->getAssignee()->getId(),
+            'userId' => $task->getAssignee() ? (string) $task->getAssignee()->getId() : null,
             'title' => $task->getTitle(),
             'dueAt' => $task->getDueAt() ? $task->getDueAt()->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z') : null,
             'status' => $status,
