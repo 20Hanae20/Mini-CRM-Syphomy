@@ -23,7 +23,7 @@ final class PublicLeadController extends AbstractController
         path: '/api/v1/public/leads',
         summary: 'Create a public lead from the website form',
         tags: ['PublicLeads'],
-        security: [['ApiKey' => []]],
+        security: [[], ['ApiKey' => []]],
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(
             required: ['email', 'consentCndp'],
             properties: [
@@ -40,7 +40,7 @@ final class PublicLeadController extends AbstractController
         )),
         responses: [
             new OA\Response(response: 200, description: 'Lead accepted'),
-            new OA\Response(response: 401, description: 'Missing or invalid API key'),
+            new OA\Response(response: 401, description: 'Invalid API key'),
             new OA\Response(response: 429, description: 'Too many requests'),
             new OA\Response(response: 'default', description: 'Standard API error', content: new OA\JsonContent(ref: '#/components/schemas/ApiError')),
         ],

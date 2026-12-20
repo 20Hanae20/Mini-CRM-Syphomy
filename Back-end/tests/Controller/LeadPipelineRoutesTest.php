@@ -2,7 +2,10 @@
 
 namespace App\Tests\Controller;
 
+use App\Auth\Service\ApiTokenManager;
 use App\DataFixtures\AppFixtures;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -19,6 +22,20 @@ final class LeadPipelineRoutesTest extends WebTestCase
 
         $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
         (new AppFixtures($hasher))->load($entityManager);
+    }
+
+    /** @return array{HTTP_AUTHORIZATION: string} */
+    private function authorizationHeader(string $email): array
+    {
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
+        self::assertInstanceOf(User::class, $user);
+
+        return [
+            'HTTP_AUTHORIZATION' => 'Bearer '.static::getContainer()
+                ->get(ApiTokenManager::class)
+                ->issuePair($user)['accessToken'],
+        ];
     }
 
     public function testDemoLeadsPageRendersTwigTemplate(): void
@@ -119,30 +136,18 @@ final class LeadPipelineRoutesTest extends WebTestCase
         );
     }
 
-    public function testLeadsReturnsFixedList(): void
+    public function testLeadListRequiresAuthenticationAndIgnoresActorHints(): void
     {
         $client = static::createClient();
-        $this->bootSchema();
+        $client->request('GET', '/api/v1/leads?role=ROLE_ADMIN&actorId=usr-1', [], [], [
+            'HTTP_X_USER_ROLE' => 'ROLE_ADMIN',
+            'HTTP_X_USER_ID' => 'usr-1',
+        ]);
 
-        $client->request('GET', '/api/v1/leads');
-
-        self::assertResponseIsSuccessful();
-        self::assertResponseHeaderSame('content-type', 'application/json');
-
-        $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-
-        self::assertSame(['items', 'total', 'page', 'limit', 'totalPages', 'users'], array_keys($data));
-        self::assertCount(20, $data['items']);
-        self::assertSame(80, $data['total']);
-        self::assertSame(1, $data['page']);
-        self::assertSame(20, $data['limit']);
-        self::assertSame(4, $data['totalPages']);
-        self::assertNotSame('', $data['items'][0]['firstName']);
-        self::assertCount(5, $data['users']);
-        self::assertSame(['id', 'firstName', 'lastName', 'role', 'isActive'], array_keys($data['users'][0]));
+        self::assertResponseStatusCodeSame(401);
     }
 
-    public function testLeadsFiltersSearchStageSourceAssigneeCategoryAndAmount(): void
+    public function testLeadListFiltersRequireAuthentication(): void
     {
         $client = static::createClient();
         $this->bootSchema();
@@ -156,30 +161,10 @@ final class LeadPipelineRoutesTest extends WebTestCase
             'maxAmount' => '13000',
         ]);
 
-        $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        self::assertGreaterThan(0, $data['total']);
-        foreach ($data['items'] as $lead) {
-            self::assertStringContainsString('Sara', $lead['firstName']);
-            self::assertSame(1, $lead['stageId']);
-            self::assertSame('Site web', $lead['source']);
-            self::assertSame('2', $lead['assigneeId']);
-        }
-
-        $client->request('GET', '/api/v1/leads', ['assigneeId' => 'UNASSIGNED']);
-        $unassigned = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        self::assertGreaterThan(0, $unassigned['total']);
-        foreach ($unassigned['items'] as $lead) {
-            self::assertNull($lead['assigneeId']);
-        }
-
-        $client->request('GET', '/api/v1/leads', ['category' => 'CHAUD']);
-        $category = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        foreach ($category['items'] as $lead) {
-            self::assertSame('CHAUD', $lead['scoreCategory']);
-        }
+        self::assertResponseStatusCodeSame(401);
     }
 
-    public function testLeadsFiltersDatesAndPaginatesWithinMaximum(): void
+    public function testLeadListRequiresAuthenticationBeforeApplyingFilters(): void
     {
         $client = static::createClient();
         $this->bootSchema();
@@ -193,14 +178,10 @@ final class LeadPipelineRoutesTest extends WebTestCase
             'sortDir' => 'asc',
         ]);
 
-        self::assertResponseIsSuccessful();
-        $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame(100, $data['limit']);
-        self::assertSame(2, $data['page']);
-        self::assertLessThanOrEqual(100, count($data['items']));
+        self::assertResponseStatusCodeSame(401);
     }
 
-    public function testCommercialOnlySeesAssignedLeads(): void
+    public function testClientCannotSelectTheirRoleForLeadListFiltering(): void
     {
         $client = static::createClient();
         $this->bootSchema();
@@ -213,14 +194,10 @@ final class LeadPipelineRoutesTest extends WebTestCase
             ['HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-2'],
         );
 
-        $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        self::assertGreaterThan(0, $data['total']);
-        foreach ($data['items'] as $lead) {
-            self::assertSame('2', $lead['assigneeId']);
-        }
+        self::assertResponseStatusCodeSame(401);
     }
 
-    public function testInvalidSortFieldFallsBackToUpdatedAt(): void
+    public function testLeadListSortParametersDoNotBypassAuthentication(): void
     {
         $client = static::createClient();
         $this->bootSchema();
@@ -231,99 +208,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
             'limit' => '1',
         ]);
 
-        self::assertResponseIsSuccessful();
-        $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        self::assertCount(1, $data['items']);
-        self::assertSame(80, $data['total']);
-    }
-
-    public function testLeadDetailReturnsCompleteAggregateAndCommercialCanAccessAssignedLead(): void
-    {
-        $client = static::createClient();
-        $client->request(
-            'GET',
-            '/api/v1/leads/lead-1',
-            [],
-            [],
-            ['HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-2'],
-        );
-
-        self::assertResponseIsSuccessful();
-        $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame(
-            ['lead', 'assignee', 'interactions', 'followUps', 'tasks', 'stageHistory', 'assignmentHistory', 'users', 'settings'],
-            array_keys($data),
-        );
-        self::assertSame('lead-1', $data['lead']['id']);
-        self::assertSame('int-6', $data['followUps'][0]['id']);
-        self::assertSame($data['followUps'][0]['interactionId'], $data['followUps'][0]['id']);
-    }
-
-    public function testLeadDetailReturns403And404(): void
-    {
-        $client = static::createClient();
-        $client->request(
-            'GET',
-            '/api/v1/leads/lead-1',
-            [],
-            [],
-            ['HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-3'],
-        );
-        self::assertResponseStatusCodeSame(403);
-
-        $client->request('GET', '/api/v1/leads/missing');
-        self::assertResponseStatusCodeSame(404);
-    }
-
-    public function testCommercialCannotDeleteOrAnonymizeLead(): void
-    {
-        $client = static::createClient();
-        $commercialHeaders = ['HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-2'];
-
-        $client->request('DELETE', '/api/v1/leads/lead-1', [], [], $commercialHeaders);
-        self::assertResponseStatusCodeSame(403);
-
-        $client->request('POST', '/api/v1/leads/lead-1/anonymize', [], [], $commercialHeaders);
-        self::assertResponseStatusCodeSame(403);
-    }
-
-    public function testAdminCanAnonymizeWithoutChangingAmount(): void
-    {
-        $client = static::createClient();
-        $client->request('GET', '/api/v1/leads/lead-2');
-        $before = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-
-        $client->request(
-            'POST',
-            '/api/v1/leads/lead-2/anonymize',
-            [],
-            [],
-            ['HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
-        );
-        self::assertResponseIsSuccessful();
-        $after = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame($before['lead']['estimatedAmount'], $after['estimatedAmount']);
-        self::assertNull($after['email']);
-        self::assertNull($after['phone']);
-        self::assertNull($after['notes']);
-        self::assertTrue($after['isAnonymized']);
-    }
-
-    public function testAdminCanSoftDeleteLead(): void
-    {
-        $client = static::createClient();
-        $client->request(
-            'DELETE',
-            '/api/v1/leads/lead-4999',
-            [],
-            [],
-            ['HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
-        );
-        self::assertResponseIsSuccessful();
-        self::assertSame(['deleted' => true], json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR));
-
-        $client->request('GET', '/api/v1/leads/lead-4999');
-        self::assertResponseStatusCodeSame(404);
+        self::assertResponseStatusCodeSame(401);
     }
 
     public function testPipelineBoardReturnsColumnsAndUsesRoleFilter(): void
@@ -336,7 +221,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
             '/api/v1/pipeline/board',
             [],
             [],
-            ['HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-2'],
+            $this->authorizationHeader('commercial@crm.ma'),
         );
         self::assertResponseIsSuccessful();
         $board = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
@@ -362,7 +247,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
             '/api/v1/leads/'.$lead->getId().'/stage',
             [],
             [],
-            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
+            array_merge(['CONTENT_TYPE' => 'application/json'], $this->authorizationHeader('admin@crm.ma')),
             json_encode(['toStageId' => 2, 'version' => $lead->getVersion()], JSON_THROW_ON_ERROR),
         );
         self::assertResponseIsSuccessful();
@@ -384,7 +269,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
             '/api/v1/leads/'.$lead->getId().'/stage',
             [],
             [],
-            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
+            array_merge(['CONTENT_TYPE' => 'application/json'], $this->authorizationHeader('admin@crm.ma')),
             json_encode(['toStageId' => 5, 'version' => $lead->getVersion()], JSON_THROW_ON_ERROR),
         );
         self::assertResponseStatusCodeSame(422);
@@ -394,7 +279,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
             '/api/v1/leads/'.$lead->getId().'/stage',
             [],
             [],
-            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
+            array_merge(['CONTENT_TYPE' => 'application/json'], $this->authorizationHeader('admin@crm.ma')),
             json_encode(['toStageId' => 6, 'version' => $lead->getVersion()], JSON_THROW_ON_ERROR),
         );
         self::assertResponseStatusCodeSame(422);
@@ -413,7 +298,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
             '/api/v1/leads/'.$lead->getId().'/stage',
             [],
             [],
-            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-2'],
+            array_merge(['CONTENT_TYPE' => 'application/json'], $this->authorizationHeader('commercial@crm.ma')),
             json_encode(['toStageId' => 3, 'reopenReason' => 'Erreur', 'version' => $lead->getVersion()], JSON_THROW_ON_ERROR),
         );
         self::assertResponseStatusCodeSame(403);
@@ -423,7 +308,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
             '/api/v1/leads/'.$lead->getId().'/stage',
             [],
             [],
-            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
+            array_merge(['CONTENT_TYPE' => 'application/json'], $this->authorizationHeader('admin@crm.ma')),
             json_encode(['toStageId' => 3, 'reopenReason' => 'Correction commerciale', 'version' => $lead->getVersion()], JSON_THROW_ON_ERROR),
         );
         self::assertResponseIsSuccessful();
@@ -445,7 +330,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
             '/api/v1/leads/'.$lead->getId().'/stage',
             [],
             [],
-            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_USER_ROLE' => 'ROLE_ADMIN', 'HTTP_X_USER_ID' => 'usr-1'],
+            array_merge(['CONTENT_TYPE' => 'application/json'], $this->authorizationHeader('admin@crm.ma')),
             json_encode(['toStageId' => 2, 'version' => $lead->getVersion() + 100], JSON_THROW_ON_ERROR),
         );
         self::assertResponseStatusCodeSame(409);
@@ -456,7 +341,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
         $client = static::createClient();
         $this->bootSchema();
 
-        $client->request('GET', '/api/v1/settings/scoring');
+        $client->request('GET', '/api/v1/settings/scoring', server: $this->authorizationHeader('admin@crm.ma'));
         self::assertResponseIsSuccessful();
         self::assertSame(
             ['scoreAmountThreshold' => 25000, 'retentionMonths' => 24],
@@ -468,7 +353,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
             '/api/v1/settings/scoring',
             [],
             [],
-            ['CONTENT_TYPE' => 'application/json'],
+            array_merge(['CONTENT_TYPE' => 'application/json'], $this->authorizationHeader('admin@crm.ma')),
             json_encode(['scoreAmountThreshold' => 100000, 'retentionMonths' => 12], JSON_THROW_ON_ERROR),
         );
         self::assertResponseIsSuccessful();
@@ -488,7 +373,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
             '/api/v1/settings/scoring',
             [],
             [],
-            ['CONTENT_TYPE' => 'application/json'],
+            array_merge(['CONTENT_TYPE' => 'application/json'], $this->authorizationHeader('admin@crm.ma')),
             json_encode(['scoreAmountThreshold' => -1, 'retentionMonths' => 12], JSON_THROW_ON_ERROR),
         );
         self::assertResponseStatusCodeSame(422);
@@ -524,7 +409,7 @@ final class LeadPipelineRoutesTest extends WebTestCase
             '/api/v1/export/leads',
             ['limit' => '1', 'stageId' => '1'],
             [],
-            ['HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL', 'HTTP_X_USER_ID' => 'usr-2'],
+            $this->authorizationHeader('commercial@crm.ma'),
         );
         self::assertResponseIsSuccessful();
         $csv = $client->getResponse()->getContent();

@@ -36,6 +36,13 @@ services:
     App\Shared\Contract\NotifierInterface:
         alias: App\Shared\Service\LogNotifier
 
+    App\Shared\Contract\AuditLoggerInterface:
+        alias: App\Audit\Service\AuditLogger
+
+    App\Auth\Controller\AuthController:
+        arguments:
+            $loginLimiter: '@limiter.login_attempts'
+
     App\Auth\Security\PublicApiKeyAuthenticator:
         arguments:
             $publicApiKey: '%env(PUBLIC_LEAD_API_KEY)%'

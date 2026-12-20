@@ -2,8 +2,10 @@
 
 namespace App\Tests\Controller;
 
+use App\Auth\Service\ApiTokenManager;
 use App\Entity\PipelineStage;
 use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -44,17 +46,27 @@ final class LeadCreationRoutesTest extends WebTestCase
         $entityManager->flush();
     }
 
+    private function accessToken(string $email): string
+    {
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
+        self::assertInstanceOf(User::class, $user);
+
+        return static::getContainer()->get(ApiTokenManager::class)->issuePair($user)['accessToken'];
+    }
+
     public function testT08CreationRejectsMissingContactAndDuplicate(): void
     {
         $client = static::createClient();
         $this->bootSchema();
+        $authorization = 'Bearer '.$this->accessToken('admin@crm.ma');
 
         $client->request(
             'POST',
             '/api/v1/leads',
             server: [
                 'HTTP_CONTENT_TYPE' => 'application/json',
-                'HTTP_X_USER_ROLE' => 'ROLE_ADMIN',
+                'HTTP_AUTHORIZATION' => $authorization,
             ],
             content: json_encode([
                 'firstName' => 'Sara',
@@ -68,8 +80,7 @@ final class LeadCreationRoutesTest extends WebTestCase
             '/api/v1/leads',
             server: [
                 'HTTP_CONTENT_TYPE' => 'application/json',
-                'HTTP_X_USER_ROLE' => 'ROLE_ADMIN',
-                'HTTP_X_USER_ID' => '1',
+                'HTTP_AUTHORIZATION' => $authorization,
             ],
             content: json_encode([
                 'firstName' => 'Sara',
@@ -85,8 +96,7 @@ final class LeadCreationRoutesTest extends WebTestCase
             '/api/v1/leads',
             server: [
                 'HTTP_CONTENT_TYPE' => 'application/json',
-                'HTTP_X_USER_ROLE' => 'ROLE_ADMIN',
-                'HTTP_X_USER_ID' => '1',
+                'HTTP_AUTHORIZATION' => $authorization,
             ],
             content: json_encode([
                 'firstName' => 'Autre',
@@ -103,8 +113,7 @@ final class LeadCreationRoutesTest extends WebTestCase
             '/api/v1/leads',
             server: [
                 'HTTP_CONTENT_TYPE' => 'application/json',
-                'HTTP_X_USER_ROLE' => 'ROLE_ADMIN',
-                'HTTP_X_USER_ID' => '1',
+                'HTTP_AUTHORIZATION' => $authorization,
             ],
             content: json_encode([
                 'firstName' => 'Doublon',
@@ -119,6 +128,7 @@ final class LeadCreationRoutesTest extends WebTestCase
             'GET',
             '/api/v1/leads/duplicate-check',
             ['email' => 'SARA@EXAMPLE.MA', 'phone' => ''],
+            server: ['HTTP_AUTHORIZATION' => $authorization],
         );
         self::assertResponseIsSuccessful();
         $check = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
@@ -129,14 +139,14 @@ final class LeadCreationRoutesTest extends WebTestCase
     {
         $client = static::createClient();
         $this->bootSchema();
+        $authorization = 'Bearer '.$this->accessToken('commercial@crm.ma');
 
         $client->request(
             'POST',
             '/api/v1/leads',
             server: [
                 'HTTP_CONTENT_TYPE' => 'application/json',
-                'HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL',
-                'HTTP_X_USER_ID' => 'usr-2',
+                'HTTP_AUTHORIZATION' => $authorization,
             ],
             content: json_encode([
                 'firstName' => 'Youssef',
@@ -154,8 +164,7 @@ final class LeadCreationRoutesTest extends WebTestCase
             '/api/v1/leads/'.$created['id'],
             server: [
                 'HTTP_CONTENT_TYPE' => 'application/json',
-                'HTTP_X_USER_ROLE' => 'ROLE_COMMERCIAL',
-                'HTTP_X_USER_ID' => 'usr-2',
+                'HTTP_AUTHORIZATION' => $authorization,
             ],
             content: json_encode(['version' => 999], JSON_THROW_ON_ERROR),
         );
