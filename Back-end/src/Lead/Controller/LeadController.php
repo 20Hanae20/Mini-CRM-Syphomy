@@ -349,14 +349,19 @@ final class LeadController extends AbstractController
     public function duplicateCheck(
         Request $request,
         DuplicateFinderInterface $duplicateFinder,
+        TokenStorageInterface $security,
     ): JsonResponse {
         $duplicate = $duplicateFinder->find([
             'email' => $request->query->get('email'),
             'phone' => $request->query->get('phone'),
             'excludeId' => $request->query->get('excludeId'),
         ]);
+        $actor = $this->resolveActorUser($security);
 
-        return $this->json(['duplicate' => [] === $duplicate ? null : $duplicate]);
+        return $this->json([
+            'duplicate' => [] !== $duplicate && $this->canViewDuplicate($actor, $duplicate) ? $duplicate : null,
+            'duplicateExists' => [] !== $duplicate,
+        ]);
     }
 
     #[Route('/leads', name: 'api_v1_leads_create', methods: ['POST'])]
@@ -388,7 +393,8 @@ final class LeadController extends AbstractController
         ];
         $duplicate = $duplicateFinder->find($candidate);
         if ([] !== $duplicate && !$forceDuplicate) {
-            throw new ApiException(409, 'Duplicate lead.', ['existingLead' => $duplicate]);
+            $details = $this->canViewDuplicate($actor, $duplicate) ? ['existingLead' => $duplicate] : [];
+            throw new ApiException(409, 'Duplicate lead.', $details);
         }
 
         $stage = $entityManager->getRepository(PipelineStage::class)->findOneBy(['position' => 1]);
@@ -714,7 +720,8 @@ final class LeadController extends AbstractController
             'excludeId' => (string) $lead->getId(),
         ]);
         if ([] !== $duplicate && !$forceDuplicate) {
-            throw new ApiException(409, 'Duplicate lead.', ['existingLead' => $duplicate]);
+            $details = $this->canViewDuplicate($actor, $duplicate) ? ['existingLead' => $duplicate] : [];
+            throw new ApiException(409, 'Duplicate lead.', $details);
         }
 
         if (array_key_exists('firstName', $payload)) {
@@ -941,6 +948,18 @@ final class LeadController extends AbstractController
     private function isCommercial(?User $actor): bool
     {
         return 'ROLE_COMMERCIAL' === $actor?->getRole();
+    }
+
+    /** @param array<string, mixed> $duplicate */
+    private function canViewDuplicate(?User $actor, array $duplicate): bool
+    {
+        if ('ROLE_ADMIN' === $actor?->getRole()) {
+            return true;
+        }
+
+        return 'ROLE_COMMERCIAL' === $actor?->getRole()
+            && null !== $actor->getId()
+            && (string) $actor->getId() === (string) ($duplicate['assigneeId'] ?? '');
     }
 
     private function resolveActorUser(TokenStorageInterface $security): ?User

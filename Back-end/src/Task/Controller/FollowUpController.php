@@ -6,6 +6,7 @@ use App\Entity\Interaction;
 use App\Entity\Lead;
 use App\Entity\Task;
 use App\Entity\User;
+use App\Repository\LeadRepository;
 use App\Shared\Exception\ApiException;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenApi\Attributes as OA;
@@ -20,6 +21,7 @@ final class FollowUpController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly TokenStorageInterface $tokenStorage,
+        private readonly LeadRepository $leadRepository,
     ) {
     }
 
@@ -66,7 +68,7 @@ final class FollowUpController extends AbstractController
         }
 
         // Leads for selector (deduplicated)
-        $leads = $this->normalizeLeads($this->getLeads(array_unique($leadIds)));
+        $leads = $this->normalizeLeads($this->getLeads(array_unique($leadIds), $user));
 
         return $this->json([
             'followUps' => $followUps,
@@ -148,8 +150,11 @@ final class FollowUpController extends AbstractController
             ->andWhere('i.nextFollowUpAt IS NOT NULL');
 
         if ('ROLE_ADMIN' !== $user->getRole()) {
-            $qb->andWhere('i.createdBy = :userId')
-                ->setParameter('userId', $user->getId());
+            $qb->innerJoin('i.lead', 'lead')
+                ->andWhere('i.createdBy = :actor')
+                ->andWhere('lead.assignedTo = :actor')
+                ->andWhere('lead.deletedAt IS NULL')
+                ->setParameter('actor', $user);
         }
 
         return $qb->getQuery()->getResult();
@@ -164,26 +169,28 @@ final class FollowUpController extends AbstractController
             ->andWhere('t.deletedAt IS NULL');
 
         if ('ROLE_ADMIN' !== $user->getRole()) {
-            $qb->andWhere('t.assignee = :userId')
-                ->setParameter('userId', $user->getId());
+            $qb->leftJoin('t.lead', 'lead')
+                ->andWhere('t.assignee = :actor')
+                ->andWhere('(t.lead IS NULL OR (lead.assignedTo = :actor AND lead.deletedAt IS NULL))')
+                ->setParameter('actor', $user);
         }
 
         return $qb->getQuery()->getResult();
     }
 
     /** @return array<int, array<string, mixed>> */
-    private function getLeads(array $leadIds): array
+    private function getLeads(array $leadIds, User $actor): array
     {
         if (empty($leadIds)) {
             return [];
         }
 
-        $qb = $this->entityManager->getRepository(Lead::class)->createQueryBuilder('l')
+        $qb = $this->leadRepository->createQueryBuilder('l')
             ->andWhere('l.deletedAt IS NULL')
             ->andWhere('l.id IN (:ids)')
             ->setParameter('ids', $leadIds);
 
-        return $qb->getQuery()->getResult();
+        return $this->leadRepository->applyActorFilter($qb, $actor)->getQuery()->getResult();
     }
 
     private function findInteraction(int $id): Interaction

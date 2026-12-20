@@ -710,6 +710,102 @@ final class FollowUpRoutesTest extends WebTestCase
         self::assertSame('TODO', $body['task']['status']);
     }
 
+    public function testCommercialCannotCreateOrAttachTaskToAnotherCommercialsLead(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+
+        $commercial = $this->createUser('commercial.task-owner@crm.test', 'ROLE_COMMERCIAL');
+        $otherCommercial = $this->createUser('other.task-owner@crm.test', 'ROLE_COMMERCIAL');
+        $stage = $this->createStage('Nouveau', 1);
+        $entityManager = $this->freshEntityManager();
+        $foreignLead = (new Lead())
+            ->setFirstName('Private')
+            ->setLastName('Lead')
+            ->setCompany('Private Company')
+            ->setStage($stage)
+            ->setAssignedTo($otherCommercial);
+        $task = (new Task())
+            ->setAssignee($commercial)
+            ->setTitle('Owned task')
+            ->setDueAt(new \DateTimeImmutable('+2 days'));
+        $entityManager->persist($foreignLead);
+        $entityManager->persist($task);
+        $entityManager->flush();
+
+        $token = $this->login($client, $commercial->getEmail());
+        $headers = [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
+            'HTTP_CONTENT_TYPE' => 'application/json',
+        ];
+
+        $client->request(
+            'POST',
+            '/api/v1/tasks',
+            [],
+            [],
+            $headers,
+            json_encode(['title' => 'Private lead task', 'leadId' => (string) $foreignLead->getId()]),
+        );
+        self::assertResponseStatusCodeSame(403);
+
+        $client->request(
+            'PATCH',
+            '/api/v1/tasks/'.$task->getId(),
+            [],
+            [],
+            $headers,
+            json_encode(['leadId' => (string) $foreignLead->getId()]),
+        );
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testFollowUpListHidesTasksAndInteractionsForAnotherCommercialsLead(): void
+    {
+        $client = static::createClient();
+        $this->bootSchema();
+
+        $commercial = $this->createUser('commercial.foreign-followup@crm.test', 'ROLE_COMMERCIAL');
+        $otherCommercial = $this->createUser('other.foreign-followup@crm.test', 'ROLE_COMMERCIAL');
+        $stage = $this->createStage('Nouveau', 1);
+        $entityManager = $this->freshEntityManager();
+        $foreignLead = (new Lead())
+            ->setFirstName('Private')
+            ->setLastName('Lead')
+            ->setCompany('Private Company')
+            ->setStage($stage)
+            ->setAssignedTo($otherCommercial);
+        $task = (new Task())
+            ->setAssignee($commercial)
+            ->setTitle('Legacy foreign task')
+            ->setLead($foreignLead)
+            ->setDueAt(new \DateTimeImmutable('+2 days'));
+        $interaction = (new Interaction())
+            ->setLead($foreignLead)
+            ->setType('CALL')
+            ->setDirection('OUTBOUND')
+            ->setContent('Legacy foreign follow-up')
+            ->setOccurredAt(new \DateTimeImmutable())
+            ->setCreatedBy($commercial)
+            ->setNextFollowUpAt(new \DateTimeImmutable('+2 days'))
+            ->setFollowUpNote('Private follow-up');
+        $entityManager->persist($foreignLead);
+        $entityManager->persist($task);
+        $entityManager->persist($interaction);
+        $entityManager->flush();
+
+        $token = $this->login($client, $commercial->getEmail());
+        $client->request('GET', '/api/v1/follow-ups', [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
+        ]);
+
+        self::assertResponseIsSuccessful();
+        $data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame([], $data['followUps']);
+        self::assertSame([], $data['tasks']);
+        self::assertSame([], $data['leads']);
+    }
+
     public function testPatchTaskTogglesTodoDone(): void
     {
         $client = static::createClient();

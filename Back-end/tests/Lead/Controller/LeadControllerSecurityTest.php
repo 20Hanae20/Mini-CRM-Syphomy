@@ -97,6 +97,61 @@ final class LeadControllerSecurityTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
+    public function testCommercialCannotReadAnotherCommercialLeadThroughDuplicateEndpoints(): void
+    {
+        $commercial = $this->createUser('commercial@example.test', 'ROLE_COMMERCIAL');
+        $otherCommercial = $this->createUser('other@example.test', 'ROLE_COMMERCIAL');
+        $stage = $this->createStage();
+        $otherLead = $this->createLead('Private lead', $stage, $otherCommercial);
+        $otherLead->setEmail('private@example.test');
+        $ownLead = $this->createLead('Owned lead', $stage, $commercial);
+        $ownLead->setEmail('owned@example.test');
+        $this->entityManager->flush();
+
+        $accessToken = static::getContainer()->get(ApiTokenManager::class)->issuePair($commercial)['accessToken'];
+        $headers = ['HTTP_AUTHORIZATION' => 'Bearer '.$accessToken];
+
+        $this->client->request(
+            'GET',
+            '/api/v1/leads/duplicate-check?email=private%40example.test',
+            [],
+            [],
+            $headers,
+        );
+        self::assertResponseIsSuccessful();
+        $duplicateCheck = json_decode($this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertTrue($duplicateCheck['duplicateExists']);
+        self::assertNull($duplicateCheck['duplicate']);
+
+        $this->client->request(
+            'POST',
+            '/api/v1/leads',
+            [],
+            [],
+            array_merge(['HTTP_CONTENT_TYPE' => 'application/json'], $headers),
+            json_encode([
+                'firstName' => 'New',
+                'lastName' => 'Contact',
+                'email' => 'private@example.test',
+            ], JSON_THROW_ON_ERROR),
+        );
+        self::assertResponseStatusCodeSame(409);
+        $createError = json_decode($this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertArrayNotHasKey('existingLead', $createError);
+
+        $this->client->request(
+            'PATCH',
+            '/api/v1/leads/'.$ownLead->getId(),
+            [],
+            [],
+            array_merge(['HTTP_CONTENT_TYPE' => 'application/json'], $headers),
+            json_encode(['email' => 'private@example.test'], JSON_THROW_ON_ERROR),
+        );
+        self::assertResponseStatusCodeSame(409);
+        $updateError = json_decode($this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertArrayNotHasKey('existingLead', $updateError);
+    }
+
     public function testBoardAndDashboardListsUseTheAuthenticatedActorFilter(): void
     {
         $commercial = $this->createUser('commercial@example.test', 'ROLE_COMMERCIAL');
