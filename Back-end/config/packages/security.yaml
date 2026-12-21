@@ -54,6 +54,7 @@ security:
         - { path: '^/api/v1/interactions/\d+$', roles: IS_AUTHENTICATED_FULLY }
         - { path: '^/api/v1/interactions/\d+/follow-up$', roles: IS_AUTHENTICATED_FULLY }
         - { path: '^/api/v1/follow-ups$', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/api/v1/notifications(?:/|$)', roles: IS_AUTHENTICATED_FULLY }
         - { path: '^/api/v1/tasks', roles: IS_AUTHENTICATED_FULLY }
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
