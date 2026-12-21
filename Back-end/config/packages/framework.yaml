@@ -11,6 +11,18 @@ framework:
             policy: 'sliding_window'
             limit: 5
             interval: '1 minute'
+        register_attempts:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 minute'
+        forgot_password_attempts:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 minute'
+        reset_password_attempts:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 minute'
 
     #esi: true
     #fragments: true

@@ -43,6 +43,12 @@ services:
         arguments:
             $loginLimiter: '@limiter.login_attempts'
 
+    App\Auth\Controller\AccountController:
+        arguments:
+            $registerLimiter: '@limiter.register_attempts'
+            $forgotPasswordLimiter: '@limiter.forgot_password_attempts'
+            $resetPasswordLimiter: '@limiter.reset_password_attempts'
+
     App\Auth\Security\PublicApiKeyAuthenticator:
         arguments:
             $publicApiKey: '%env(PUBLIC_LEAD_API_KEY)%'

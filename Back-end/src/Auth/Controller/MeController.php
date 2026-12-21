@@ -8,8 +8,11 @@ use App\Shared\Normalizer\UserNormalizer;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class MeController extends AbstractController
 {
@@ -40,6 +43,94 @@ final class MeController extends AbstractController
         }
 
         return $this->json($normalizer->normalizeEntity($user));
+    }
+
+    #[Route('/auth/me', name: 'api_v1_auth_me_update', methods: ['PATCH'])]
+    public function updateProfile(
+        Request $request,
+        TokenStorageInterface $security,
+        EntityManagerInterface $entityManager,
+        UserNormalizer $normalizer,
+    ): JsonResponse {
+        $user = $this->authenticatedUser($security);
+        $payload = $this->jsonPayload($request);
+        $allowed = ['firstName', 'lastName'];
+        if ([] !== array_diff(array_keys($payload), $allowed)) {
+            throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Only firstName and lastName may be updated.');
+        }
+        if ([] === $payload) {
+            throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'At least one profile field is required.');
+        }
+
+        if (array_key_exists('firstName', $payload)) {
+            $user->setFirstName($this->requiredName($payload['firstName'], 'firstName'));
+        }
+        if (array_key_exists('lastName', $payload)) {
+            $user->setLastName($this->requiredName($payload['lastName'], 'lastName'));
+        }
+
+        $entityManager->flush();
+
+        return $this->json($normalizer->normalizeEntity($user));
+    }
+
+    #[Route('/auth/me/password', name: 'api_v1_auth_me_password', methods: ['PUT'])]
+    public function updatePassword(
+        Request $request,
+        TokenStorageInterface $security,
+        EntityManagerInterface $entityManager,
+        UserPasswordHasherInterface $passwordHasher,
+    ): JsonResponse {
+        $user = $this->authenticatedUser($security);
+        $payload = $this->jsonPayload($request);
+        $currentPassword = $payload['currentPassword'] ?? null;
+        $newPassword = $payload['newPassword'] ?? null;
+        if (!is_string($currentPassword) || !is_string($newPassword)) {
+            throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'currentPassword and newPassword are required.');
+        }
+        if (!$passwordHasher->isPasswordValid($user, $currentPassword)) {
+            throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Current password is incorrect.');
+        }
+        if (1 !== preg_match('/\A(?=.*[A-Z])(?=.*\d).{8,}\z/', $newPassword)) {
+            throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, 'Password must be at least 8 characters long and include an uppercase letter and a number.');
+        }
+
+        $user->setPasswordHash($passwordHasher->hashPassword($user, $newPassword));
+        $entityManager->flush();
+
+        return $this->json(['message' => 'Password updated.']);
+    }
+
+    private function authenticatedUser(TokenStorageInterface $security): User
+    {
+        $token = $security->getToken();
+        $user = $token?->getUser();
+        if (!$user instanceof User) {
+            throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Authentication required.');
+        }
+
+        return $user;
+    }
+
+    /** @return array<string, mixed> */
+    private function jsonPayload(Request $request): array
+    {
+        try {
+            $payload = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            throw new ApiException(JsonResponse::HTTP_BAD_REQUEST, 'Request body must be valid JSON.');
+        }
+
+        return is_array($payload) ? $payload : [];
+    }
+
+    private function requiredName(mixed $value, string $field): string
+    {
+        if (!is_string($value) || '' === trim($value) || mb_strlen(trim($value)) > 100) {
+            throw new ApiException(JsonResponse::HTTP_UNPROCESSABLE_ENTITY, $field.' is invalid.');
+        }
+
+        return trim($value);
     }
 }
 // Had Controller pour avoir les informations duser connecte
