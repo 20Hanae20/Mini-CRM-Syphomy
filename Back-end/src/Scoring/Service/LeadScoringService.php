@@ -7,6 +7,13 @@ use App\Shared\Contract\ScoringInterface;
 
 final class LeadScoringService implements ScoringInterface
 {
+    private readonly ?MlClient $mlClient;
+
+    public function __construct(?MlClient $mlClient = null)
+    {
+        $this->mlClient = $mlClient;
+    }
+
     public function compute(array $lead): array
     {
         $phone = trim((string) ($lead['phone'] ?? ''));
@@ -62,5 +69,65 @@ final class LeadScoringService implements ScoringInterface
                 ?? $lead->getUpdatedAt()->format(\DATE_ATOM),
             'nowMs' => $nowMs,
         ]);
+    }
+
+    /**
+     * Évalue un lead avec le score ML quand le service répond, sinon avec les règles.
+     * Ne lève jamais d'exception à cause du service ML.
+     *
+     * @return array{
+     *     score: int,
+     *     category: string,
+     *     source: 'ML'|'RULES',
+     *     mlAvailable: bool,
+     *     ml: array{score: int, category: string, probability: float|null, modelVersion: string|null, scoredAt: string|null}|null,
+     *     rules: array{score: int, category: string}
+     * }
+     */
+    public function evaluate(Lead $lead, int $threshold): array
+    {
+        $rules = $this->computeForLead($lead, $threshold, $lead->getOutboundCount());
+        $ml = $this->mlClient?->score($this->featuresFor($lead));
+
+        if (null !== $ml) {
+            $lead
+                ->setMlScore($ml['score'])
+                ->setMlCategory($ml['category'])
+                ->setMlModelVersion($ml['modelVersion'])
+                ->setMlScoredAt(new \DateTimeImmutable());
+        }
+
+        return [
+            'score' => $ml['score'] ?? $rules['score'],
+            'category' => $ml['category'] ?? $rules['category'],
+            'source' => null !== $ml ? 'ML' : 'RULES',
+            'mlAvailable' => null !== $ml,
+            'ml' => null === $ml ? null : $ml + [
+                'scoredAt' => $lead->getMlScoredAt()?->format('Y-m-d\TH:i:s\Z'),
+            ],
+            'rules' => $rules,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function featuresFor(Lead $lead): array
+    {
+        $now = new \DateTimeImmutable();
+        $lastActivity = $lead->getLastActivityAt() ?? $lead->getUpdatedAt();
+
+        return [
+            'stageId' => $lead->getStage()->getId(),
+            'estimatedAmount' => null === $lead->getEstimatedAmount()
+                ? 0.0
+                : (float) $lead->getEstimatedAmount(),
+            'outboundCount' => $lead->getOutboundCount(),
+            'source' => $lead->getSource(),
+            'city' => $lead->getCity(),
+            'hasEmail' => null !== $lead->getEmail(),
+            'hasPhone' => null !== $lead->getPhone(),
+            'hasCompany' => null !== $lead->getCompany(),
+            'daysSinceCreated' => max(0, (int) $lead->getCreatedAt()->diff($now)->days),
+            'daysSinceLastActivity' => max(0, (int) $lastActivity->diff($now)->days),
+        ];
     }
 }
