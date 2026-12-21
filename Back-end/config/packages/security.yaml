@@ -47,6 +47,7 @@ security:
         - { path: '^/api/v1/auth/(me|logout)$', roles: IS_AUTHENTICATED_FULLY }
         - { path: '^/api/v1/(users|settings|audit-logs)(?:/|$)', roles: ROLE_ADMIN }
         - { path: '^/api/v1/leads/import(?:/|$)', roles: ROLE_ADMIN }
+        - { path: '^/api/v1/imports(?:/|$)', roles: ROLE_ADMIN }
         - { path: '^/api/v1/leads(?:/|$)', roles: IS_AUTHENTICATED_FULLY }
         - { path: '^/api/v1/(?:pipeline/board|dashboard)(?:/|$)', roles: IS_AUTHENTICATED_FULLY }
         - { path: '^/api/v1/leads/\d+(/interactions)?$', roles: IS_AUTHENTICATED_FULLY }
