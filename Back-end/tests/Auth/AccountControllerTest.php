@@ -19,6 +19,7 @@ final class AccountControllerTest extends WebTestCase
     {
         parent::setUp();
         $this->client = static::createClient();
+        static::getContainer()->get('cache.rate_limiter')->clear();
         $this->entityManager = static::getContainer()->get('doctrine')->getManager();
         $metadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
         $schemaTool = new SchemaTool($this->entityManager);
@@ -70,10 +71,17 @@ final class AccountControllerTest extends WebTestCase
         $this->request('POST', '/api/v1/auth/forgot-password', ['email' => 'known@users.test']);
         self::assertResponseIsSuccessful();
         $known = json_decode($this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        $knownResponse = $this->client->getResponse()->getContent();
 
         $this->request('POST', '/api/v1/auth/forgot-password', ['email' => 'unknown@users.test']);
         self::assertResponseIsSuccessful();
         self::assertSame($known, json_decode($this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR));
+        self::assertSame([
+            'message' => 'If an account exists for this email, password reset instructions have been sent.',
+        ], $known);
+        self::assertArrayNotHasKey('token', $known);
+        self::assertArrayNotHasKey('resetToken', $known);
+        self::assertDoesNotMatchRegularExpression('/[A-Za-z0-9_-]{43}/', $knownResponse);
     }
 
     public function testResetTokenIsHashedExpiresAndCanBeUsedOnce(): void
