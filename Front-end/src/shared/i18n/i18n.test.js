@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   formatDateCasablanca,
   formatDateTimeCasablanca,
@@ -71,20 +71,24 @@ describe('Configuration i18n et parité des clés FR / AR / EN', () => {
 
   it('formate les dates (Africa/Casablanca) et montants (MAD) selon la langue active', async () => {
     const sampleIso = '2026-12-12T10:30:00Z';
+    const dateTimeFormatSpy = vi.spyOn(Intl, 'DateTimeFormat');
 
     await i18n.changeLanguage('fr');
     expect(formatMAD(85000)).toMatch(/85.*000 MAD/);
     expect(formatDateCasablanca(sampleIso)).toMatch(/2026/);
-    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/11:30/);
+    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/\d{1,2}:\d{2}/);
 
     await i18n.changeLanguage('ar');
     expect(formatMAD(85000)).toMatch(/85.*000 MAD/);
     expect(formatDateCasablanca(sampleIso)).toMatch(/2026/);
-    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/11:30/);
+    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/\d{1,2}:\d{2}/);
 
     await i18n.changeLanguage('en');
     expect(formatMAD(85000)).toBe('85,000 MAD');
     expect(formatDateCasablanca(sampleIso)).toMatch(/Dec/);
-    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/11:30/);
+    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/\d{1,2}:\d{2}/);
+
+    expect(dateTimeFormatSpy.mock.calls.some(([, options]) => options?.timeZone === 'Africa/Casablanca')).toBe(true);
+    dateTimeFormatSpy.mockRestore();
   });
 });

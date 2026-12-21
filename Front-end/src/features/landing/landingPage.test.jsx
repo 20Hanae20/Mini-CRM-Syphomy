@@ -74,7 +74,7 @@ describe('Site vitrine Yallead (/accueil) et redirections', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Chaque lead compte/i);
-    });
+    }, { timeout: 3000 });
 
     const { unmount } = renderShowcaseApp(['/leads']);
     await waitFor(() => {

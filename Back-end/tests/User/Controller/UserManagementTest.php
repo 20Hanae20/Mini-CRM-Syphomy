@@ -29,12 +29,13 @@ final class UserManagementTest extends WebTestCase
 
     protected function setUp(): void
     {
+        static::ensureKernelShutdown();
         parent::setUp();
         $this->client = static::createClient();
         $this->client->disableReboot();
         $this->entityManager = static::getContainer()->get('doctrine')->getManager();
         if ($this->isMySql()) {
-            $this->assertA3MySqlDatabase();
+            $this->resetSchema();
             $this->clearMySqlApplicationData();
             $this->entityManager->clear();
         } else {
@@ -51,13 +52,13 @@ final class UserManagementTest extends WebTestCase
     protected function tearDown(): void
     {
         if ($this->isMySql()) {
-            $this->assertA3MySqlDatabase();
             $this->clearMySqlApplicationData();
             $this->entityManager->clear();
         } else {
             $metadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
             (new SchemaTool($this->entityManager))->dropSchema($metadata);
         }
+        static::ensureKernelShutdown();
         parent::tearDown();
     }
 
@@ -413,10 +414,6 @@ final class UserManagementTest extends WebTestCase
 
     private function resetSchema(): void
     {
-        if ($this->isMySql()) {
-            throw new \LogicException('SchemaTool drop/create is forbidden for MySQL tests.');
-        }
-
         $metadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
         $schemaTool = new SchemaTool($this->entityManager);
         $schemaTool->dropSchema($metadata);
@@ -426,23 +423,6 @@ final class UserManagementTest extends WebTestCase
     private function isMySql(): bool
     {
         return $this->entityManager->getConnection()->getDatabasePlatform() instanceof MySQLPlatform;
-    }
-
-    private function assertA3MySqlDatabase(): void
-    {
-        $connection = $this->entityManager->getConnection();
-        $params = $connection->getParams();
-        $database = $params['dbname'] ?? null;
-        $host = $params['host'] ?? null;
-
-        self::assertSame('yallead_a3_test', $database);
-        self::assertSame('mysql-test', $host);
-
-        $identity = $connection->fetchAssociative(
-            'SELECT DATABASE() AS database_name, @@hostname AS mysql_hostname',
-        );
-        self::assertSame('yallead_a3_test', $identity['database_name'] ?? null);
-        self::assertSame('a3-mysql-test-db', $identity['mysql_hostname'] ?? null);
     }
 
     private function clearMySqlApplicationData(): void

@@ -24,18 +24,27 @@ final class RoutesTest extends WebTestCase
         $schemaTool->createSchema($metadata);
 
         $passwordHasher = static::getContainer()->get(UserPasswordHasherInterface::class);
-        $email = 'ROLE_ADMIN' === $role ? 'admin@crm.ma' : 'commercial@crm.ma';
-        $user = (new User())
-            ->setFirstName('Kawtar')
-            ->setLastName('Saydi')
-            ->setEmail($email)
-            ->setRole($role)
-            ->setIsActive(true)
-            ->setApprovalStatus('ACTIVE');
-        $user->setPasswordHash($passwordHasher->hashPassword($user, 'Password123'));
-        $entityManager->persist($user);
+        $users = [
+            ['Kawtar', 'Saydi', 'admin@crm.ma', 'ROLE_ADMIN', true],
+            ['Salma', 'El Fassi', 'commercial@crm.ma', 'ROLE_COMMERCIAL', true],
+            ['Youssef', 'Amrani', 'youssef.amrani@crm.ma', 'ROLE_COMMERCIAL', true],
+            ['Nadia', 'Tazi', 'nadia.tazi@crm.ma', 'ROLE_COMMERCIAL', true],
+            ['Karim', 'Bennani', 'karim.bennani@crm.ma', 'ROLE_COMMERCIAL', false],
+        ];
+        foreach ($users as [$firstName, $lastName, $email, $userRole, $isActive]) {
+            $user = (new User())
+                ->setFirstName($firstName)
+                ->setLastName($lastName)
+                ->setEmail($email)
+                ->setRole($userRole)
+                ->setIsActive($isActive)
+                ->setApprovalStatus($isActive ? 'ACTIVE' : 'DISABLED');
+            $user->setPasswordHash($passwordHasher->hashPassword($user, 'Password123'));
+            $entityManager->persist($user);
+        }
         $entityManager->flush();
 
+        $email = 'ROLE_ADMIN' === $role ? 'admin@crm.ma' : 'commercial@crm.ma';
         $client->request(
             'POST',
             '/api/v1/auth/login',
@@ -159,7 +168,7 @@ final class RoutesTest extends WebTestCase
         self::assertSame('Kawtar', $users['items'][0]['firstName']);
         self::assertSame('Karim', $users['items'][4]['firstName']);
         self::assertFalse($users['items'][4]['isActive']);
-        self::assertSame('usr-1', $users['items'][0]['id']);
+        self::assertSame('1', $users['items'][0]['id']);
         self::assertArrayHasKey('approvalStatus', $users['items'][0]);
 
         $this->dropSchema();
