@@ -26,9 +26,6 @@ const mockState = vi.hoisted(() => ({
   usersService: {
     list: vi.fn(),
   },
-  assignmentService: {
-    assignSingle: vi.fn(),
-  },
   pipelineService: {
     transitionStage: vi.fn(),
   },
@@ -48,10 +45,6 @@ vi.mock('./services/leadsService.js', () => ({
 
 vi.mock('../users/index.js', () => ({
   usersService: mockState.usersService,
-}));
-
-vi.mock('../assignment/index.js', () => ({
-  assignmentService: mockState.assignmentService,
 }));
 
 vi.mock('../pipeline/index.js', () => ({
@@ -113,7 +106,7 @@ describe('Module B : règles leads, export, réassignation et réouverture', () 
       { id: 'usr-3', firstName: 'Youssef', lastName: 'Alami', role: ROLES.COMMERCIAL, isActive: true },
     ]);
     mockState.leadsService.getById.mockResolvedValue(buildDetailPayload());
-    mockState.assignmentService.assignSingle.mockResolvedValue({ ok: true });
+    mockState.leadsService.update.mockResolvedValue({ id: 'lead-1' });
   });
 
   afterEach(() => {
@@ -192,7 +185,10 @@ describe('Module B : règles leads, export, réassignation et réouverture', () 
     });
     fireEvent.click(screen.getByRole('button', { name: 'Réassigner' }));
     await waitFor(() =>
-      expect(mockState.assignmentService.assignSingle).toHaveBeenCalledWith('lead-1', 'usr-3'),
+      expect(mockState.leadsService.update).toHaveBeenCalledWith('lead-1', {
+        assigneeId: 'usr-3',
+        version: 1,
+      }),
     );
     unmount();
 
@@ -244,6 +240,34 @@ describe('Module B : règles leads, export, réassignation et réouverture', () 
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Forcer la modification (Admin)' })).toBeInTheDocument(),
+    );
+  });
+
+  it('affiche le libellé Forcer la création (Admin) lors d’un doublon 409 en création', async () => {
+    mockState.leadsService.create.mockRejectedValueOnce({
+      status: 409,
+      message: 'Doublon détecté',
+      details: {
+        existingLead: {
+          id: 'lead-2',
+          company: 'Rabat Cloud',
+          firstName: 'Yassine',
+          lastName: 'Bennani',
+          city: 'Rabat',
+          estimatedAmount: 30000,
+        },
+      },
+    });
+
+    render(<LeadFormModal open onClose={vi.fn()} onSaved={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText(/Prénom/i), { target: { value: 'Nadia' } });
+    fireEvent.change(screen.getByLabelText(/^Nom/i), { target: { value: 'Kabbaj' } });
+    fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: 'nadia@kabbaj.ma' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Créer le lead' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Forcer la création (Admin)' })).toBeInTheDocument(),
     );
   });
 

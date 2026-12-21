@@ -160,7 +160,7 @@ export function computeLeadScore(lead, outboundCount = 0, options = {}) {
     breakdown.push({ label: `Montant > ${amountThreshold.toLocaleString('fr-MA')} MAD`, points: 20 });
   }
 
-  const outboundPoints = Math.min(Number(outboundCount || 0) * 10, 30);
+  const outboundPoints = Math.min(Math.max(0, Number(outboundCount || 0)) * 10, 30);
   if (outboundPoints > 0) {
     total += outboundPoints;
     breakdown.push({
@@ -170,9 +170,10 @@ export function computeLeadScore(lead, outboundCount = 0, options = {}) {
   }
 
   const lastActivityIso = lead?.lastActivityAt || lead?.updatedAt || lead?.createdAt;
+  const stageId = Number(lead?.stageId);
   if (lastActivityIso) {
     const diffDays = (nowMs - new Date(lastActivityIso).getTime()) / (1000 * 60 * 60 * 24);
-    if (diffDays >= 7 && lead?.stageId <= 4) {
+    if (diffDays >= 7 && stageId >= 1 && stageId <= 4) {
       total -= 15;
       breakdown.push({ label: 'Inactif depuis plus de 7 jours', points: -15 });
     }

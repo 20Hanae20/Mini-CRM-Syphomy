@@ -4,7 +4,7 @@ import { GripVertical } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PIPELINE_STAGES } from '../../../shared/theme/tokens.js';
 import { StatusLabel } from '../../../shared/ui/index.js';
-import { formatMAD } from '../../../shared/utils/formatters.js';
+import { formatMAD, getLeadDisplayName } from '../../../shared/utils/formatters.js';
 
 export function KanbanCard({
   lead,
@@ -23,8 +23,10 @@ export function KanbanCard({
       }
     : undefined;
 
-  const tone = lead.score >= 70 ? 'hot' : lead.score >= 40 ? 'warm' : 'cold';
-  const tempLabel = lead.score >= 70 ? 'Chaud' : lead.score >= 40 ? 'Tiède' : 'Froid';
+  const score = Number(lead.score ?? 0);
+  const tone = score >= 70 ? 'hot' : score >= 40 ? 'warm' : 'cold';
+  const tempLabel = score >= 70 ? 'Chaud' : score >= 40 ? 'Tiède' : 'Froid';
+  const displayName = getLeadDisplayName(lead);
 
   return (
     <article
@@ -43,14 +45,14 @@ export function KanbanCard({
           to={`/leads/${lead.id}`}
           className="text-sm font-semibold text-[var(--text-primary)] hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors leading-snug"
         >
-          {lead.company}
+          {displayName}
         </Link>
         {!isOverlay ? (
           <button
             type="button"
             {...listeners}
             {...attributes}
-            aria-label={`Déplacer ${lead.company}`}
+            aria-label={`Déplacer ${displayName}`}
             className="p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-muted)] cursor-grab active:cursor-grabbing shrink-0"
           >
             <GripVertical className="w-3.5 h-3.5" aria-hidden="true" />
@@ -66,7 +68,7 @@ export function KanbanCard({
         <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
           {formatMAD(lead.estimatedAmount)}
         </span>
-        <StatusLabel label={`${lead.score} · ${tempLabel}`} tone={tone} />
+        <StatusLabel label={`${score} · ${tempLabel}`} tone={tone} />
       </div>
 
       <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
@@ -75,7 +77,7 @@ export function KanbanCard({
         </span>
         {!isOverlay && onSelectStage ? (
           <select
-            aria-label={`Changer l’étape de ${lead.company}`}
+            aria-label={`Changer l’étape de ${displayName}`}
             value={lead.stageId}
             onChange={(e) => onSelectStage(lead, Number(e.target.value))}
             className="h-7 px-2 rounded-lg bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[11px] font-medium text-[var(--text-primary)] cursor-pointer"

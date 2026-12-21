@@ -104,6 +104,17 @@ export function formatPhoneMA(raw) {
 }
 
 /**
+ * Nom d'affichage d'un lead : l'entreprise si renseignée, sinon le contact.
+ * `company` est nullable dans l'API.
+ */
+export function getLeadDisplayName(lead) {
+  const company = String(lead?.company ?? '').trim();
+  if (company) return company;
+  const contact = `${lead?.firstName ?? ''} ${lead?.lastName ?? ''}`.trim();
+  return contact || 'Lead sans nom';
+}
+
+/**
  * Retourne les initiales d'un nom complet ou prénom + nom.
  */
 export function getInitials(firstName, lastName) {

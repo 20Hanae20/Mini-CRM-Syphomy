@@ -40,7 +40,7 @@ export function StageTransitionModal({
       title={isLost ? 'Motif de perte obligatoire' : 'Réouverture de lead clôturé (Admin)'}
       description={
         lead
-          ? `${lead.company} · ${lead.firstName} ${lead.lastName}`
+          ? [lead.company, `${lead.firstName} ${lead.lastName}`.trim()].filter(Boolean).join(' · ')
           : ''
       }
       maxWidth="max-w-md"
