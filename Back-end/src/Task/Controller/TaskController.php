@@ -5,6 +5,7 @@ namespace App\Task\Controller;
 use App\Entity\Lead;
 use App\Entity\Task;
 use App\Entity\User;
+use App\Lead\Security\LeadVoter;
 use App\Shared\Exception\ApiException;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenApi\Attributes as OA;
@@ -62,6 +63,7 @@ final class TaskController extends AbstractController
             if (!$lead instanceof Lead || null !== $lead->getDeletedAt()) {
                 throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Lead not found.');
             }
+            $this->denyAccessUnlessGranted(LeadVoter::VIEW, $lead);
             $task->setLead($lead);
         }
 
@@ -172,6 +174,7 @@ final class TaskController extends AbstractController
                 if (!$lead instanceof Lead || null !== $lead->getDeletedAt()) {
                     throw new ApiException(JsonResponse::HTTP_NOT_FOUND, 'Lead not found.');
                 }
+                $this->denyAccessUnlessGranted(LeadVoter::VIEW, $lead);
                 $task->setLead($lead);
             }
         }

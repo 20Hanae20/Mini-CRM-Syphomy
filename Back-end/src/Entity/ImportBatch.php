@@ -48,4 +48,70 @@ class ImportBatch
 
         return $this;
     }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getFileName(): string
+    {
+        return $this->fileName;
+    }
+
+    public function getCreatedBy(): User
+    {
+        return $this->createdBy;
+    }
+
+    public function getTotalRows(): int
+    {
+        return $this->totalRows;
+    }
+
+    public function getSuccessRows(): int
+    {
+        return $this->successRows;
+    }
+
+    public function setSuccessRows(int $v): static
+    {
+        $this->successRows = $v;
+
+        return $this;
+    }
+
+    public function getErrorRows(): int
+    {
+        return $this->errorRows;
+    }
+
+    public function setErrorRows(int $v): static
+    {
+        $this->errorRows = $v;
+
+        return $this;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getCompletedAt(): ?\DateTimeImmutable
+    {
+        return $this->completedAt;
+    }
+
+    public function setCompletedAt(?\DateTimeImmutable $v): static
+    {
+        $this->completedAt = $v;
+
+        return $this;
+    }
 }

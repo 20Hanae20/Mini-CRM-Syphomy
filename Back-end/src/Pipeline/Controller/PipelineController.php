@@ -6,17 +6,18 @@ use App\Entity\Lead;
 use App\Entity\PipelineStage;
 use App\Entity\StageHistory;
 use App\Entity\User;
+use App\Lead\Security\LeadVoter;
+use App\Pipeline\Service\PipelineStageCatalog;
 use App\Repository\LeadRepository;
 use App\Repository\UserRepository;
 use App\Shared\Exception\ApiException;
-use App\User\DemoUserProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\OptimisticLockException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 final class PipelineController extends AbstractController
 {
@@ -30,37 +31,22 @@ final class PipelineController extends AbstractController
     ];
 
     #[Route('/pipeline/stages', name: 'api_v1_pipeline_stages', methods: ['GET'])]
-    public function stages(): JsonResponse
+    public function stages(PipelineStageCatalog $stages): JsonResponse
     {
-        $rows = [];
-        foreach (self::STAGES as $id => $stage) {
-            $rows[] = ['id' => $id] + $stage;
-        }
-
-        return $this->json($rows);
+        return $this->json($stages->all());
     }
 
     #[Route('/pipeline/board', name: 'api_v1_pipeline_board', methods: ['GET'])]
     public function board(
-        Request $request,
-        EntityManagerInterface $entityManager,
+        Security $security,
         LeadRepository $leadRepository,
         UserRepository $userRepository,
-        TokenStorageInterface $security,
-        DemoUserProvider $userProvider,
     ): JsonResponse {
-        $actor = $this->resolveActorUser($request, $userRepository, $security);
-        $commercial = $this->isCommercial($request, $actor);
-
-        $qb = $leadRepository->createQueryBuilder('l')
-            ->andWhere('l.deletedAt IS NULL')
-            ->leftJoin('l.assignedTo', 'u')
-            ->addSelect('u');
-        if ($commercial) {
-            $qb->andWhere('l.assignedTo = :actor')
-                ->setParameter('actor', $actor);
+        $actor = $security->getUser();
+        if (!$actor instanceof User) {
+            throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Authentication required.');
         }
-        $leads = $qb->getQuery()->getResult();
+        $leads = $leadRepository->findForActor($actor);
 
         $columns = [];
         foreach (self::STAGES as $id => $stage) {
@@ -87,6 +73,9 @@ final class PipelineController extends AbstractController
             ];
         }
 
+        $visibleUsers = 'ROLE_ADMIN' === $actor->getRole()
+            ? $userRepository->findBy([], ['id' => 'ASC'])
+            : [$actor];
         $users = array_map(
             static fn (User $user): array => [
                 'id' => (string) $user->getId(),
@@ -95,7 +84,7 @@ final class PipelineController extends AbstractController
                 'role' => $user->getRole(),
                 'isActive' => $user->isActive(),
             ],
-            $userRepository->findBy([], ['id' => 'ASC']),
+            $visibleUsers,
         );
 
         return $this->json(['columns' => $columns, 'users' => $users]);
@@ -107,21 +96,20 @@ final class PipelineController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         LeadRepository $leadRepository,
-        UserRepository $userRepository,
-        TokenStorageInterface $security,
+        Security $security,
     ): JsonResponse {
         $lead = $leadRepository->find(is_numeric($id) ? (int) $id : -1);
         if (!$lead instanceof Lead || null !== $lead->getDeletedAt()) {
             throw new ApiException(404, 'Lead introuvable.');
         }
 
-        $actor = $this->resolveActorUser($request, $userRepository, $security);
-        $admin = $this->isAdmin($request, $actor);
-        $commercial = $this->isCommercial($request, $actor);
-        if ($commercial && $lead->getAssignedTo()?->getId() !== $actor?->getId()) {
-            throw new ApiException(403, 'Acces interdit a ce lead.');
+        $actor = $security->getUser();
+        if (!$actor instanceof User) {
+            throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Authentication required.');
         }
-        if ($commercial && in_array($lead->getStage()->getId(), [5, 6], true)) {
+        $this->denyAccessUnlessGranted(LeadVoter::EDIT, $lead);
+        $admin = 'ROLE_ADMIN' === $actor->getRole();
+        if (!$admin && in_array($lead->getStage()->getId(), [5, 6], true)) {
             throw new ApiException(403, 'Seul un administrateur peut rouvrir un lead clôturé.');
         }
 
@@ -157,10 +145,6 @@ final class PipelineController extends AbstractController
         if (!$toStage instanceof PipelineStage) {
             throw new ApiException(422, 'Transition non autorisee.');
         }
-        if (!$actor instanceof User) {
-            throw new ApiException(403, 'Utilisateur introuvable.');
-        }
-
         $now = new \DateTimeImmutable();
         $lead->setStage($toStage);
         $lead->setUpdatedAt($now);
@@ -175,7 +159,7 @@ final class PipelineController extends AbstractController
         }
         if (6 === $toStageId) {
             $lead->setLostReason($this->requiredReason($payload['lostReason'] ?? null, 'Veuillez préciser le motif de perte.'));
-        } elseif ($fromStageId === 6 || $fromStageId === 5) {
+        } elseif (6 === $fromStageId || 5 === $fromStageId) {
             $lead->setLostReason(null);
         }
 
@@ -286,78 +270,6 @@ final class PipelineController extends AbstractController
         }
 
         return $reason;
-    }
-
-    private function isAdmin(Request $request, ?User $actor): bool
-    {
-        $role = $this->actorRole($request, $actor);
-
-        return 'ROLE_ADMIN' === strtoupper($role) || 'ADMIN' === strtoupper($role);
-    }
-
-    private function isCommercial(Request $request, ?User $actor): bool
-    {
-        $role = $this->actorRole($request, $actor);
-
-        return 'ROLE_COMMERCIAL' === strtoupper($role) || 'COMMERCIAL' === strtoupper($role);
-    }
-
-    private function actorRole(Request $request, ?User $actor): string
-    {
-        $role = $request->headers->get('X-User-Role')
-            ?? $request->headers->get('X-Actor-Role')
-            ?? $request->query->get('role');
-
-        return strtoupper((string) ($role ?? $actor?->getRole() ?? ''));
-    }
-
-    private function resolveActorUser(
-        Request $request,
-        UserRepository $userRepository,
-        ?TokenStorageInterface $security = null,
-    ): ?User {
-        $token = $security?->getToken();
-        if ($token) {
-            $authenticatedUser = $token->getUser();
-            if ($authenticatedUser instanceof User) {
-                return $authenticatedUser;
-            }
-        }
-
-        $id = $request->headers->get('X-User-Id')
-            ?? $request->headers->get('X-Actor-Id')
-            ?? $request->query->get('actorId')
-            ?? $request->query->get('userId');
-        if (is_numeric($id)) {
-            $user = $userRepository->find((int) $id);
-            if ($user instanceof User) {
-                return $user;
-            }
-        } elseif (is_string($id) && str_starts_with($id, 'usr-') && ctype_digit(substr($id, 4))) {
-            $user = $userRepository->find((int) substr($id, 4));
-            if ($user instanceof User) {
-                return $user;
-            }
-        } elseif (is_string($id)) {
-            $user = $userRepository->findOneBy(['email' => strtolower($id)]);
-            if ($user instanceof User) {
-                return $user;
-            }
-        }
-
-        $role = $this->actorRole($request, null);
-        if ('ROLE_COMMERCIAL' === $role || 'COMMERCIAL' === $role) {
-            return $userRepository->createQueryBuilder('u')
-                ->andWhere('u.role = :role')
-                ->andWhere('u.isActive = true')
-                ->setParameter('role', 'ROLE_COMMERCIAL')
-                ->orderBy('u.id', 'ASC')
-                ->setMaxResults(1)
-                ->getQuery()
-                ->getOneOrNullResult();
-        }
-
-        return null;
     }
 
     /** @return array<string, mixed> */

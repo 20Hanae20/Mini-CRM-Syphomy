@@ -1,4 +1,4 @@
-import { API_MODE, getStoredUser, httpClient } from '../../../shared/api/httpClient.js';
+import { API_MODE, getStoredUser, httpClient, toApiId } from '../../../shared/api/httpClient.js';
 import { normalizeApiError } from '../../../shared/api/apiError.js';
 import {
   mockCompleteFollowUp,
@@ -27,7 +27,7 @@ export const tasksService = {
       const actor = getStoredUser();
       return API_MODE === 'mock'
         ? await mockCompleteFollowUp(id, actor)
-        : (await httpClient.patch(`/interactions/${id}/follow-up`, { status: 'DONE' })).data;
+        : (await httpClient.patch(`/interactions/${toApiId(id)}/follow-up`, { status: 'DONE' })).data;
     } catch (err) {
       throw normalizeApiError(err);
     }
@@ -38,7 +38,7 @@ export const tasksService = {
       const actor = getStoredUser();
       return API_MODE === 'mock'
         ? await mockRescheduleFollowUp(id, dueAt, actor)
-        : (await httpClient.patch(`/interactions/${id}/follow-up`, { dueAt })).data;
+        : (await httpClient.patch(`/interactions/${toApiId(id)}/follow-up`, { dueAt })).data;
     } catch (err) {
       throw normalizeApiError(err);
     }
@@ -60,7 +60,7 @@ export const tasksService = {
       const actor = getStoredUser();
       return API_MODE === 'mock'
         ? await mockToggleTask(id, actor)
-        : (await httpClient.patch(`/tasks/${id}`)).data;
+        : (await httpClient.patch(`/tasks/${toApiId(id)}`)).data;
     } catch (err) {
       throw normalizeApiError(err);
     }
@@ -71,7 +71,7 @@ export const tasksService = {
       const actor = getStoredUser();
       return API_MODE === 'mock'
         ? await mockUpdateTask(id, payload, actor)
-        : (await httpClient.patch(`/tasks/${id}`, payload)).data;
+        : (await httpClient.patch(`/tasks/${toApiId(id)}`, payload)).data;
     } catch (err) {
       throw normalizeApiError(err);
     }
@@ -82,7 +82,7 @@ export const tasksService = {
       const actor = getStoredUser();
       return API_MODE === 'mock'
         ? await mockDeleteTask(id, actor)
-        : (await httpClient.delete(`/tasks/${id}`)).data;
+        : (await httpClient.delete(`/tasks/${toApiId(id)}`)).data;
     } catch (err) {
       throw normalizeApiError(err);
     }

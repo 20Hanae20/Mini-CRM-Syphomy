@@ -13,6 +13,8 @@ use App\Entity\Task;
 use App\Entity\User;
 use App\Lead\Export\LeadCsvExporter;
 use App\Lead\LeadProvider;
+use App\Lead\Security\LeadVoter;
+use App\Notification\Event\LeadAssigned;
 use App\Repository\LeadRepository;
 use App\Repository\UserRepository;
 use App\Shared\Contract\DuplicateFinderInterface;
@@ -22,12 +24,15 @@ use App\User\DemoUserProvider;
 use Doctrine\DBAL\Exception as DBALException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\OptimisticLockException;
+use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class LeadController extends AbstractController
 {
@@ -43,7 +48,13 @@ final class LeadController extends AbstractController
         DemoUserProvider $userProvider,
         LeadRepository $leadRepository,
         UserRepository $userRepository,
+        Security $security,
     ): JsonResponse {
+        $actor = $security->getUser();
+        if (!$actor instanceof User) {
+            throw new ApiException(JsonResponse::HTTP_UNAUTHORIZED, 'Authentication required.');
+        }
+
         $page = max(1, (int) $request->query->get('page', 1));
         $limit = max(1, min(100, (int) $request->query->get('limit', 20)));
         $sortBy = (string) $request->query->get('sortBy', 'updatedAt');
@@ -62,18 +73,7 @@ final class LeadController extends AbstractController
         }
 
         try {
-            $actorId = $request->headers->get('X-User-Id')
-                ?? $request->headers->get('X-Actor-Id')
-                ?? $request->query->get('actorId')
-                ?? $request->query->get('userId');
-            $actorRole = $request->headers->get('X-User-Role')
-                ?? $request->headers->get('X-Actor-Role')
-                ?? $request->query->get('role');
-            $commercial = 'ROLE_COMMERCIAL' === strtoupper((string) $actorRole);
-
             $filters = [
-                'actorId' => null,
-                'commercial' => $commercial,
                 'stageId' => $request->query->get('stageId'),
                 'source' => trim((string) $request->query->get('source', '')),
                 'assigneeId' => trim((string) $request->query->get('assigneeId', '')),
@@ -89,19 +89,7 @@ final class LeadController extends AbstractController
                 'limit' => $limit,
             ];
 
-            if ($commercial) {
-                $user = null;
-                if (is_numeric($actorId)) {
-                    $user = $userRepository->find((int) $actorId);
-                } elseif ('usr-2' === $actorId || null === $actorId) {
-                    $user = $userRepository->findOneBy(['email' => 'commercial@crm.ma']);
-                } elseif (is_string($actorId)) {
-                    $user = $userRepository->findOneBy(['email' => $actorId]);
-                }
-                $filters['actorId'] = $user?->getId();
-            }
-
-            $result = $leadRepository->search($filters);
+            $result = $leadRepository->search($filters, $actor);
             $items = array_map(fn (Lead $lead): array => [
                 'id' => (string) $lead->getId(),
                 'firstName' => $lead->getFirstName(),
@@ -129,6 +117,9 @@ final class LeadController extends AbstractController
                 'closedAt' => $lead->getClosedAt()?->format('Y-m-d\TH:i:s\Z'),
             ], $result['items']);
 
+            $visibleUsers = 'ROLE_ADMIN' === $actor->getRole()
+                ? $userRepository->findBy([], ['id' => 'ASC'])
+                : [$actor];
             $users = array_map(
                 static fn ($user): array => [
                     'id' => (string) $user->getId(),
@@ -137,7 +128,7 @@ final class LeadController extends AbstractController
                     'role' => $user->getRole(),
                     'isActive' => $user->isActive(),
                 ],
-                $userRepository->findBy([], ['id' => 'ASC']),
+                $visibleUsers,
             );
 
             $totalPages = max(1, (int) ceil($result['total'] / $limit));
@@ -154,13 +145,15 @@ final class LeadController extends AbstractController
             // Fall back to the demo provider when Doctrine is not initialized.
         }
 
-        $actor = $this->resolveActor($request, $userProvider);
+        $demoActor = $this->resolveActor($actor, $userProvider);
         $leads = $leadProvider->getLeads();
-        if (null !== $actor && 'ROLE_COMMERCIAL' === $actor['role']) {
+        if ('ROLE_ADMIN' !== $actor->getRole() && 'ROLE_COMMERCIAL' === $actor->getRole()) {
             $leads = array_values(array_filter(
                 $leads,
-                static fn (array $lead): bool => $lead['assigneeId'] === $actor['id'],
+                static fn (array $lead): bool => $lead['assigneeId'] === $demoActor['id'],
             ));
+        } elseif ('ROLE_ADMIN' !== $actor->getRole()) {
+            $leads = [];
         }
 
         $search = trim((string) $request->query->get('search', ''));
@@ -241,6 +234,9 @@ final class LeadController extends AbstractController
         $totalPages = max(1, (int) ceil($total / $limit));
         $items = array_slice($filtered, ($page - 1) * $limit, $limit);
 
+        $visibleUsers = 'ROLE_ADMIN' === $actor->getRole()
+            ? $userProvider->getUsers()
+            : [$demoActor];
         $users = array_map(
             static fn (array $user): array => [
                 'id' => $user['id'],
@@ -249,7 +245,7 @@ final class LeadController extends AbstractController
                 'role' => $user['role'],
                 'isActive' => $user['isActive'],
             ],
-            $userProvider->getUsers(),
+            $visibleUsers,
         );
 
         return $this->json([
@@ -268,7 +264,6 @@ final class LeadController extends AbstractController
         LeadProvider $leadProvider,
         DemoUserProvider $userProvider,
         LeadRepository $leadRepository,
-        UserRepository $userRepository,
         TokenStorageInterface $security,
         LeadCsvExporter $csvExporter,
     ): Response {
@@ -289,8 +284,8 @@ final class LeadController extends AbstractController
         ];
 
         try {
-            $actor = $this->resolveActorUser($request, $userRepository, $security);
-            $commercial = $this->isCommercial($request, $actor);
+            $actor = $this->resolveActorUser($security);
+            $commercial = $this->isCommercial($actor);
             $filters['commercial'] = $commercial;
             if ($commercial) {
                 $filters['actorId'] = $actor?->getId();
@@ -356,14 +351,19 @@ final class LeadController extends AbstractController
     public function duplicateCheck(
         Request $request,
         DuplicateFinderInterface $duplicateFinder,
+        TokenStorageInterface $security,
     ): JsonResponse {
         $duplicate = $duplicateFinder->find([
             'email' => $request->query->get('email'),
             'phone' => $request->query->get('phone'),
             'excludeId' => $request->query->get('excludeId'),
         ]);
+        $actor = $this->resolveActorUser($security);
 
-        return $this->json(['duplicate' => [] === $duplicate ? null : $duplicate]);
+        return $this->json([
+            'duplicate' => [] !== $duplicate && $this->canViewDuplicate($actor, $duplicate) ? $duplicate : null,
+            'duplicateExists' => [] !== $duplicate,
+        ]);
     }
 
     #[Route('/leads', name: 'api_v1_leads_create', methods: ['POST'])]
@@ -375,15 +375,16 @@ final class LeadController extends AbstractController
         UserRepository $userRepository,
         DuplicateFinderInterface $duplicateFinder,
         LeadAssignerInterface $leadAssigner,
+        EventDispatcherInterface $eventDispatcher,
     ): JsonResponse {
         $payload = $this->readPayload($request);
         $email = $this->nullableString($payload['email'] ?? null);
         $phone = $this->nullableString($payload['phone'] ?? null);
         $this->assertHasContact($email, $phone);
 
-        $actor = $this->resolveActorUser($request, $userRepository, $security);
-        $admin = $this->isAdmin($request, $actor);
-        $commercial = $this->isCommercial($request, $actor);
+        $actor = $this->resolveActorUser($security);
+        $admin = $this->isAdmin($actor);
+        $commercial = $this->isCommercial($actor);
         $forceDuplicate = (bool) ($payload['forceDuplicate'] ?? false);
         if ($forceDuplicate && !$admin) {
             throw new ApiException(403, 'Seul un administrateur peut forcer un doublon.');
@@ -395,7 +396,8 @@ final class LeadController extends AbstractController
         ];
         $duplicate = $duplicateFinder->find($candidate);
         if ([] !== $duplicate && !$forceDuplicate) {
-            throw new ApiException(409, 'Duplicate lead.', ['existingLead' => $duplicate]);
+            $details = $this->canViewDuplicate($actor, $duplicate) ? ['existingLead' => $duplicate] : [];
+            throw new ApiException(409, 'Duplicate lead.', $details);
         }
 
         $stage = $entityManager->getRepository(PipelineStage::class)->findOneBy(['position' => 1]);
@@ -438,10 +440,28 @@ final class LeadController extends AbstractController
         $entityManager->persist($lead);
         $entityManager->flush();
 
+        if ($assignee instanceof User) {
+            $eventDispatcher->dispatch(new LeadAssigned($lead, $assignee));
+        }
+
         return $this->json($this->serializeLead($lead), 201);
     }
 
     #[Route('/leads/{id}', name: 'api_v1_leads_show', methods: ['GET'])]
+    #[OA\Get(
+        path: '/api/v1/leads/{id}',
+        summary: 'Get a lead by ID',
+        tags: ['Leads'],
+        security: [['Bearer' => []]],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string'))],
+        responses: [
+            new OA\Response(response: 200, description: 'Lead details'),
+            new OA\Response(response: 401, description: 'Authentication required'),
+            new OA\Response(response: 403, description: 'The actor cannot view this lead'),
+            new OA\Response(response: 404, description: 'Lead not found'),
+            new OA\Response(response: 'default', description: 'Standard API error', content: new OA\JsonContent(ref: '#/components/schemas/ApiError')),
+        ],
+    )]
     public function show(
         string $id,
         Request $request,
@@ -457,11 +477,7 @@ final class LeadController extends AbstractController
                 if (!$lead instanceof Lead || null !== $lead->getDeletedAt()) {
                     throw new ApiException(404, 'Lead introuvable.');
                 }
-                $actor = $this->resolveActorUser($request, $userRepository, $security);
-                if ($this->isCommercial($request, $actor)
-                    && $lead->getAssignedTo()?->getId() !== $actor?->getId()) {
-                    throw new ApiException(403, 'Acces interdit a ce lead.');
-                }
+                $this->denyAccessUnlessGranted(LeadVoter::VIEW, $lead);
 
                 return $this->json($this->buildLeadDetail($lead, $entityManager));
             } catch (DBALException) {
@@ -480,8 +496,13 @@ final class LeadController extends AbstractController
             throw new ApiException(404, 'Lead introuvable.');
         }
 
-        $actor = $this->resolveActor($request, $userProvider);
-        if (null !== $actor && 'ROLE_COMMERCIAL' === $actor['role'] && $demoLead['assigneeId'] !== $actor['id']) {
+        $actor = $this->resolveActorUser($security);
+        $demoActor = null === $actor ? null : $this->resolveActor($actor, $userProvider);
+        if (
+            !$actor instanceof User
+            || 'ROLE_ADMIN' !== $actor->getRole()
+                && ('ROLE_COMMERCIAL' !== $actor->getRole() || $demoLead['assigneeId'] !== $demoActor['id'])
+        ) {
             throw new ApiException(403, 'Acces interdit a ce lead.');
         }
         if (isset(self::$anonymizedDemoLeads[$id])) {
@@ -491,7 +512,7 @@ final class LeadController extends AbstractController
         $interactions = [];
         $followUps = [];
         for ($i = 1; $i <= 3; ++$i) {
-            $interactionId = 'int-' . ($i * 6);
+            $interactionId = 'int-'.($i * 6);
             $interactions[] = [
                 'id' => $interactionId,
                 'leadId' => $id,
@@ -562,8 +583,8 @@ final class LeadController extends AbstractController
         UserRepository $userRepository,
         DemoUserProvider $userProvider,
     ): JsonResponse {
-        $actor = $this->resolveActorUser($request, $userRepository, $security);
-        if (!$this->isAdmin($request, $actor)) {
+        $actor = $this->resolveActorUser($security);
+        if (!$this->isAdmin($actor)) {
             throw new ApiException(403, 'Seul un administrateur peut supprimer un lead.');
         }
 
@@ -573,6 +594,7 @@ final class LeadController extends AbstractController
                 if (!$lead instanceof Lead || null !== $lead->getDeletedAt()) {
                     throw new ApiException(404, 'Lead introuvable.');
                 }
+                $this->denyAccessUnlessGranted(LeadVoter::DELETE, $lead);
                 $lead->setDeletedAt(new \DateTimeImmutable());
                 $lead->setUpdatedAt(new \DateTimeImmutable());
                 $entityManager->flush();
@@ -607,8 +629,8 @@ final class LeadController extends AbstractController
         UserRepository $userRepository,
         DemoUserProvider $userProvider,
     ): JsonResponse {
-        $actor = $this->resolveActorUser($request, $userRepository, $security);
-        if (!$this->isAdmin($request, $actor)) {
+        $actor = $this->resolveActorUser($security);
+        if (!$this->isAdmin($actor)) {
             throw new ApiException(403, 'Seul un administrateur peut anonymiser un lead.');
         }
 
@@ -666,6 +688,7 @@ final class LeadController extends AbstractController
         LeadRepository $leadRepository,
         UserRepository $userRepository,
         DuplicateFinderInterface $duplicateFinder,
+        EventDispatcherInterface $eventDispatcher,
     ): JsonResponse {
         $lead = $leadRepository->find((int) $id);
         if (!$lead instanceof Lead) {
@@ -673,12 +696,9 @@ final class LeadController extends AbstractController
         }
 
         $payload = $this->readPayload($request);
-        $actor = $this->resolveActorUser($request, $userRepository, $security);
-        $admin = $this->isAdmin($request, $actor);
-        $commercial = $this->isCommercial($request, $actor);
-        if ($commercial && ($lead->getAssignedTo()?->getId() !== $actor?->getId())) {
-            throw new ApiException(403, 'Acces interdit a ce lead.');
-        }
+        $actor = $this->resolveActorUser($security);
+        $admin = $this->isAdmin($actor);
+        $this->denyAccessUnlessGranted(LeadVoter::EDIT, $lead);
 
         if (array_key_exists('version', $payload)) {
             $submittedVersion = filter_var($payload['version'], FILTER_VALIDATE_INT);
@@ -708,7 +728,8 @@ final class LeadController extends AbstractController
             'excludeId' => (string) $lead->getId(),
         ]);
         if ([] !== $duplicate && !$forceDuplicate) {
-            throw new ApiException(409, 'Duplicate lead.', ['existingLead' => $duplicate]);
+            $details = $this->canViewDuplicate($actor, $duplicate) ? ['existingLead' => $duplicate] : [];
+            throw new ApiException(409, 'Duplicate lead.', $details);
         }
 
         if (array_key_exists('firstName', $payload)) {
@@ -741,10 +762,10 @@ final class LeadController extends AbstractController
         if (array_key_exists('notes', $payload)) {
             $lead->setNotes($this->nullableString($payload['notes']));
         }
-        if ($admin && array_key_exists('assigneeId', $payload)) {
+        $previousAssigneeId = $lead->getAssignedTo()?->getId();
+        if (array_key_exists('assigneeId', $payload)) {
+            $this->denyAccessUnlessGranted(LeadVoter::ASSIGN, $lead);
             $lead->setAssignedTo(null === $payload['assigneeId'] ? null : $this->findAssignee($payload['assigneeId'], $userRepository));
-        } elseif ($commercial) {
-            $lead->setAssignedTo($actor);
         }
 
         $lead->setUpdatedAt(new \DateTimeImmutable());
@@ -752,6 +773,11 @@ final class LeadController extends AbstractController
             $entityManager->flush();
         } catch (OptimisticLockException) {
             throw new ApiException(409, 'Conflict version.', ['conflictVersion' => $lead->getVersion()]);
+        }
+
+        $assignee = $lead->getAssignedTo();
+        if ($assignee instanceof User && $assignee->getId() !== $previousAssigneeId) {
+            $eventDispatcher->dispatch(new LeadAssigned($lead, $assignee));
         }
 
         return $this->json($this->serializeLead($lead));
@@ -770,7 +796,7 @@ final class LeadController extends AbstractController
             if (null !== $interaction->getDeletedAt()) {
                 continue;
             }
-            $interactionId = 'int-' . $interaction->getId();
+            $interactionId = 'int-'.$interaction->getId();
             $interactionRows[] = [
                 'id' => $interactionId,
                 'leadId' => (string) $lead->getId(),
@@ -801,7 +827,7 @@ final class LeadController extends AbstractController
                 continue;
             }
             $taskRows[] = [
-                'id' => 'task-' . $task->getId(),
+                'id' => 'task-'.$task->getId(),
                 'leadId' => (string) $lead->getId(),
                 'userId' => (string) $task->getAssignee()->getId(),
                 'title' => $task->getTitle(),
@@ -817,12 +843,12 @@ final class LeadController extends AbstractController
         $stageRows = [];
         foreach ($stageHistory as $history) {
             $stageRows[] = [
-                'id' => 'sh-' . $history->getId(),
+                'id' => 'sh-'.$history->getId(),
                 'leadId' => (string) $lead->getId(),
                 'fromStageId' => $history->getFromStage()?->getId(),
                 'toStageId' => $history->getToStage()->getId(),
                 'actorId' => (string) $history->getChangedBy()->getId(),
-                'actorName' => $history->getChangedBy()->getFirstName() . ' ' . $history->getChangedBy()->getLastName(),
+                'actorName' => $history->getChangedBy()->getFirstName().' '.$history->getChangedBy()->getLastName(),
                 'reason' => $history->getReason(),
                 'createdAt' => $history->getChangedAt()?->format('Y-m-d\TH:i:s\Z'),
             ];
@@ -832,7 +858,7 @@ final class LeadController extends AbstractController
         $assignmentRows = [];
         foreach ($assignmentHistory as $history) {
             $assignmentRows[] = [
-                'id' => 'ah-' . $history->getId(),
+                'id' => 'ah-'.$history->getId(),
                 'leadId' => (string) $lead->getId(),
                 'fromUserId' => $history->getAssignedBy() ? (string) $history->getAssignedBy()->getId() : null,
                 'toUserId' => (string) $history->getAssignee()->getId(),
@@ -928,83 +954,33 @@ final class LeadController extends AbstractController
         }
     }
 
-    private function isAdmin(Request $request, ?User $actor): bool
+    private function isAdmin(?User $actor): bool
     {
-        $role = $this->actorRole($request, $actor);
-        $id = $request->headers->get('X-User-Id')
-            ?? $request->headers->get('X-Actor-Id')
-            ?? $request->query->get('actorId')
-            ?? $request->query->get('userId');
-        if (null === $actor && null === $role && null === $id) {
+        return 'ROLE_ADMIN' === $actor?->getRole();
+    }
+
+    private function isCommercial(?User $actor): bool
+    {
+        return 'ROLE_COMMERCIAL' === $actor?->getRole();
+    }
+
+    /** @param array<string, mixed> $duplicate */
+    private function canViewDuplicate(?User $actor, array $duplicate): bool
+    {
+        if ('ROLE_ADMIN' === $actor?->getRole()) {
             return true;
         }
 
-        return 'ROLE_ADMIN' === strtoupper($role) || 'ADMIN' === strtoupper($role);
+        return 'ROLE_COMMERCIAL' === $actor?->getRole()
+            && null !== $actor->getId()
+            && (string) $actor->getId() === (string) ($duplicate['assigneeId'] ?? '');
     }
 
-    private function isCommercial(Request $request, ?User $actor): bool
+    private function resolveActorUser(TokenStorageInterface $security): ?User
     {
-        $role = $this->actorRole($request, $actor);
+        $actor = $security->getToken()?->getUser();
 
-        return 'ROLE_COMMERCIAL' === strtoupper($role) || 'COMMERCIAL' === strtoupper($role);
-    }
-
-    private function actorRole(Request $request, ?User $actor): string
-    {
-        $role = $request->headers->get('X-User-Role')
-            ?? $request->headers->get('X-Actor-Role')
-            ?? $request->query->get('role');
-
-        return strtoupper((string) ($role ?? $actor?->getRole() ?? ''));
-    }
-
-    private function resolveActorUser(
-        Request $request,
-        UserRepository $userRepository,
-        ?TokenStorageInterface $security = null,
-    ): ?User {
-        $token = $security?->getToken();
-        if ($token) {
-            $authenticatedUser = $token->getUser();
-            if ($authenticatedUser instanceof User) {
-                return $authenticatedUser;
-            }
-        }
-
-        $id = $request->headers->get('X-User-Id')
-            ?? $request->headers->get('X-Actor-Id')
-            ?? $request->query->get('actorId')
-            ?? $request->query->get('userId');
-        if (is_numeric($id)) {
-            $user = $userRepository->find((int) $id);
-            if ($user instanceof User) {
-                return $user;
-            }
-        } elseif (is_string($id) && str_starts_with($id, 'usr-') && ctype_digit(substr($id, 4))) {
-            $user = $userRepository->find((int) substr($id, 4));
-            if ($user instanceof User) {
-                return $user;
-            }
-        } elseif (is_string($id)) {
-            $user = $userRepository->findOneBy(['email' => strtolower($id)]);
-            if ($user instanceof User) {
-                return $user;
-            }
-        }
-
-        $role = $this->actorRole($request, null);
-        if ('ROLE_COMMERCIAL' === $role || 'COMMERCIAL' === $role) {
-            return $userRepository->createQueryBuilder('u')
-                ->andWhere('u.role = :role')
-                ->andWhere('u.isActive = true')
-                ->setParameter('role', 'ROLE_COMMERCIAL')
-                ->orderBy('u.id', 'ASC')
-                ->setMaxResults(1)
-                ->getQuery()
-                ->getOneOrNullResult();
-        }
-
-        return null;
+        return $actor instanceof User ? $actor : null;
     }
 
     /** @param array<int, array<string, mixed>> $leads */
@@ -1102,34 +1078,18 @@ final class LeadController extends AbstractController
         ];
     }
 
-    /** @return array<string, mixed>|null */
-    private function resolveActor(Request $request, DemoUserProvider $userProvider): ?array
+    /** @return array<string, mixed> */
+    private function resolveActor(User $actor, DemoUserProvider $userProvider): array
     {
-        $role = $request->headers->get('X-User-Role')
-            ?? $request->headers->get('X-Actor-Role')
-            ?? $request->query->get('role');
-        $id = $request->headers->get('X-User-Id')
-            ?? $request->headers->get('X-Actor-Id')
-            ?? $request->query->get('actorId')
-            ?? $request->query->get('userId');
-
-        if (null === $role && null === $id) {
-            return $userProvider->getCurrentUser();
-        }
-
         foreach ($userProvider->getUsers() as $user) {
-            if (null !== $id && $user['id'] === $id) {
-                return $user;
+            if ($user['email'] === $actor->getUserIdentifier()) {
+                return [...$user, 'role' => $actor->getRole()];
             }
         }
 
-        if ('ROLE_COMMERCIAL' === strtoupper((string) $role)) {
-            return [
-                'id' => $id ?? 'usr-2',
-                'role' => 'ROLE_COMMERCIAL',
-            ];
-        }
-
-        return $userProvider->getCurrentUser();
+        return [
+            'id' => (string) $actor->getId(),
+            'role' => $actor->getRole(),
+        ];
     }
 }

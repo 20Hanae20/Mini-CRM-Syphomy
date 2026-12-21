@@ -4,6 +4,13 @@ framework:
 
     # Note that the session will be started ONLY if you read or write from it.
     session: true
+    csrf_protection: true
+
+    rate_limiter:
+        login_attempts:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 minute'
 
     #esi: true
     #fragments: true

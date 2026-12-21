@@ -34,7 +34,14 @@ services:
         alias: App\Shared\Service\RoundRobinLeadAssigner
 
     App\Shared\Contract\NotifierInterface:
-        alias: App\Shared\Service\LogNotifier
+        alias: App\Notification\Service\NotificationNotifier
+
+    App\Shared\Contract\AuditLoggerInterface:
+        alias: App\Audit\Service\AuditLogger
+
+    App\Auth\Controller\AuthController:
+        arguments:
+            $loginLimiter: '@limiter.login_attempts'
 
     App\Auth\Security\PublicApiKeyAuthenticator:
         arguments:

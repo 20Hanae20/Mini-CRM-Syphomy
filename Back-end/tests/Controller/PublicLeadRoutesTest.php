@@ -90,7 +90,7 @@ final class PublicLeadRoutesTest extends WebTestCase
         return static::getContainer()->get('doctrine')->getManager();
     }
 
-    public function testMissingApiKeyReturns401(): void
+    public function testPublicLeadAcceptsAnonymousHoneypotRequest(): void
     {
         $client = static::createClient();
         $this->bootSchema();
@@ -98,9 +98,13 @@ final class PublicLeadRoutesTest extends WebTestCase
         $client->request('POST', '/api/v1/public/leads', [], [], ['HTTP_CONTENT_TYPE' => 'application/json'], json_encode([
             'email' => 'visiteur@exemple.ma',
             'consentCndp' => true,
+            'website' => 'spam.example',
         ]));
 
-        self::assertResponseStatusCodeSame(401);
+        self::assertResponseIsSuccessful();
+        $body = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertTrue($body['accepted']);
+        self::assertNull($body['reference']);
     }
 
     public function testInvalidApiKeyReturns401(): void

@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\DataFixtures\AppFixtures;
 use App\Entity\User;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -9,7 +10,12 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class RoutesTest extends WebTestCase
 {
-    private function authenticateAsAdmin($client): void
+    private function authenticateAsAdmin($client): string
+    {
+        return $this->authenticateAsRole($client, 'ROLE_ADMIN');
+    }
+
+    private function authenticateAsRole($client, string $role): string
     {
         $entityManager = static::getContainer()->get('doctrine')->getManager();
         $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
@@ -18,11 +24,12 @@ final class RoutesTest extends WebTestCase
         $schemaTool->createSchema($metadata);
 
         $passwordHasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        $email = 'ROLE_ADMIN' === $role ? 'admin@crm.ma' : 'commercial@crm.ma';
         $user = (new User())
             ->setFirstName('Kawtar')
             ->setLastName('Saydi')
-            ->setEmail('admin@crm.ma')
-            ->setRole('ROLE_ADMIN')
+            ->setEmail($email)
+            ->setRole($role)
             ->setIsActive(true)
             ->setApprovalStatus('ACTIVE');
         $user->setPasswordHash($passwordHasher->hashPassword($user, 'Password123'));
@@ -35,7 +42,7 @@ final class RoutesTest extends WebTestCase
             [],
             [],
             ['HTTP_CONTENT_TYPE' => 'application/json'],
-            json_encode(['email' => 'admin@crm.ma', 'password' => 'Password123'])
+            json_encode(['email' => $email, 'password' => 'Password123'])
         );
         self::assertResponseStatusCodeSame(200);
 
@@ -49,6 +56,8 @@ final class RoutesTest extends WebTestCase
             [],
             ['HTTP_AUTHORIZATION' => 'Bearer '.$payload['accessToken']]
         );
+
+        return $payload['accessToken'];
     }
 
     private function dropSchema(): void
@@ -62,13 +71,53 @@ final class RoutesTest extends WebTestCase
     public function testComptesPageRendersTwigTemplate(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/demo/comptes');
+        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
+        $schemaTool = new SchemaTool($entityManager);
+        $schemaTool->dropSchema($metadata);
+        $schemaTool->createSchema($metadata);
+
+        $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        (new AppFixtures($hasher))->load($entityManager);
+
+        $crawler = $client->request('GET', '/demo/comptes');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'hello Kawtar');
+        self::assertCount(5, $crawler->filter('tbody tr'));
+        self::assertSelectorTextContains('h1', 'Comptes');
+        self::assertSelectorTextContains('thead', 'Nom');
+        self::assertSelectorTextContains('thead', 'Email');
+        self::assertSelectorTextContains('thead', 'Rôle');
+        self::assertSelectorTextContains('thead', 'Ville');
+        foreach ([
+            'Kawtar Saydi',
+            'Salma El Fassi',
+            'Youssef Amrani',
+            'Nadia Tazi',
+            'Karim Bennani',
+            'admin@crm.ma',
+            'commercial@crm.ma',
+            'youssef.amrani@crm.ma',
+            'nadia.tazi@crm.ma',
+            'karim.bennani@crm.ma',
+            'ROLE_ADMIN',
+            'ROLE_COMMERCIAL',
+            'Casablanca',
+            'Rabat',
+            'Marrakech',
+            'Tanger',
+        ] as $value) {
+            self::assertSelectorTextContains('tbody', $value);
+        }
+        self::assertCount(4, $crawler->filter('.badge-active'));
+        self::assertSelectorTextContains('.badge-active', 'Actif');
+        self::assertCount(1, $crawler->filter('.badge-inactive'));
+        self::assertSelectorTextContains('.badge-inactive', 'Inactif');
         self::assertSelectorExists('nav a[href="/demo/comptes"].active');
         self::assertSelectorExists('nav a[href="/demo/leads"]');
         self::assertSelectorExists('nav a[href="/demo/relances"]');
+
+        $this->dropSchema();
     }
 
     public function testAuthMeReturnsTheAuthenticatedAdministrator(): void
@@ -88,10 +137,13 @@ final class RoutesTest extends WebTestCase
         $this->dropSchema();
     }
 
-    public function testUsersReturnsFiveMockUsersInPaginatedFormat(): void
+    public function testUsersReturnsFiveMockUsersInPaginatedFormatForAdministrator(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/api/v1/users');
+        $accessToken = $this->authenticateAsAdmin($client);
+        $client->request('GET', '/api/v1/users', [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$accessToken,
+        ]);
 
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('content-type', 'application/json');
@@ -109,12 +161,32 @@ final class RoutesTest extends WebTestCase
         self::assertFalse($users['items'][4]['isActive']);
         self::assertSame('usr-1', $users['items'][0]['id']);
         self::assertArrayHasKey('approvalStatus', $users['items'][0]);
+
+        $this->dropSchema();
+    }
+
+    public function testUsersRejectsAnonymousAndNonAdministratorActors(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/api/v1/users');
+        self::assertResponseStatusCodeSame(401);
+
+        $accessToken = $this->authenticateAsRole($client, 'ROLE_COMMERCIAL');
+        $client->request('GET', '/api/v1/users', [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$accessToken,
+        ]);
+        self::assertResponseStatusCodeSame(403);
+
+        $this->dropSchema();
     }
 
     public function testInvalidPaginationUsesTheStandardApiErrorFormat(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/api/v1/users?page=0');
+        $accessToken = $this->authenticateAsAdmin($client);
+        $client->request('GET', '/api/v1/users?page=0', [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$accessToken,
+        ]);
 
         self::assertResponseStatusCodeSame(400);
         self::assertSame(
@@ -124,6 +196,8 @@ final class RoutesTest extends WebTestCase
             ],
             json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR),
         );
+
+        $this->dropSchema();
     }
 
     public function testApiNotFoundUsesTheStandardErrorFormat(): void
