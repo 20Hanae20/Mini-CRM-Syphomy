@@ -19,15 +19,24 @@ final class DemoUsersControllerTest extends WebTestCase
         $schemaTool->createSchema($metadata);
 
         $passwordHasher = static::getContainer()->get(UserPasswordHasherInterface::class);
-        $user = (new User())
-            ->setFirstName('Kawtar')
-            ->setLastName('Saydi')
-            ->setEmail('admin@crm.ma')
-            ->setRole('ROLE_ADMIN')
-            ->setIsActive(true)
-            ->setApprovalStatus('ACTIVE');
-        $user->setPasswordHash($passwordHasher->hashPassword($user, 'Password123'));
-        $entityManager->persist($user);
+        $users = [
+            ['Kawtar', 'Saydi', 'admin@crm.ma', 'ROLE_ADMIN', true],
+            ['Salma', 'El Fassi', 'commercial@crm.ma', 'ROLE_COMMERCIAL', true],
+            ['Youssef', 'Amrani', 'youssef.amrani@crm.ma', 'ROLE_COMMERCIAL', true],
+            ['Nadia', 'Tazi', 'nadia.tazi@crm.ma', 'ROLE_COMMERCIAL', true],
+            ['Karim', 'Bennani', 'karim.bennani@crm.ma', 'ROLE_COMMERCIAL', false],
+        ];
+        foreach ($users as [$firstName, $lastName, $email, $role, $isActive]) {
+            $user = (new User())
+                ->setFirstName($firstName)
+                ->setLastName($lastName)
+                ->setEmail($email)
+                ->setRole($role)
+                ->setIsActive($isActive)
+                ->setApprovalStatus($isActive ? 'ACTIVE' : 'DISABLED');
+            $user->setPasswordHash($passwordHasher->hashPassword($user, 'Password123'));
+            $entityManager->persist($user);
+        }
         $entityManager->flush();
 
         $client->request(
@@ -97,7 +106,7 @@ final class DemoUsersControllerTest extends WebTestCase
         self::assertSame(20, $users['limit']);
         self::assertSame(1, $users['totalPages']);
         self::assertSame($users['items'], $users['users']);
-        self::assertSame(['usr-1', 'usr-2', 'usr-3', 'usr-4', 'usr-5'], array_column($users['items'], 'id'));
+        self::assertSame(['1', '2', '3', '4', '5'], array_column($users['items'], 'id'));
         self::assertSame('Karim', $users['items'][4]['firstName']);
         self::assertFalse($users['items'][4]['isActive']);
     }
