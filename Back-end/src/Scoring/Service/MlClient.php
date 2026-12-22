@@ -66,6 +66,18 @@ class MlClient
         ];
     }
 
+    /**
+     * Envoie un exemple (lead + issue) au service pour mettre à jour le modèle.
+     *
+     * @param array<string, mixed> $sample
+     *
+     * @return array<string, mixed>|null
+     */
+    public function learn(array $sample): ?array
+    {
+        return $this->request('POST', '/learn', $sample);
+    }
+
     /** @return array<string, mixed>|null */
     public function retrain(): ?array
     {

@@ -87,7 +87,7 @@ final class LeadScoringService implements ScoringInterface
     public function evaluate(Lead $lead, int $threshold): array
     {
         $rules = $this->computeForLead($lead, $threshold, $lead->getOutboundCount());
-        $ml = $this->mlClient?->score($this->featuresFor($lead));
+        $ml = $this->mlClient?->score($this->features($lead));
 
         if (null !== $ml) {
             $lead
@@ -109,8 +109,12 @@ final class LeadScoringService implements ScoringInterface
         ];
     }
 
-    /** @return array<string, mixed> */
-    private function featuresFor(Lead $lead): array
+    /**
+     * Variables envoyées au modèle ML (aucune donnée personnelle).
+     *
+     * @return array<string, mixed>
+     */
+    public function features(Lead $lead): array
     {
         $now = new \DateTimeImmutable();
         $lastActivity = $lead->getLastActivityAt() ?? $lead->getUpdatedAt();

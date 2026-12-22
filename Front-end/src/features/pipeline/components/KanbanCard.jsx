@@ -5,6 +5,9 @@ import { Link } from 'react-router-dom';
 import { PIPELINE_STAGES } from '../../../shared/theme/tokens.js';
 import { StatusLabel } from '../../../shared/ui/index.js';
 import { formatMAD, getLeadDisplayName } from '../../../shared/utils/formatters.js';
+import { MlScoreBadge } from '../../v2/components/MlScoreBadge.jsx';
+
+const V2_ENABLED = String(import.meta.env?.VITE_ENABLE_V2 ?? 'false').toLowerCase() === 'true';
 
 export function KanbanCard({
   lead,
@@ -70,6 +73,12 @@ export function KanbanCard({
         </span>
         <StatusLabel label={`${score} · ${tempLabel}`} tone={tone} />
       </div>
+
+      {V2_ENABLED ? (
+        <div className="mt-2">
+          <MlScoreBadge leadId={lead.id} label="ML" />
+        </div>
+      ) : null}
 
       <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
         <span className="text-[11px] text-[var(--text-muted)] truncate">

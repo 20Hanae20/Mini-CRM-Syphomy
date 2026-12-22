@@ -15,7 +15,7 @@ const AuthContext = createContext({
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => authService.getCachedUser());
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(authService.getCachedUser()));
 
   const logout = useCallback(async () => {
     await authService.logout();
