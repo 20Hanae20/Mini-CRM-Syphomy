@@ -1,4 +1,4 @@
-import { API_MODE, getStoredUser, httpClient } from '../../../shared/api/httpClient.js';
+import { API_MODE, getStoredUser, httpClient, toApiId } from '../../../shared/api/httpClient.js';
 import { normalizeApiError } from '../../../shared/api/apiError.js';
 import {
   mockAnonymizeLead,
@@ -57,7 +57,7 @@ export const leadsService = {
       const actor = getStoredUser();
       return API_MODE === 'mock'
         ? await mockGetLeadDetail(id, actor)
-        : (await httpClient.get(`/leads/${id}`)).data;
+        : (await httpClient.get(`/leads/${toApiId(id)}`)).data;
     } catch (err) {
       throw normalizeApiError(err);
     }
@@ -79,7 +79,7 @@ export const leadsService = {
       const actor = getStoredUser();
       return API_MODE === 'mock'
         ? await mockUpdateLead(id, payload, actor)
-        : (await httpClient.patch(`/leads/${id}`, payload)).data;
+        : (await httpClient.patch(`/leads/${toApiId(id)}`, payload)).data;
     } catch (err) {
       throw normalizeApiError(err);
     }
@@ -90,7 +90,7 @@ export const leadsService = {
       const actor = getStoredUser();
       return API_MODE === 'mock'
         ? await mockAnonymizeLead(id, actor)
-        : (await httpClient.post(`/leads/${id}/anonymize`)).data;
+        : (await httpClient.post(`/leads/${toApiId(id)}/anonymize`)).data;
     } catch (err) {
       throw normalizeApiError(err);
     }
@@ -101,7 +101,7 @@ export const leadsService = {
       const actor = getStoredUser();
       return API_MODE === 'mock'
         ? await mockDeleteLead(id, actor)
-        : (await httpClient.delete(`/leads/${id}`)).data;
+        : (await httpClient.delete(`/leads/${toApiId(id)}`)).data;
     } catch (err) {
       throw normalizeApiError(err);
     }

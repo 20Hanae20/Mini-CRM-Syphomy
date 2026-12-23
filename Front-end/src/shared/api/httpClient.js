@@ -27,6 +27,15 @@ export function getStoredUser() {
   return getStoredItem(USER_KEY, null);
 }
 
+/**
+ * Les ids renvoyés par l'API peuvent être préfixés (int-12, task-3) alors que
+ * les routes attendent l'identifiant numérique : on ne garde que les chiffres finaux.
+ */
+export function toApiId(value) {
+  const match = String(value ?? '').match(/(\d+)$/);
+  return match ? match[1] : String(value ?? '');
+}
+
 export function setStoredUser(user) {
   setStoredItem(USER_KEY, user);
 }

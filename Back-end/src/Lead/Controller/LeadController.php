@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Lead\Export\LeadCsvExporter;
 use App\Lead\LeadProvider;
 use App\Lead\Security\LeadVoter;
+use App\Notification\Event\LeadAssigned;
 use App\Repository\LeadRepository;
 use App\Repository\UserRepository;
 use App\Shared\Contract\DuplicateFinderInterface;
@@ -31,6 +32,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class LeadController extends AbstractController
 {
@@ -373,6 +375,7 @@ final class LeadController extends AbstractController
         UserRepository $userRepository,
         DuplicateFinderInterface $duplicateFinder,
         LeadAssignerInterface $leadAssigner,
+        EventDispatcherInterface $eventDispatcher,
     ): JsonResponse {
         $payload = $this->readPayload($request);
         $email = $this->nullableString($payload['email'] ?? null);
@@ -436,6 +439,10 @@ final class LeadController extends AbstractController
 
         $entityManager->persist($lead);
         $entityManager->flush();
+
+        if ($assignee instanceof User) {
+            $eventDispatcher->dispatch(new LeadAssigned($lead, $assignee));
+        }
 
         return $this->json($this->serializeLead($lead), 201);
     }
@@ -681,6 +688,7 @@ final class LeadController extends AbstractController
         LeadRepository $leadRepository,
         UserRepository $userRepository,
         DuplicateFinderInterface $duplicateFinder,
+        EventDispatcherInterface $eventDispatcher,
     ): JsonResponse {
         $lead = $leadRepository->find((int) $id);
         if (!$lead instanceof Lead) {
@@ -754,6 +762,7 @@ final class LeadController extends AbstractController
         if (array_key_exists('notes', $payload)) {
             $lead->setNotes($this->nullableString($payload['notes']));
         }
+        $previousAssigneeId = $lead->getAssignedTo()?->getId();
         if (array_key_exists('assigneeId', $payload)) {
             $this->denyAccessUnlessGranted(LeadVoter::ASSIGN, $lead);
             $lead->setAssignedTo(null === $payload['assigneeId'] ? null : $this->findAssignee($payload['assigneeId'], $userRepository));
@@ -764,6 +773,11 @@ final class LeadController extends AbstractController
             $entityManager->flush();
         } catch (OptimisticLockException) {
             throw new ApiException(409, 'Conflict version.', ['conflictVersion' => $lead->getVersion()]);
+        }
+
+        $assignee = $lead->getAssignedTo();
+        if ($assignee instanceof User && $assignee->getId() !== $previousAssigneeId) {
+            $eventDispatcher->dispatch(new LeadAssigned($lead, $assignee));
         }
 
         return $this->json($this->serializeLead($lead));

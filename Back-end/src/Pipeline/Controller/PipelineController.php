@@ -10,6 +10,7 @@ use App\Lead\Security\LeadVoter;
 use App\Pipeline\Service\PipelineStageCatalog;
 use App\Repository\LeadRepository;
 use App\Repository\UserRepository;
+use App\Scoring\Message\LeadClosedMessage;
 use App\Shared\Exception\ApiException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\OptimisticLockException;
@@ -17,6 +18,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class PipelineController extends AbstractController
@@ -97,6 +99,7 @@ final class PipelineController extends AbstractController
         EntityManagerInterface $entityManager,
         LeadRepository $leadRepository,
         Security $security,
+        MessageBusInterface $bus,
     ): JsonResponse {
         $lead = $leadRepository->find(is_numeric($id) ? (int) $id : -1);
         if (!$lead instanceof Lead || null !== $lead->getDeletedAt()) {
@@ -185,6 +188,10 @@ final class PipelineController extends AbstractController
             $entityManager->flush();
         } catch (OptimisticLockException) {
             throw new ApiException(409, 'Conflict version.', ['conflictVersion' => $lead->getVersion()]);
+        }
+
+        if (in_array($toStageId, [5, 6], true)) {
+            $bus->dispatch(new LeadClosedMessage((int) $lead->getId(), 5 === $toStageId));
         }
 
         return $this->json($this->serializeLead($lead));

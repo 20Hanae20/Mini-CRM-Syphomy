@@ -246,6 +246,8 @@ export async function mockUpdateLead(id, payload, actor) {
     ...current,
     firstName: payload.firstName ?? current.firstName,
     lastName: payload.lastName ?? current.lastName,
+    assigneeId:
+      payload.assigneeId !== undefined ? payload.assigneeId || null : current.assigneeId,
     company: payload.company ?? current.company,
     email: nextEmail,
     phone: nextPhone,

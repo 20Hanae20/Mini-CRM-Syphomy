@@ -11,6 +11,7 @@ import { RefreshCw } from 'lucide-react';
 import { useAuth } from '../../auth/index.js';
 import { useToast } from '../../../app/providers/ToastProvider.jsx';
 import { Button, ErrorState, PageHeader, Skeleton } from '../../../shared/ui/index.js';
+import { getLeadDisplayName } from '../../../shared/utils/formatters.js';
 import { evaluateStageTransitionIntent } from '../../../shared/utils/pipelineRules.js';
 import { KanbanCard } from '../components/KanbanCard.jsx';
 import { KanbanColumn } from '../components/KanbanColumn.jsx';
@@ -58,7 +59,7 @@ export function PipelineKanbanPage() {
         version: lead.version,
         ...extra,
       });
-      toast.success(`${lead.company} déplacé avec succès.`);
+      toast.success(`${getLeadDisplayName(lead)} déplacé avec succès.`);
       setPendingModal(null);
       await loadBoard();
     } catch (err) {

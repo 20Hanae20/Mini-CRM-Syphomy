@@ -14,7 +14,13 @@ import {
   Select,
   StatusLabel,
 } from '../../../shared/ui/index.js';
-import { downloadBlob, downloadCsv, formatDateCasablanca, formatMAD } from '../../../shared/utils/formatters.js';
+import {
+  downloadBlob,
+  downloadCsv,
+  formatDateCasablanca,
+  formatMAD,
+  getLeadDisplayName,
+} from '../../../shared/utils/formatters.js';
 import { getStageMeta } from '../../../shared/utils/pipelineRules.js';
 import { LeadFormModal } from '../components/LeadFormModal.jsx';
 import { leadsService } from '../services/leadsService.js';
@@ -43,7 +49,7 @@ export function LeadsListPage() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(15);
 
-  const [result, setResult] = useState({ items: [], total: 0, totalPages: 1, users: [] });
+  const [result, setResult] = useState({ items: [], total: 0, page: 1, totalPages: 1, users: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -134,7 +140,7 @@ export function LeadsListPage() {
       sortable: true,
       render: (row) => (
         <div>
-          <p className="font-medium text-[var(--text-primary)]">{row.company}</p>
+          <p className="font-medium text-[var(--text-primary)]">{getLeadDisplayName(row)}</p>
           <p className="text-xs text-[var(--text-muted)]">
             {row.firstName} {row.lastName} · {row.city}
           </p>
@@ -162,11 +168,12 @@ export function LeadsListPage() {
       sortable: true,
       numeric: true,
       render: (row) => {
-        const tone = row.score >= 70 ? 'hot' : row.score >= 40 ? 'warm' : 'cold';
-        const label = row.score >= 70 ? 'Chaud' : row.score >= 40 ? 'Tiède' : 'Froid';
+        const score = Number(row.score ?? 0);
+        const tone = score >= 70 ? 'hot' : score >= 40 ? 'warm' : 'cold';
+        const label = score >= 70 ? 'Chaud' : score >= 40 ? 'Tiède' : 'Froid';
         return (
           <span className="inline-flex items-center gap-2 tabular-nums">
-            <span className="font-semibold">{row.score}</span>
+            <span className="font-semibold">{score}</span>
             <StatusLabel label={label} tone={tone} />
           </span>
         );
@@ -404,7 +411,7 @@ export function LeadsListPage() {
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onSaved={(created) => {
-          toast.success(`Lead « ${created.company} » créé.`);
+          toast.success(`Lead « ${getLeadDisplayName(created)} » créé.`);
           loadLeads();
         }}
       />
