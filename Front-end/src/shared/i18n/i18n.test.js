@@ -76,17 +76,17 @@ describe('Configuration i18n et parité des clés FR / AR / EN', () => {
     await i18n.changeLanguage('fr');
     expect(formatMAD(85000)).toMatch(/85.*000 MAD/);
     expect(formatDateCasablanca(sampleIso)).toMatch(/2026/);
-    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/\d{1,2}:\d{2}/);
+    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/11:30/);
 
     await i18n.changeLanguage('ar');
     expect(formatMAD(85000)).toMatch(/85.*000 MAD/);
     expect(formatDateCasablanca(sampleIso)).toMatch(/2026/);
-    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/\d{1,2}:\d{2}/);
+    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/11:30/);
 
     await i18n.changeLanguage('en');
     expect(formatMAD(85000)).toBe('85,000 MAD');
     expect(formatDateCasablanca(sampleIso)).toMatch(/Dec/);
-    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/\d{1,2}:\d{2}/);
+    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/11:30/);
 
     expect(dateTimeFormatSpy.mock.calls.some(([, options]) => options?.timeZone === 'Africa/Casablanca')).toBe(true);
     dateTimeFormatSpy.mockRestore();

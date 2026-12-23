@@ -13,7 +13,6 @@ import {
   ShieldAlert,
   Trash2,
 } from 'lucide-react';
-import { assignmentService } from '../../assignment/index.js';
 import { useAuth } from '../../auth/index.js';
 import { LeadInteractionsSection } from '../../interactions/index.js';
 import { pipelineService } from '../../pipeline/index.js';
@@ -37,6 +36,7 @@ import {
   formatDateTimeCasablanca,
   formatMAD,
   formatPhoneMA,
+  getLeadDisplayName,
 } from '../../../shared/utils/formatters.js';
 import {
   evaluateStageTransitionIntent,
@@ -124,11 +124,17 @@ export function LeadDetailPage() {
     if (!selectedAssigneeId || selectedAssigneeId === detail?.lead?.assigneeId) return;
     setWorking(true);
     try {
-      await assignmentService.assignSingle(id, selectedAssigneeId);
+      // PUT /leads/{id}/assignee n'existe pas encore côté API : la réassignation
+      // passe par la mise à jour du lead (champ assigneeId réservé à l'Admin).
+      await leadsService.update(id, {
+        assigneeId: selectedAssigneeId,
+        version: detail.lead.version,
+      });
       toast.success('Lead réassigné avec succès.');
       await loadDetail();
     } catch (err) {
       toast.error(err.message);
+      if (err.status === 409) await loadDetail();
     } finally {
       setWorking(false);
     }
@@ -246,7 +252,7 @@ export function LeadDetailPage() {
           </Link>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              {lead.company}
+              {getLeadDisplayName(lead)}
             </h1>
             <StatusLabel label={currentStage.label} colorHex={currentStage.color} />
             {lead.isAnonymized ? (
@@ -473,7 +479,7 @@ export function LeadDetailPage() {
             <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2.5 text-sm">
               <div className="flex items-center gap-2.5 text-[var(--text-secondary)]">
                 <Building2 className="w-4 h-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
-                <span>{lead.company}</span>
+                <span>{getLeadDisplayName(lead)}</span>
               </div>
               <div className="flex items-center gap-2.5 text-[var(--text-secondary)]">
                 <Mail className="w-4 h-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
@@ -576,7 +582,7 @@ export function LeadDetailPage() {
         onConfirm={handleDelete}
         loading={working}
         title="Supprimer définitivement ce lead ?"
-        message={`Voulez-vous supprimer « ${lead.company} » ? Cette action est irréversible.`}
+        message={`Voulez-vous supprimer « ${getLeadDisplayName(lead)} » ? Cette action est irréversible.`}
         confirmLabel="Supprimer"
       />
 

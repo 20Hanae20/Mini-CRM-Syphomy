@@ -66,6 +66,18 @@ class Lead
     private int $outboundCount = 0;
 
     #[ORM\Column(nullable: true)]
+    private ?int $mlScore = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $mlCategory = null;
+
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $mlModelVersion = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $mlScoredAt = null;
+
+    #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $firstContactedAt = null;
 
     #[ORM\Column(nullable: true)]
@@ -305,6 +317,54 @@ class Lead
     public function setOutboundCount(int $value): static
     {
         $this->outboundCount = $value;
+
+        return $this;
+    }
+
+    public function getMlScore(): ?int
+    {
+        return $this->mlScore;
+    }
+
+    public function setMlScore(?int $value): static
+    {
+        $this->mlScore = $value;
+
+        return $this;
+    }
+
+    public function getMlCategory(): ?string
+    {
+        return $this->mlCategory;
+    }
+
+    public function setMlCategory(?string $value): static
+    {
+        $this->mlCategory = $value;
+
+        return $this;
+    }
+
+    public function getMlModelVersion(): ?string
+    {
+        return $this->mlModelVersion;
+    }
+
+    public function setMlModelVersion(?string $value): static
+    {
+        $this->mlModelVersion = $value;
+
+        return $this;
+    }
+
+    public function getMlScoredAt(): ?\DateTimeImmutable
+    {
+        return $this->mlScoredAt;
+    }
+
+    public function setMlScoredAt(?\DateTimeImmutable $value): static
+    {
+        $this->mlScoredAt = $value;
 
         return $this;
     }

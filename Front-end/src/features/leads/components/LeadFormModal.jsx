@@ -4,7 +4,7 @@ import { useAuth } from '../../auth/index.js';
 import { usersService } from '../../users/index.js';
 import { LEAD_SOURCES, ROLES } from '../../../shared/theme/tokens.js';
 import { Button, Input, Modal, Select } from '../../../shared/ui/index.js';
-import { formatMAD } from '../../../shared/utils/formatters.js';
+import { formatMAD, getLeadDisplayName } from '../../../shared/utils/formatters.js';
 import { validateLeadContact } from '../../../shared/utils/validators.js';
 import { leadsService } from '../services/leadsService.js';
 
@@ -122,6 +122,10 @@ export function LeadFormModal({
     } catch (err) {
       if (err.status === 409 && err.details?.existingLead) {
         setDuplicateLead(err.details.existingLead);
+      } else if (err.status === 409) {
+        setServerError(
+          'Ce lead a été modifié entre-temps. Rechargez sa fiche avant de réessayer.',
+        );
       } else {
         setServerError(err.message);
       }
@@ -134,7 +138,7 @@ export function LeadFormModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={initialLead ? `Modifier · ${initialLead.company}` : 'Nouveau lead'}
+      title={initialLead ? `Modifier · ${getLeadDisplayName(initialLead)}` : 'Nouveau lead'}
       description="Au moins un email ou un téléphone marocain (+212) est obligatoire."
       maxWidth="max-w-2xl"
     >

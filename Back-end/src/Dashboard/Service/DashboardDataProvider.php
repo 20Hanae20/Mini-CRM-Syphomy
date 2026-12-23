@@ -289,7 +289,8 @@ final class DashboardDataProvider
         /** @var array<int, Interaction> $interactions */
         $interactions = $queryBuilder->getQuery()->getResult();
         $timezone = new \DateTimeZone('Africa/Casablanca');
-        $today = (new \DateTimeImmutable('now', $timezone))->setTime(0, 0);
+        $now = new \DateTimeImmutable('now', $timezone);
+        $today = $now->setTime(0, 0);
         $open = 0;
         $overdue = 0;
         foreach ($interactions as $interaction) {
@@ -299,7 +300,16 @@ final class DashboardDataProvider
 
             ++$open;
             $dueAt = $interaction->getNextFollowUpAt();
-            if (null !== $dueAt && $dueAt->setTimezone($timezone)->setTime(0, 0) < $today) {
+            if (null === $dueAt) {
+                continue;
+            }
+
+            // Même règle que classifyFollowUp() du front : jour dépassé, ou
+            // aujourd'hui avec une heure déjà passée.
+            $dueLocal = $dueAt->setTimezone($timezone);
+            $dueDay = $dueLocal->format('Y-m-d');
+            $todayDay = $today->format('Y-m-d');
+            if ($dueDay < $todayDay || ($dueDay === $todayDay && $dueLocal < $now)) {
                 ++$overdue;
             }
         }
