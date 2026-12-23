@@ -70,21 +70,23 @@ describe('Configuration i18n et parité des clés FR / AR / EN', () => {
   });
 
   it('formate les dates (Africa/Casablanca) et montants (MAD) selon la langue active', async () => {
-    const sampleIso = '2026-12-12T10:30:00Z';
+    // 2026-04-15 is UTC+1 in Africa/Casablanca under both the old (permanent DST, post-Ramadan)
+    // and current (UTC+0 permanent from 2026-09-20) Morocco rules, so it is stable across ICU tzdata versions.
+    const sampleIso = '2026-04-15T10:30:00Z';
 
     await i18n.changeLanguage('fr');
     expect(formatMAD(85000)).toMatch(/85.*000 MAD/);
     expect(formatDateCasablanca(sampleIso)).toMatch(/2026/);
-    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/10:30/);
+    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/11:30/);
 
     await i18n.changeLanguage('ar');
     expect(formatMAD(85000)).toMatch(/85.*000 MAD/);
     expect(formatDateCasablanca(sampleIso)).toMatch(/2026/);
-    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/10:30/);
+    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/11:30/);
 
     await i18n.changeLanguage('en');
     expect(formatMAD(85000)).toBe('85,000 MAD');
-    expect(formatDateCasablanca(sampleIso)).toMatch(/Dec/);
-    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/10:30/);
+    expect(formatDateCasablanca(sampleIso)).toMatch(/Apr/);
+    expect(formatDateTimeCasablanca(sampleIso)).toMatch(/11:30/);
   });
 });
