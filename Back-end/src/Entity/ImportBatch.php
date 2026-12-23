@@ -9,7 +9,7 @@ class ImportBatch
 {
     #[ORM\Id, ORM\GeneratedValue, ORM\Column] private ?int $id = null;
     #[ORM\Column(length: 255)] private string $fileName = '';
-    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: false)] private User $createdBy;
+    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')] private ?User $createdBy = null;
     #[ORM\Column] private int $totalRows = 0;
     #[ORM\Column] private int $successRows = 0;
     #[ORM\Column] private int $errorRows = 0;
@@ -28,7 +28,7 @@ class ImportBatch
         return $this;
     }
 
-    public function setCreatedBy(User $v): static
+    public function setCreatedBy(?User $v): static
     {
         $this->createdBy = $v;
 

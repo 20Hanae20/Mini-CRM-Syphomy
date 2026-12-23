@@ -11,7 +11,7 @@ class StageHistory
     #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: false)] private Lead $lead;
     #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: true)] private ?PipelineStage $fromStage = null;
     #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: false)] private PipelineStage $toStage;
-    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: false)] private User $changedBy;
+    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')] private ?User $changedBy = null;
     #[ORM\Column(nullable: true)] private ?\DateTimeImmutable $changedAt = null;
     #[ORM\Column(type: 'text', nullable: true)] private ?string $reason = null;
     public function __construct()
@@ -72,12 +72,12 @@ class StageHistory
         return $this;
     }
 
-    public function getChangedBy(): User
+    public function getChangedBy(): ?User
     {
         return $this->changedBy;
     }
 
-    public function setChangedBy(User $v): static
+    public function setChangedBy(?User $v): static
     {
         $this->changedBy = $v;
 

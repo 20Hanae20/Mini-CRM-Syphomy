@@ -100,7 +100,7 @@ final class FollowUpController extends AbstractController
         $interaction = $this->findInteraction($id);
         $user = $this->getCurrentUser();
 
-        if ('ROLE_ADMIN' !== $user->getRole() && $interaction->getCreatedBy()->getId() !== $user->getId()) {
+        if ('ROLE_ADMIN' !== $user->getRole() && $interaction->getCreatedBy()?->getId() !== $user->getId()) {
             throw new ApiException(JsonResponse::HTTP_FORBIDDEN, 'Only the author or an admin can update this follow-up.');
         }
 
@@ -217,7 +217,7 @@ final class FollowUpController extends AbstractController
             'id' => (string) $i->getId(),
             'interactionId' => (string) $i->getId(),
             'leadId' => (string) $lead->getId(),
-            'userId' => (string) $author->getId(),
+            'userId' => $author ? (string) $author->getId() : null,
             'note' => $i->getFollowUpNote(),
             'dueAt' => $dueAt ? $dueAt->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z') : null,
             'completedAt' => $i->getFollowUpCompletedAt() ? $i->getFollowUpCompletedAt()->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z') : null,
@@ -225,7 +225,7 @@ final class FollowUpController extends AbstractController
             'bucket' => $bucket,
             'leadCompany' => $lead->getCompany(),
             'leadContact' => $lead->getFirstName().' '.$lead->getLastName(),
-            'ownerName' => $author->getFirstName().' '.$author->getLastName(),
+            'ownerName' => $author ? $author->getFirstName().' '.$author->getLastName() : null,
         ];
     }
 
@@ -254,7 +254,7 @@ final class FollowUpController extends AbstractController
         return [
             'id' => (string) $task->getId(),
             'leadId' => $lead ? (string) $lead->getId() : null,
-            'userId' => (string) $task->getAssignee()->getId(),
+            'userId' => $task->getAssignee() ? (string) $task->getAssignee()->getId() : null,
             'title' => $task->getTitle(),
             'dueAt' => $task->getDueAt() ? $task->getDueAt()->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z') : null,
             'status' => $status,

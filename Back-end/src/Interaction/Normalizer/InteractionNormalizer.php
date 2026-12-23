@@ -13,7 +13,7 @@ final class InteractionNormalizer
         return [
             'id' => ApiValueNormalizer::identifier($interaction->getId()),
             'leadId' => ApiValueNormalizer::identifier($interaction->getLead()->getId()),
-            'userId' => ApiValueNormalizer::identifier($interaction->getCreatedBy()->getId()),
+            'userId' => $interaction->getCreatedBy() ? ApiValueNormalizer::identifier($interaction->getCreatedBy()->getId()) : null,
             'type' => $interaction->getType(),
             'direction' => $interaction->getDirection(),
             'summary' => $interaction->getContent(),

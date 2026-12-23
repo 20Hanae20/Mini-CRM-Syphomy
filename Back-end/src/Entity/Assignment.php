@@ -9,8 +9,8 @@ class Assignment
 {
     #[ORM\Id, ORM\GeneratedValue, ORM\Column] private ?int $id = null;
     #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: false)] private Lead $lead;
-    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: false)] private User $assignee;
-    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: true)] private ?User $assignedBy = null;
+    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')] private ?User $assignee = null;
+    #[ORM\ManyToOne] #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')] private ?User $assignedBy = null;
     #[ORM\Column] private \DateTimeImmutable $assignedAt;
     #[ORM\Column(length: 30)] private string $reason = 'MANUAL';
     public function __construct()
@@ -25,7 +25,7 @@ class Assignment
         return $this;
     }
 
-    public function setAssignee(User $v): static
+    public function setAssignee(?User $v): static
     {
         $this->assignee = $v;
 
@@ -61,7 +61,7 @@ class Assignment
         return $this->lead;
     }
 
-    public function getAssignee(): User
+    public function getAssignee(): ?User
     {
         return $this->assignee;
     }
