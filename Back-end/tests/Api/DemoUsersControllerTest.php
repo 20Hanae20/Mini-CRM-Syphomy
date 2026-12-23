@@ -39,6 +39,9 @@ final class DemoUsersControllerTest extends WebTestCase
         }
         $entityManager->flush();
 
+        $admin = $entityManager->getRepository(User::class)->findOneBy(['emailNormalized' => 'admin@crm.ma']);
+        self::assertInstanceOf(User::class, $admin);
+
         $client->request(
             'POST',
             '/api/v1/auth/login',

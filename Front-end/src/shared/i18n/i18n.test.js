@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   formatDateCasablanca,
   formatDateTimeCasablanca,
@@ -73,6 +73,7 @@ describe('Configuration i18n et parité des clés FR / AR / EN', () => {
     // 2026-04-15 is UTC+1 in Africa/Casablanca under both the old (permanent DST, post-Ramadan)
     // and current (UTC+0 permanent from 2026-09-20) Morocco rules, so it is stable across ICU tzdata versions.
     const sampleIso = '2026-04-15T10:30:00Z';
+    const dateTimeFormatSpy = vi.spyOn(Intl, 'DateTimeFormat');
 
     await i18n.changeLanguage('fr');
     expect(formatMAD(85000)).toMatch(/85.*000 MAD/);
@@ -88,5 +89,8 @@ describe('Configuration i18n et parité des clés FR / AR / EN', () => {
     expect(formatMAD(85000)).toBe('85,000 MAD');
     expect(formatDateCasablanca(sampleIso)).toMatch(/Apr/);
     expect(formatDateTimeCasablanca(sampleIso)).toMatch(/11:30/);
+
+    expect(dateTimeFormatSpy.mock.calls.some(([, options]) => options?.timeZone === 'Africa/Casablanca')).toBe(true);
+    dateTimeFormatSpy.mockRestore();
   });
 });
