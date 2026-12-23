@@ -35,6 +35,7 @@ final class UserManagementTest extends WebTestCase
         $this->client->disableReboot();
         $this->entityManager = static::getContainer()->get('doctrine')->getManager();
         if ($this->isMySql()) {
+            $this->assertDedicatedTestDatabase();
             $this->resetSchema();
             $this->clearMySqlApplicationData();
             $this->entityManager->clear();
@@ -52,6 +53,7 @@ final class UserManagementTest extends WebTestCase
     protected function tearDown(): void
     {
         if ($this->isMySql()) {
+            $this->assertDedicatedTestDatabase();
             $this->clearMySqlApplicationData();
             $this->entityManager->clear();
         } else {
@@ -423,6 +425,20 @@ final class UserManagementTest extends WebTestCase
     private function isMySql(): bool
     {
         return $this->entityManager->getConnection()->getDatabasePlatform() instanceof MySQLPlatform;
+    }
+
+    private function assertDedicatedTestDatabase(): void
+    {
+        $connection = $this->entityManager->getConnection();
+        $params = $connection->getParams();
+        $database = $params['dbname'] ?? null;
+
+        self::assertSame('yallead_test', $database, 'UserManagementTest may only run against the dedicated test database.');
+        self::assertSame(
+            'yallead_test',
+            $connection->fetchOne('SELECT DATABASE()'),
+            'The active database must be the dedicated test database.',
+        );
     }
 
     private function clearMySqlApplicationData(): void

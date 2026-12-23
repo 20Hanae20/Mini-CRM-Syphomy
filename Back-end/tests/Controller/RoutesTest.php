@@ -45,6 +45,7 @@ final class RoutesTest extends WebTestCase
         $entityManager->flush();
 
         $email = 'ROLE_ADMIN' === $role ? 'admin@crm.ma' : 'commercial@crm.ma';
+
         $client->request(
             'POST',
             '/api/v1/auth/login',
@@ -146,7 +147,7 @@ final class RoutesTest extends WebTestCase
         $this->dropSchema();
     }
 
-    public function testUsersReturnsFiveMockUsersInPaginatedFormatForAdministrator(): void
+    public function testUsersReturnsPersistedUsersInPaginatedFormatForAdministrator(): void
     {
         $client = static::createClient();
         $accessToken = $this->authenticateAsAdmin($client);
