@@ -25,6 +25,11 @@ class AssignmentSettings
         $this->updatedAt = new \DateTimeImmutable();
     }
 
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
     public function getMode(): string
     {
         return $this->mode;
