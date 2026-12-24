@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button, Modal, Select } from '../../../shared/ui/index.js';
 
 export function ReassignLeadsModal({ open, onClose, sourceUser, users = [], onConfirm, loading }) {
-  const activeCandidates = users.filter((u) => u.isActive && u.id !== sourceUser?.id);
+  const activeCandidates = useMemo(
+    () => users.filter((u) => u.isActive && u.id !== sourceUser?.id),
+    [users, sourceUser?.id],
+  );
   const [targetUserId, setTargetUserId] = useState('');
 
   useEffect(() => {
     setTargetUserId(activeCandidates[0]?.id || '');
-  }, [sourceUser, open]);
+  }, [activeCandidates, sourceUser, open]);
 
   const handleSubmit = (e) => {
     e.preventDefault();

@@ -139,9 +139,9 @@ export function LoginForm({ onSubmit, submitting = false, serverError = null }) 
         <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
-            onClick={() => fillDemo('admin@yallead.ma', 'Admin123')}
+            onClick={() => fillDemo('admin@crm.ma', 'Admin123')}
             className={`px-3.5 py-2.5 rounded-xl border text-start transition-all duration-150 cursor-pointer ${
-              email === 'admin@yallead.ma' || email === 'admin@crm.ma'
+              email === 'admin@crm.ma' || email === 'admin@yallead.ma'
                 ? 'border-indigo-500 bg-indigo-500/12 ring-2 ring-indigo-500/20'
                 : 'border-indigo-500/20 bg-indigo-500/6 hover:bg-indigo-500/12'
             }`}
@@ -153,14 +153,14 @@ export function LoginForm({ onSubmit, submitting = false, serverError = null }) 
               dir="ltr"
               className="block text-[11px] text-indigo-600 dark:text-indigo-400 truncate text-left rtl:text-right"
             >
-              admin@yallead.ma
+              admin@crm.ma
             </span>
           </button>
           <button
             type="button"
-            onClick={() => fillDemo('commercial@yallead.ma', 'Commercial123')}
+            onClick={() => fillDemo('commercial@crm.ma', 'Commercial123')}
             className={`px-3.5 py-2.5 rounded-xl border text-start transition-all duration-150 cursor-pointer ${
-              email === 'commercial@yallead.ma' || email === 'commercial@crm.ma'
+              email === 'commercial@crm.ma' || email === 'commercial@yallead.ma'
                 ? 'border-teal-500 bg-teal-500/12 ring-2 ring-teal-500/20'
                 : 'border-teal-500/25 bg-teal-500/6 hover:bg-teal-500/12'
             }`}
@@ -172,7 +172,7 @@ export function LoginForm({ onSubmit, submitting = false, serverError = null }) 
               dir="ltr"
               className="block text-[11px] text-teal-700 dark:text-teal-400 truncate text-left rtl:text-right"
             >
-              commercial@yallead.ma
+              commercial@crm.ma
             </span>
           </button>
         </div>
