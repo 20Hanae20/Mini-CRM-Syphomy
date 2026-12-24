@@ -31,7 +31,7 @@ services:
         alias: App\Scoring\Service\LeadScoringService
 
     App\Shared\Contract\LeadAssignerInterface:
-        alias: App\Shared\Service\RoundRobinLeadAssigner
+        alias: App\Assignment\Service\ModeAwareLeadAssigner
 
     App\Shared\Contract\NotifierInterface:
         alias: App\Notification\Service\NotificationNotifier
