@@ -20,6 +20,46 @@ class AuditLog
         $this->createdAt = new \DateTimeImmutable();
     }
 
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getActor(): ?User
+    {
+        return $this->actor;
+    }
+
+    public function getAction(): string
+    {
+        return $this->action;
+    }
+
+    public function getEntityType(): string
+    {
+        return $this->entityType;
+    }
+
+    public function getEntityId(): ?int
+    {
+        return $this->entityId;
+    }
+
+    public function getBeforeValue(): ?string
+    {
+        return $this->beforeValue;
+    }
+
+    public function getAfterValue(): ?string
+    {
+        return $this->afterValue;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
     public function setActor(?User $v): static
     {
         $this->actor = $v;
