@@ -53,7 +53,9 @@ final class ModeAwareLeadAssigner implements LeadAssignerInterface
     private function pickRoundRobin(array $commercials, AssignmentSettings $settings): string
     {
         $settingsId = $settings->getId();
-        $locked = null !== $settingsId
+        $connection = $this->entityManager->getConnection();
+        $canLock = null !== $settingsId && $connection->isTransactionActive();
+        $locked = $canLock
             ? $this->entityManager->getRepository(AssignmentSettings::class)->find($settingsId, LockMode::PESSIMISTIC_WRITE)
             : null;
         $settings = $locked ?? $settings;
