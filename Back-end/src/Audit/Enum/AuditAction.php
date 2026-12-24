@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Audit\Enum;
+
+/**
+ * Action codes shared with Front-end/src/shared/theme/tokens.js (AUDIT_ACTION_LABELS).
+ */
+final class AuditAction
+{
+    public const CREATION_LEAD = 'CREATION_LEAD';
+    public const CREATION_LEAD_FORCEE = 'CREATION_LEAD_FORCEE';
+    public const MODIFICATION_LEAD = 'MODIFICATION_LEAD';
+    public const MODIFICATION_LEAD_FORCEE = 'MODIFICATION_LEAD_FORCEE';
+    public const SUPPRESSION_LEAD = 'SUPPRESSION_LEAD';
+    public const ANONYMISATION_CNDP = 'ANONYMISATION_CNDP';
+    public const ASSIGNATION_AUTOMATIQUE = 'ASSIGNATION_AUTOMATIQUE';
+    public const ASSIGNATION_MASSE = 'ASSIGNATION_MASSE';
+    public const CHANGEMENT_MODE_ASSIGNATION = 'CHANGEMENT_MODE_ASSIGNATION';
+    public const CREATION_UTILISATEUR = 'CREATION_UTILISATEUR';
+    public const INSCRIPTION_UTILISATEUR = 'INSCRIPTION_UTILISATEUR';
+    public const REFUS_INSCRIPTION = 'REFUS_INSCRIPTION';
+    public const MODIFICATION_UTILISATEUR = 'MODIFICATION_UTILISATEUR';
+    public const MODIFICATION_PROFIL = 'MODIFICATION_PROFIL';
+    public const CHANGEMENT_MOT_DE_PASSE = 'CHANGEMENT_MOT_DE_PASSE';
+    public const ACTIVATION_UTILISATEUR = 'ACTIVATION_UTILISATEUR';
+    public const DESACTIVATION_UTILISATEUR = 'DESACTIVATION_UTILISATEUR';
+    public const REASSIGNATION_PORTEFEUILLE = 'REASSIGNATION_PORTEFEUILLE';
+    public const MODIFICATION_PARAMETRES = 'MODIFICATION_PARAMETRES';
+    public const REOUVERTURE_LEAD = 'REOUVERTURE_LEAD';
+    public const CHANGEMENT_ETAPE = 'CHANGEMENT_ETAPE';
+    public const IMPORT_CSV = 'IMPORT_CSV';
+
+    public const ALL = [
+        self::CREATION_LEAD,
+        self::CREATION_LEAD_FORCEE,
+        self::MODIFICATION_LEAD,
+        self::MODIFICATION_LEAD_FORCEE,
+        self::SUPPRESSION_LEAD,
+        self::ANONYMISATION_CNDP,
+        self::ASSIGNATION_AUTOMATIQUE,
+        self::ASSIGNATION_MASSE,
+        self::CHANGEMENT_MODE_ASSIGNATION,
+        self::CREATION_UTILISATEUR,
+        self::INSCRIPTION_UTILISATEUR,
+        self::REFUS_INSCRIPTION,
+        self::MODIFICATION_UTILISATEUR,
+        self::MODIFICATION_PROFIL,
+        self::CHANGEMENT_MOT_DE_PASSE,
+        self::ACTIVATION_UTILISATEUR,
+        self::DESACTIVATION_UTILISATEUR,
+        self::REASSIGNATION_PORTEFEUILLE,
+        self::MODIFICATION_PARAMETRES,
+        self::REOUVERTURE_LEAD,
+        self::CHANGEMENT_ETAPE,
+        self::IMPORT_CSV,
+    ];
+
+    /**
+     * Legacy internal action codes emitted by existing services, mapped to the
+     * Front-end action codes so the Audit page displays a localized label.
+     *
+     * @var array<string, string>
+     */
+    private const LEGACY_MAP = [
+        'USER_CREATED' => self::CREATION_UTILISATEUR,
+        'USER_REGISTERED' => self::INSCRIPTION_UTILISATEUR,
+        'USER_REGISTRATION_REJECTED' => self::REFUS_INSCRIPTION,
+        'USER_UPDATED' => self::MODIFICATION_UTILISATEUR,
+        'PROFILE_UPDATED' => self::MODIFICATION_PROFIL,
+        'PASSWORD_CHANGED' => self::CHANGEMENT_MOT_DE_PASSE,
+        'USER_STATUS_UPDATED' => self::DESACTIVATION_UTILISATEUR,
+        'USER_ACTIVATED' => self::ACTIVATION_UTILISATEUR,
+        'USER_DEACTIVATED' => self::DESACTIVATION_UTILISATEUR,
+        'USER_DELETED' => self::DESACTIVATION_UTILISATEUR,
+        'USER_LEADS_REASSIGNED' => self::REASSIGNATION_PORTEFEUILLE,
+        'LEAD_REASSIGNED' => self::REASSIGNATION_PORTEFEUILLE,
+        'LEAD_CREATED' => self::CREATION_LEAD,
+        'LEAD_FORCED_CREATION' => self::CREATION_LEAD_FORCEE,
+        'LEAD_UPDATED' => self::MODIFICATION_LEAD,
+        'LEAD_FORCED_UPDATE' => self::MODIFICATION_LEAD_FORCEE,
+        'LEAD_DELETED' => self::SUPPRESSION_LEAD,
+        'LEAD_ANONYMIZED' => self::ANONYMISATION_CNDP,
+        'LEAD_ASSIGNED' => self::ASSIGNATION_AUTOMATIQUE,
+        'LEAD_REOPENED' => self::REOUVERTURE_LEAD,
+        'STAGE_CHANGED' => self::CHANGEMENT_ETAPE,
+        'IMPORT_EXECUTED' => self::IMPORT_CSV,
+        'SETTINGS_UPDATED' => self::MODIFICATION_PARAMETRES,
+        'APP_SETTINGS_UPDATED' => self::MODIFICATION_PARAMETRES,
+        'USER_LISTED' => self::MODIFICATION_UTILISATEUR,
+    ];
+
+    public static function normalize(string $action): string
+    {
+        return self::LEGACY_MAP[$action] ?? $action;
+    }
+}
