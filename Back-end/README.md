@@ -1,44 +1,48 @@
-# Backend Yallead
+# Backend Yallead (V1)
 
-API REST du Mini-CRM, initialisée avec Symfony 7.4 LTS et PHP 8.2+.
+API REST du Mini-CRM, Symfony 7.4 LTS / PHP 8.3+, MySQL 8.4.3.
 
-## Démarrage
+## Démarrage rapide
 
-Depuis le dossier `Back-end` :
+Le plus simple est le démarrage complet depuis la racine du dépôt :
+
+```bash
+docker compose up -d --build
+```
+
+Cette commande génère les clés JWT, exécute les migrations, charge les fixtures et
+démarre l'API sur `http://localhost:8000/api/v1` (voir le `README.md` racine).
+
+## Démarrage manuel (développement isolé)
 
 ```bash
 composer install
-symfony server:start
+php bin/console lexik:jwt:generate-keypair --overwrite
+php bin/console doctrine:migrations:migrate --no-interaction
+php bin/console doctrine:fixtures:load --no-interaction
+php -S 127.0.0.1:8000 -t public public/index.php
 ```
 
-Le serveur Symfony est fourni par Symfony CLI (installable avec Scoop), ce n'est
-pas une commande `scoop symfony`. Pour l'arrêter, exécuter `symfony server:stop`.
+## Documentation et contrat
 
-## Routes disponibles
+- OpenAPI (Swagger UI) : `http://localhost:8000/api/doc`
+- Schéma JSON : `http://localhost:8000/api/doc.json`
+- Contrat d'API : [`../docs/contrat-api.md`](../docs/contrat-api.md)
+- Collection Postman : [`../docs/postman_collection.json`](../docs/postman_collection.json)
+- Santé : `GET /api/v1/health`
 
-| Méthode | Route | Réponse |
-| --- | --- | --- |
-| `GET` | `/demo/comptes` | Page HTML rendue avec Twig |
-| `GET` | `/demo/relances` | Page HTML rendue avec Twig |
-| `GET` | `/api/v1/auth/me` | Utilisateur fixe `Kawtar Saydi` au format JSON |
-| `GET` | `/api/v1/users` | Les cinq utilisateurs de `crmStore.js` au format JSON |
-| `GET` | `/api/v1/follow-ups` | Relances, tâches et leads fixes au format JSON |
-| `GET` | `/api/v1/notifications` | Deux notifications fixes au format JSON |
-| `GET` | `/api/v1/health` | Contrôle de disponibilité JSON |
+## Modules
 
-Les utilisateurs retournés par les routes API sont des données de démonstration
-en mémoire, sans authentification ni base de données. Il n'y a donc pas encore
-d'entités Doctrine ni de repositories : ils seront utiles quand les données
-seront persistées en base.
+`Auth`, `User`, `Assignment`, `Audit`, `Lead`, `Pipeline`, `Interaction`, `Task`,
+`Import`, `Notification` (dont `Notification/Mercure`), `Scoring`, `Dashboard`, `Shared`.
 
-Les routes des relances et notifications sont également provisoires et sans
-sécurité. Elles seront complétées avec les modules correspondants.
-
-## Tests
+## Validation
 
 ```bash
+vendor/bin/php-cs-fixer fix --dry-run --diff
+vendor/bin/phpstan analyse --configuration=phpstan.neon
+php bin/console doctrine:migrations:migrate --env=test --no-interaction
 php vendor/bin/phpunit
-php bin/console debug:router
 ```
 
 L'URL de base utilisée par le front-end est `http://localhost:8000/api/v1`.

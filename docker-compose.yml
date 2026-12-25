@@ -3,7 +3,7 @@ services:
     build:
       context: ./Back-end
       dockerfile: Dockerfile
-    command: ["/bin/sh", "-c", "mkdir -p config/jwt && openssl genpkey -algorithm RSA -aes256 -pass \"pass:$${JWT_PASSPHRASE}\" -pkeyopt rsa_keygen_bits:4096 -out config/jwt/private.pem && openssl pkey -in config/jwt/private.pem -passin \"pass:$${JWT_PASSPHRASE}\" -pubout -out config/jwt/public.pem && php-fpm"]
+    command: ["/bin/sh", "-c", "mkdir -p config/jwt && openssl genpkey -algorithm RSA -aes256 -pass \"pass:$${JWT_PASSPHRASE}\" -pkeyopt rsa_keygen_bits:4096 -out config/jwt/private.pem && openssl pkey -in config/jwt/private.pem -passin \"pass:$${JWT_PASSPHRASE}\" -pubout -out config/jwt/public.pem && php bin/console doctrine:migrations:migrate --no-interaction && php bin/console doctrine:fixtures:load --no-interaction && php-fpm"]
     volumes:
       - ./Back-end:/var/www/html
     environment:
@@ -67,6 +67,22 @@ services:
         cors_allowed_origins "^https?://(localhost|127\.0\.0\.1):(3000|5173)$"
     ports:
       - "3001:80"
+
+  frontend:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    command: ["/bin/sh", "-c", "npm ci --no-audit --no-fund && npm run dev -- --host 0.0.0.0 --port 3000"]
+    volumes:
+      - ./Front-end:/app
+    environment:
+      VITE_API_MODE: real
+      VITE_API_URL: http://localhost:8000/api/v1
+      VITE_PUBLIC_API_KEY: test-public-api-key
+      VITE_ENABLE_V2: 'false'
+    ports:
+      - "3000:3000"
+    depends_on:
+      - nginx
 
 volumes:
   mysql_data:
