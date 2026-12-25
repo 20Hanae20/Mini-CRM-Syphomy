@@ -224,7 +224,7 @@ describe('Site vitrine Yallead (/accueil) et redirections', () => {
     });
   });
 
-  it('affiche les emails de démonstration Yallead dans LoginForm et conserve les comptes de test crm.ma', async () => {
+  it('affiche les emails de démonstration compatibles API réelle dans LoginForm et conserve les alias mock', async () => {
     render(
       <ThemeProvider>
         <MemoryRouter>
@@ -233,8 +233,8 @@ describe('Site vitrine Yallead (/accueil) et redirections', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText('admin@yallead.ma')).toBeInTheDocument();
-    expect(screen.getByText('commercial@yallead.ma')).toBeInTheDocument();
+    expect(screen.getByText('admin@crm.ma')).toBeInTheDocument();
+    expect(screen.getByText('commercial@crm.ma')).toBeInTheDocument();
 
     const aliasSession = await mockLogin({ email: 'admin@yallead.ma', password: 'Admin123' });
     expect(aliasSession.user.email).toBe('admin@crm.ma');
