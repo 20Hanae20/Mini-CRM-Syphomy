@@ -1,0 +1,393 @@
+{
+  "info": {
+    "name": "Yallead V1 - API /api/v1 (T01-T12)",
+    "description": "Collection de demonstration et de replay des scenarios T01 a T12 sur l'API reelle Yallead V1. Variables: baseUrl, accessToken, refreshToken, leadId, userId, mercureToken.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api/v1" },
+    { "key": "publicApiKey", "value": "test-public-api-key" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "leadId", "value": "1" },
+    { "key": "userId", "value": "2" },
+    { "key": "mercureToken", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "00 - Sante et Authentification",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "POST /auth/login (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"admin@crm.ma\",\"password\":\"Admin123\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.accessToken) pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "if (data.refreshToken) pm.collectionVariables.set('refreshToken', data.refreshToken);",
+                  "pm.test('Login 200 avec tokens', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /auth/me",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "POST /auth/refresh",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"refreshToken\":\"{{refreshToken}}\"}" },
+            "url": "{{baseUrl}}/auth/refresh"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.accessToken) pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "if (data.refreshToken) pm.collectionVariables.set('refreshToken', data.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /notifications/mercure-token (topic prive)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/notifications/mercure-token" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) pm.collectionVariables.set('mercureToken', data.token);",
+                  "pm.test('Topic prive par utilisateur', () => pm.expect(data.topic).to.include('/notifications/'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/logout (a lancer en dernier)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "T01 - Liste des leads (filtres, tri, pagination)",
+      "item": [
+        {
+          "name": "GET /leads?page=1&limit=10",
+          "request": { "method": "GET", "url": "{{baseUrl}}/leads?page=1&limit=10&sort=createdAt&order=DESC" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.items && data.items[0]) pm.collectionVariables.set('leadId', data.items[0].id);",
+                  "pm.test('Reponse paginee', () => pm.expect(data).to.have.property('total'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "T02 - Creation de lead, doublons et validation",
+      "item": [
+        {
+          "name": "POST /leads (contact incomplet -> 422)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"firstName\":\"Sara\",\"stageId\":1}" },
+            "url": "{{baseUrl}}/leads"
+          }
+        },
+        {
+          "name": "POST /leads (valide -> 201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"firstName\":\"Amina\",\"lastName\":\"Demo\",\"company\":\"Atlas Demo\",\"email\":\"amina.demo@atlas-demo.ma\",\"phone\":\"+212 6 12 34 56 78\",\"city\":\"Casablanca\",\"country\":\"Maroc\",\"source\":\"Site web\",\"stageId\":1,\"estimatedAmount\":42000}" },
+            "url": "{{baseUrl}}/leads"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.id) pm.collectionVariables.set('leadId', data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /leads (doublon -> 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"firstName\":\"Amina\",\"lastName\":\"Demo\",\"company\":\"Atlas Demo\",\"email\":\"amina.demo@atlas-demo.ma\",\"city\":\"Casablanca\",\"country\":\"Maroc\",\"source\":\"Site web\",\"stageId\":1}" },
+            "url": "{{baseUrl}}/leads"
+          }
+        },
+        {
+          "name": "GET /leads/duplicate-check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/leads/duplicate-check?email=amina.demo@atlas-demo.ma" }
+        }
+      ]
+    },
+    {
+      "name": "T03 - Fiche lead, version, anonymisation et suppression",
+      "item": [
+        { "name": "GET /leads/{leadId}", "request": { "method": "GET", "url": "{{baseUrl}}/leads/{{leadId}}" } },
+        {
+          "name": "PATCH /leads/{leadId} (version périmée -> 409)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"notes\":\"Ancienne version\",\"version\":0}" },
+            "url": "{{baseUrl}}/leads/{{leadId}}"
+          }
+        },
+        { "name": "POST /leads/{leadId}/anonymize", "request": { "method": "POST", "url": "{{baseUrl}}/leads/{{leadId}}/anonymize" } },
+        { "name": "DELETE /leads/{leadId}", "request": { "method": "DELETE", "url": "{{baseUrl}}/leads/{{leadId}}" } }
+      ]
+    },
+    {
+      "name": "T04 - Pipeline et transitions d'étapes",
+      "item": [
+        { "name": "GET /pipeline/stages", "request": { "method": "GET", "url": "{{baseUrl}}/pipeline/stages" } },
+        { "name": "GET /pipeline/board", "request": { "method": "GET", "url": "{{baseUrl}}/pipeline/board" } },
+        {
+          "name": "PATCH /leads/{leadId}/stage",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"toStageId\":2,\"version\":1}" },
+            "url": "{{baseUrl}}/leads/{{leadId}}/stage"
+          }
+        }
+      ]
+    },
+    {
+      "name": "T05 - Scoring par règles",
+      "item": [
+        { "name": "GET /settings/scoring", "request": { "method": "GET", "url": "{{baseUrl}}/settings/scoring" } },
+        {
+          "name": "PUT /settings/scoring",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"scoreAmountThreshold\":25000,\"retentionMonths\":24}" },
+            "url": "{{baseUrl}}/settings/scoring"
+          }
+        }
+      ]
+    },
+    {
+      "name": "T06 - Export CSV",
+      "item": [
+        { "name": "GET /export/leads", "request": { "method": "GET", "url": "{{baseUrl}}/export/leads" } }
+      ]
+    },
+    {
+      "name": "T07 - Moteur d'assignation et historique",
+      "item": [
+        { "name": "GET /settings/assignment", "request": { "method": "GET", "url": "{{baseUrl}}/settings/assignment" } },
+        {
+          "name": "PUT /settings/assignment (LOAD_BALANCING)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"mode\":\"LOAD_BALANCING\"}" },
+            "url": "{{baseUrl}}/settings/assignment"
+          }
+        },
+        {
+          "name": "PUT /leads/{leadId}/assignee",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"assigneeId\":\"{{userId}}\"}" },
+            "url": "{{baseUrl}}/leads/{{leadId}}/assignee"
+          }
+        },
+        { "name": "GET /leads/{leadId}/assignments", "request": { "method": "GET", "url": "{{baseUrl}}/leads/{{leadId}}/assignments" } },
+        {
+          "name": "POST /leads/bulk-assign (auto)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"leadIds\":[\"{{leadId}}\"],\"mode\":\"ROUND_ROBIN\"}" },
+            "url": "{{baseUrl}}/leads/bulk-assign"
+          }
+        }
+      ]
+    },
+    {
+      "name": "T08 - Création API avec contact incomplet",
+      "item": [
+        {
+          "name": "POST /leads sans email/telephone (422)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"firstName\":\"Test\",\"lastName\":\"SansContact\",\"stageId\":1}" },
+            "url": "{{baseUrl}}/leads"
+          }
+        }
+      ]
+    },
+    {
+      "name": "T09 - Commercial, doublons et version",
+      "item": [
+        {
+          "name": "POST /auth/login (Commercial)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"commercial@crm.ma\",\"password\":\"Commercial123\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.accessToken) pm.collectionVariables.set('accessToken', data.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /leads/{leadId}/assignee (refuse au commercial -> 403)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"assigneeId\":\"{{userId}}\"}" },
+            "url": "{{baseUrl}}/leads/{{leadId}}/assignee"
+          }
+        },
+        {
+          "name": "POST /auth/login (Admin - restauration)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"admin@crm.ma\",\"password\":\"Admin123\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.accessToken) pm.collectionVariables.set('accessToken', data.accessToken);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "T10 - Import CSV",
+      "item": [
+        {
+          "name": "GET /leads/import/template",
+          "request": { "method": "GET", "url": "{{baseUrl}}/leads/import/template" }
+        },
+        {
+          "name": "POST /leads/import (fichier CSV)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": [] }] },
+            "url": "{{baseUrl}}/leads/import"
+          }
+        }
+      ]
+    },
+    {
+      "name": "T11 - Formulaire public Web-to-Lead",
+      "item": [
+        {
+          "name": "POST /public/leads",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{publicApiKey}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"firstName\":\"Yasmine\",\"lastName\":\"Web\",\"company\":\"Web Demo\",\"email\":\"yasmine.web@web-demo.ma\",\"phone\":\"+212 6 11 22 33 44\",\"city\":\"Rabat\",\"consentCndp\":true,\"website\":\"\"}" },
+            "url": "{{baseUrl}}/public/leads"
+          }
+        }
+      ]
+    },
+    {
+      "name": "T12 - Interactions, relances, tâches et notifications",
+      "item": [
+        {
+          "name": "POST /leads/{leadId}/interactions (passage à Contacté)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"type\":\"CALL\",\"direction\":\"OUTBOUND\",\"summary\":\"Appel de qualification\"}" },
+            "url": "{{baseUrl}}/leads/{{leadId}}/interactions"
+          }
+        },
+        { "name": "GET /follow-ups", "request": { "method": "GET", "url": "{{baseUrl}}/follow-ups" } },
+        { "name": "GET /notifications", "request": { "method": "GET", "url": "{{baseUrl}}/notifications" } },
+        { "name": "POST /notifications/read-all", "request": { "method": "POST", "url": "{{baseUrl}}/notifications/read-all" } }
+      ]
+    },
+    {
+      "name": "Transverse - Utilisateurs, Audit et Dashboard",
+      "item": [
+        { "name": "GET /users", "request": { "method": "GET", "url": "{{baseUrl}}/users" } },
+        {
+          "name": "POST /users (apparait dans l'Audit)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"firstName\":\"Nour\",\"lastName\":\"Demo\",\"email\":\"nour.demo@crm.ma\",\"password\":\"Password123\",\"role\":\"ROLE_COMMERCIAL\"}" },
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        { "name": "GET /audit-logs?entityType=USER", "request": { "method": "GET", "url": "{{baseUrl}}/audit-logs?entityType=USER" } },
+        { "name": "GET /dashboard/summary?period=90d", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/summary?period=90d" } },
+        { "name": "GET /dashboard/by-source?period=90d", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/by-source?period=90d" } }
+      ]
+    }
+  ]
+}

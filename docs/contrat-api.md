@@ -99,7 +99,7 @@ Toutes les routes sont préfixées par `/api/v1`. Les exemples de corps utilisen
 | POST | `/leads/import` | Champ multipart `file` (CSV) | Résumé de l'import |
 | GET | `/pipeline/stages` | — | Étapes du pipeline |
 | GET | `/pipeline/board` | — | Colonnes, leads et utilisateurs |
-| PATCH | `/leads/{id}/stage` | `{stageId, ...}` | Lead déplacé |
+| PATCH | `/leads/{id}/stage` | `{toStageId, version, ...}` | Lead déplacé |
 | PUT | `/leads/{id}/assignee` | `{assigneeId}` | Affectation mise à jour |
 | POST | `/leads/bulk-assign` | `{leadIds, assigneeId, mode}` | Résultat des affectations |
 
@@ -127,7 +127,10 @@ Toutes les routes sont préfixées par `/api/v1`. Les exemples de corps utilisen
 | GET | `/notifications` | Bearer token | Notifications (**active**) |
 | PATCH | `/notifications/{id}/read` | — | Notification lue |
 | POST | `/notifications/read-all` | — | Notifications marquées comme lues |
-| GET | `/audit-logs` | Filtres, dont `entityType`, `search` | Liste des événements d'audit |
+| GET | `/audit-logs` | Filtres `entityType`, `search` | `[{id, actorId, actorName, action, entityType, entityId, entityLabel, before, after, createdAt}]` (**active**) |
+| GET | `/notifications/mercure-token` | Bearer token | `{hubUrl, topic, token}` d'abonnement au topic privé (**active**) |
+| GET | `/leads/{id}/assignments` | Bearer token | Historique des affectations du lead (**active**) |
+| GET | `/imports/{id}` et `/imports/{id}/errors` | Bearer token | Rapport et erreurs d'import (**active**) |
 
 ### Formulaire public
 
@@ -138,3 +141,9 @@ Toutes les routes sont préfixées par `/api/v1`. Les exemples de corps utilisen
 Les routes publiques ne transmettent pas le jeton Bearer. Les autres routes authentifiées utilisent `Authorization: Bearer <accessToken>`.
 
 Le schéma OpenAPI des routes actuellement disponibles est publié sur [`/api/doc`](http://localhost:8000/api/doc) et en JSON sur [`/api/doc.json`](http://localhost:8000/api/doc.json).
+
+## Livraison V1 (v1.0.0)
+
+- Démarrage complet en une commande (migrations + fixtures + front réel) et scénarios T01 à T12 : voir le [`README.md`](../README.md) à la racine.
+- Collection Postman prête à importer : [`postman_collection.json`](postman_collection.json).
+- Notifications temps réel : chaque notification est publiée sur le topic privé `http://yallead.local/notifications/{userId}` via Mercure ; le front obtient un JWT d'abonnement par `GET /api/v1/notifications/mercure-token` et retombe sur un rechargement périodique si le hub est indisponible.
