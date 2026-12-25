@@ -78,6 +78,11 @@ api_notification:
     type: attribute
     prefix: /api/v1
 
+api_notification_mercure:
+    resource: '../src/Notification/Mercure/'
+    type: attribute
+    prefix: /api/v1
+
 api_dashboard:
     resource: '../src/Dashboard/Controller/'
     type: attribute

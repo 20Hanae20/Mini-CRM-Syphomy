@@ -15,10 +15,15 @@ services:
       JWT_PUBLIC_KEY: '%kernel.project_dir%/config/jwt/public.pem'
       JWT_PASSPHRASE: yallead-dev-key
       CORS_ALLOW_ORIGIN: '^https?://(localhost|127\.0\.0\.1):3000$'
+      MERCURE_URL: http://mercure/.well-known/mercure
+      MERCURE_PUBLIC_URL: http://localhost:3001/.well-known/mercure
+      MERCURE_JWT_SECRET: '!ChangeThisMercureHubJWTSecretKey!'
     depends_on:
       mysql:
         condition: service_healthy
       mailpit:
+        condition: service_started
+      mercure:
         condition: service_started
 
   nginx:
@@ -51,6 +56,17 @@ services:
     ports:
       - "8025:8025"
       - "1025:1025"
+
+  mercure:
+    image: dunglas/mercure:v0.17
+    environment:
+      MERCURE_PUBLISHER_JWT_KEY: '!ChangeThisMercureHubJWTSecretKey!'
+      MERCURE_SUBSCRIBER_JWT_KEY: '!ChangeThisMercureHubJWTSecretKey!'
+      SERVER_NAME: ':80'
+      MERCURE_EXTRA_DIRECTIVES: |
+        cors_allowed_origins "^https?://(localhost|127\.0\.0\.1):(3000|5173)$"
+    ports:
+      - "3001:80"
 
 volumes:
   mysql_data:

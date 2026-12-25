@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bell, CheckCheck, LogOut, Menu, Moon, Search, Sun, User } from 'lucide-react';
+import { httpClient, isMockMode } from '../../shared/api/httpClient.js';
 import { useAuth } from '../../features/auth/index.js';
 import { notificationsService } from '../../features/notifications/index.js';
 import { LanguageSwitcher } from '../../shared/i18n/LanguageSwitcher.jsx';
@@ -27,23 +28,64 @@ export function Topbar({ onOpenMobileMenu, onOpenSearch }) {
 
   useEffect(() => {
     let active = true;
+    let eventSource = null;
+    let pollTimer = null;
     if (!user?.id) return undefined;
-    setNotifError(null);
-    notificationsService
-      .list(user.id)
-      .then((items) => {
-        if (active) setNotifications(items);
-      })
-      .catch((err) => {
+
+    const reloadNotifications = async () => {
+      try {
+        const items = await notificationsService.list(user.id);
+        if (active) {
+          setNotifications(items);
+          setNotifError(null);
+        }
+      } catch (err) {
         if (active) {
           setNotifError({
             rawMessage: err?.message || '',
             fallbackKey: 'layout.topbar.loadNotificationsError',
           });
         }
-      });
+      }
+    };
+
+    const startPollingFallback = () => {
+      if (pollTimer || !active || isMockMode()) return;
+      pollTimer = window.setInterval(reloadNotifications, 15000);
+    };
+
+    reloadNotifications();
+
+    if (!isMockMode()) {
+      httpClient
+        .get('/notifications/mercure-token')
+        .then(({ data }) => {
+          if (!active || !data?.hubUrl || !data?.topic || !data?.token || typeof EventSource === 'undefined') {
+            startPollingFallback();
+            return;
+          }
+          const url = `${data.hubUrl}?topic=${encodeURIComponent(data.topic)}&authorization=${encodeURIComponent(data.token)}`;
+          eventSource = new EventSource(url);
+          eventSource.onmessage = () => {
+            reloadNotifications();
+          };
+          eventSource.onerror = () => {
+            if (eventSource) {
+              eventSource.close();
+              eventSource = null;
+            }
+            startPollingFallback();
+          };
+        })
+        .catch(() => {
+          if (active) startPollingFallback();
+        });
+    }
+
     return () => {
       active = false;
+      if (eventSource) eventSource.close();
+      if (pollTimer) window.clearInterval(pollTimer);
     };
   }, [user?.id]);
 
