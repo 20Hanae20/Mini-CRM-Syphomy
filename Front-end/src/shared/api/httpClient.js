@@ -49,7 +49,7 @@ export function simulateLatency(ms = 110) {
 
 export const rawHttpClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -58,7 +58,7 @@ export const rawHttpClient = axios.create({
 
 export const httpClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
