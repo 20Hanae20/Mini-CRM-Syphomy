@@ -8,25 +8,19 @@ Livraison V1 stable : API REST Symfony (back-end) + React + Vite (front-end).
 
 ### Prérequis
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) démarré
-- [Node.js](https://nodejs.org/) (v20+) et npm
 
-### 1. Back-end (API Symfony)
+### Lancer toute la stack (Back-end + Front-end + Base de données + Fixtures)
 
 Depuis la racine du projet :
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
-Démarre : PHP-FPM, MySQL 8.4, Mailpit, nginx.
-
-Puis initialiser la base de données et charger les fixtures de démo :
-
-```bash
-docker compose exec php php bin/console doctrine:database:create --if-not-exists
-docker compose exec php php bin/console doctrine:migrations:migrate -n
-docker compose exec php php bin/console doctrine:fixtures:load -n
-```
+Cette commande unique :
+- Démarre **MySQL 8.4**, **Mailpit**, **Mercure**, **PHP-FPM**, **Nginx** (`:8000`) et **Front-end React/Vite** (`:3000`) en mode API réelle.
+- Génère automatiquement les clés JWT si absentes.
+- Crée la base de données, exécute les migrations Doctrine et charge les fixtures de démo au premier démarrage.
 
 Vérifier que l'API répond :
 
@@ -34,7 +28,7 @@ Vérifier que l'API répond :
 curl http://localhost:8000/api/v1/health
 ```
 
-### 2. Front-end (React + Vite)
+### Mode développement local (optionnel, sans conteneur front-end)
 
 ```bash
 cd Front-end
@@ -94,8 +88,17 @@ Pour faire tester tes amies sur le même réseau Wi-Fi, donne-leur `http://<ton-
 
 ## Documentation
 
-- Contrat d'API : `docs/contrat-api.md`
-- OpenAPI interactif : `http://localhost:8000/api/doc`
+- Contrat d'API : [docs/contrat-api.md](docs/contrat-api.md)
+- Spécification OpenAPI (JSON) : [docs/openapi.json](docs/openapi.json) ou `http://localhost:8000/api/doc`
+- Collection Postman : [docs/yallead-v1.postman_collection.json](docs/yallead-v1.postman_collection.json)
+- Rapport de recette V1 (T01–T12) : [docs/recette-v1.md](docs/recette-v1.md)
+
+## Tag V1
+
+```bash
+git tag -a v1.0.0 -m "Release v1.0.0 - Yallead Mini-CRM V1"
+git push origin v1.0.0
+```
 
 ## Git (branche d'intégration V1)
 
