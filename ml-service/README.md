@@ -62,3 +62,31 @@ Référence de calibration (`--n 4000 --seed 42`, bruit `0.75`) :
 | knn (référence) | 0,7679 | 0,7707 |
 
 Les fichiers générés (`data/`, `artifacts/`) ne sont pas versionnés.
+
+## Service FastAPI (V2-A2)
+
+Démarrage local :
+
+```bash
+uvicorn app:app --host 0.0.0.0 --port 8000
+```
+
+Toutes les routes sont préfixées par `/api/v1` et exigent l'en-tête `X-Internal-Key`
+(valeur par défaut en dev : `yallead-ml-internal-key`, surchargeable via `ML_INTERNAL_KEY`).
+
+| Méthode | Route | Description |
+| --- | --- | --- |
+| GET | `/api/v1/health` | État du service, version active, nombre d'échantillons SGD |
+| GET | `/api/v1/models` | Liste des versions et `activeId` |
+| POST | `/api/v1/predict` | `{probability, score, category, factors:[3], version}` |
+| POST | `/api/v1/predict/batch` | Prédictions multiples |
+| POST | `/api/v1/train` | Lance un réentraînement asynchrone, retourne `job_id` |
+| GET | `/api/v1/train/{job_id}` | Statut et métriques du job |
+| POST | `/api/v1/learn` | Mise à jour incrémentale du `SGDClassifier` (`partial_fit`) |
+| POST | `/api/v1/models/{id}/activate` | Active une version **uniquement si `AUC >= AUC actif`** (sinon `409`) |
+
+Des alias sans préfixe (`/score`, `/retrain`, `/models/{version}/activate`, `/learn`, …)
+sont conservés pour compatibilité avec `MlClient` côté Symfony. Le conteneur `ml` est
+déclaré dans `docker-compose.yml` et branché via `ML_SERVICE_URL=http://ml:8000/api/v1`.
+
+Tests : `pytest -q` (10 tests, dont `/predict` et l'en-tête de sécurité).

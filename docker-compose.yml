@@ -35,6 +35,8 @@ services:
       MERCURE_URL: http://mercure/.well-known/mercure
       MERCURE_PUBLIC_URL: http://localhost:3001/.well-known/mercure
       MERCURE_JWT_SECRET: '!ChangeThisMercureHubJWTSecretKey!'
+      ML_SERVICE_URL: http://ml:8000/api/v1
+      ML_INTERNAL_KEY: yallead-ml-internal-key
     depends_on:
       mysql:
         condition: service_healthy
@@ -42,6 +44,30 @@ services:
         condition: service_started
       mercure:
         condition: service_started
+      ml:
+        condition: service_healthy
+
+  ml:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    environment:
+      ML_INTERNAL_KEY: yallead-ml-internal-key
+      ML_ARTIFACTS_DIR: /app/artifacts
+    volumes:
+      - ml_data:/app/artifacts
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; req=urllib.request.Request('http://127.0.0.1:8000/api/v1/health', headers={'X-Internal-Key': 'yallead-ml-internal-key'}); urllib.request.urlopen(req, timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
 
   nginx:
     image: nginx:1.27.4-alpine
@@ -106,3 +132,4 @@ volumes:
   mysql_data:
   backend_vendor:
   frontend_node_modules:
+  ml_data:
