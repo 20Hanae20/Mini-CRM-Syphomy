@@ -20,6 +20,7 @@ const QUICK_ROUTES = [
   { key: 'import', path: '/admin/import', adminOnly: true },
   { key: 'audit', path: '/admin/audit', adminOnly: true },
   { key: 'settings', path: '/admin/settings', adminOnly: true },
+  { key: 'mlModel', path: '/v2/ml-model', adminOnly: true },
 ];
 
 export function CommandPalette({ open, onClose }) {
