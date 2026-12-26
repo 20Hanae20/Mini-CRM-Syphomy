@@ -123,7 +123,7 @@ services:
     environment:
       VITE_API_MODE: real
       VITE_API_URL: http://localhost:8000/api/v1
-      VITE_ENABLE_V2: "false"
+      VITE_ENABLE_V2: "true"
       VITE_PUBLIC_API_KEY: atlascrm_pub_demo_2026
     depends_on:
       - nginx
