@@ -452,7 +452,7 @@ final class LeadController extends AbstractController
         return $this->json($this->serializeLead($lead), 201);
     }
 
-    #[Route('/leads/{id}', name: 'api_v1_leads_show', methods: ['GET'])]
+    #[Route('/leads/{id}', name: 'api_v1_leads_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     #[OA\Get(
         path: '/api/v1/leads/{id}',
         summary: 'Get a lead by ID',
@@ -578,7 +578,7 @@ final class LeadController extends AbstractController
         ]);
     }
 
-    #[Route('/leads/{id}', name: 'api_v1_leads_delete', methods: ['DELETE'])]
+    #[Route('/leads/{id}', name: 'api_v1_leads_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
     public function delete(
         string $id,
         Request $request,
@@ -684,7 +684,7 @@ final class LeadController extends AbstractController
         throw new ApiException(404, 'Lead introuvable.');
     }
 
-    #[Route('/leads/{id}', name: 'api_v1_leads_update', methods: ['PATCH'])]
+    #[Route('/leads/{id}', name: 'api_v1_leads_update', requirements: ['id' => '\d+'], methods: ['PATCH'])]
     public function update(
         string $id,
         Request $request,

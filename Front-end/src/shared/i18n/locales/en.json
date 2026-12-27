@@ -178,7 +178,8 @@
         "import": "CSV Import",
         "audit": "Audit Log",
         "settings": "Settings",
-        "mlModel": "ML Model"
+        "mlModel": "ML Model",
+        "leadsMap": "Leads map"
       },
       "publicFormLink": "Public form (/contact)",
       "collapse": "Collapse sidebar",

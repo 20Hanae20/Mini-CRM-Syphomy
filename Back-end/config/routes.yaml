@@ -87,3 +87,8 @@ api_dashboard:
     resource: '../src/Dashboard/Controller/'
     type: attribute
     prefix: /api/v1
+
+api_enrichment:
+    resource: '../src/Enrichment/Controller/'
+    type: attribute
+    prefix: /api/v1

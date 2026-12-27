@@ -100,3 +100,95 @@ export async function mockActivateMlModel(id) {
   }));
   return { active: { ...target, status: 'ACTIVE' }, mlServiceSynced: true };
 }
+
+const MOCK_CURRENCY_SOURCE = 'https://open.er-api.com/v6/latest/MAD';
+const MOCK_MAP_ATTRIBUTION = '\u00a9 OpenStreetMap contributors';
+
+export async function mockGetLeadEnrichment(leadId) {
+  await simulateLatency(60);
+  return {
+    leadId: String(leadId),
+    status: 'success',
+    data: {
+      company: 'Atlas Digital',
+      industry: 'Information Technology',
+      country: 'Morocco',
+      website: 'https://atlasdigital.ma',
+      hunter_organization: 'Atlas Digital',
+      hunter_emails: [
+        { value: 'contact@atlasdigital.ma', type: 'generic', confidence: 92 },
+        { value: 'direction@atlasdigital.ma', type: 'personal', confidence: 78 },
+      ],
+      country_data: {
+        name: 'Morocco',
+        capital: 'Rabat',
+        region: 'Africa',
+        currencies: { MAD: { name: 'Moroccan dirham', symbol: 'DH' } },
+      },
+    },
+    attempts: 1,
+    updatedAt: '2026-12-21T09:00:00Z',
+    estimatedAmount: {
+      mad: 45000,
+      eur: 4140,
+      usd: 4500,
+      source: MOCK_CURRENCY_SOURCE,
+      updatedAt: '2026-12-21T00:00:00Z',
+      fallback: false,
+    },
+    location: {
+      city: 'Casablanca',
+      lat: 33.5731,
+      lon: -7.5898,
+      displayName: 'Casablanca, Morocco',
+      attribution: MOCK_MAP_ATTRIBUTION,
+    },
+    attribution: {
+      map: MOCK_MAP_ATTRIBUTION,
+      currency: MOCK_CURRENCY_SOURCE,
+    },
+  };
+}
+
+export async function mockGetLeadsMap() {
+  await simulateLatency(80);
+  return {
+    points: [
+      {
+        leadId: '1',
+        city: 'Casablanca',
+        company: 'Atlas Digital',
+        lat: 33.5731,
+        lon: -7.5898,
+        estimatedAmount: 45000,
+      },
+      {
+        leadId: '2',
+        city: 'Rabat',
+        company: 'Medina Tech',
+        lat: 34.0209,
+        lon: -6.8416,
+        estimatedAmount: 32000,
+      },
+      {
+        leadId: '4',
+        city: 'Marrakech',
+        company: 'Menara Conseil',
+        lat: 31.6295,
+        lon: -7.9811,
+        estimatedAmount: 18000,
+      },
+      {
+        leadId: '5',
+        city: 'Tanger',
+        company: 'Detroit Commerce',
+        lat: 35.7595,
+        lon: -5.834,
+        estimatedAmount: 27000,
+      },
+    ],
+    unmapped: [{ leadId: '7', city: 'Ville inconnue', company: 'Test SARL' }],
+    attribution: MOCK_MAP_ATTRIBUTION,
+    source: 'https://nominatim.openstreetmap.org/search',
+  };
+}

@@ -96,6 +96,38 @@ npm run build
 - Schéma OpenAPI interactif : `http://localhost:8000/api/doc` ([`docs/openapi.json`](docs/openapi.json))
 - Collections Postman : [`docs/yallead-v1.postman_collection.json`](docs/yallead-v1.postman_collection.json), [`docs/postman_collection.json`](docs/postman_collection.json)
 
+## V2 - Enrichissement, devises et carte
+
+### Enrichissement asynchrone (V2-C1)
+
+- Code : `Back-end/src/Enrichment` (`MockProvider`, `RealProvider` Hunter.io + REST Countries), table `lead_enrichment`, message `EnrichLeadMessage` traité par le transport Messenger `async` (`doctrine://default?queue_name=enrich`).
+- Variables à renseigner dans `Back-end/.env.local` (fichier non versionné, à enregistrer **sans BOM**) :
+
+```dotenv
+ENRICHISSEMENT_MODE=mock
+HUNTER_API_KEY=
+RESTCOUNTRIES_API_KEY=
+```
+
+`mock` est le mode par défaut (données fixes, aucun appel externe). Passer à `real` avec une clé Hunter.io et une clé REST Countries pour l'enrichissement réel.
+
+- Lancer le worker Messenger pour consommer la file :
+
+```bash
+docker compose exec php php bin/console messenger:consume async -vv
+```
+
+La création d'un lead ne bloque jamais : le message est mis en file, retenté après 5 s (2 tentatives maximum puis statut `FAILED`), et le résultat est mis en cache s'il existe déjà.
+
+### Devises, carte et écrans (V2-C2)
+
+- Conversion des montants estimés MAD → EUR / USD via `https://open.er-api.com/v6/latest/MAD`, taux mis en cache 24 h avec lien vers la source (taux de secours si l'API est indisponible).
+- Géocodage des villes via Nominatim / OpenStreetMap (1 requête/seconde maximum, résultats en cache, User-Agent `Mini-CRM-Syphomy`, attribution © OpenStreetMap contributors).
+- Endpoints (authentification JWT requise, Admin ou commercial assigné au lead) :
+  - `GET /api/v1/leads/{id}/enrichment` : enrichissement, conversion de devise et coordonnées de la ville ;
+  - `GET /api/v1/leads/map` : points géocodés des leads et villes non localisées.
+- Front (`VITE_ENABLE_V2=true`) : `EnrichmentCard` sur la fiche lead, carte Leaflet + React-Leaflet (`LeadMapCard`) sur `/v2/carte`, `v2Service` en modes mock et réel.
+
 ## Tag V1
 
 ```bash

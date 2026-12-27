@@ -178,7 +178,8 @@
         "import": "Import CSV",
         "audit": "Journal d’audit",
         "settings": "Paramètres",
-        "mlModel": "Modèle ML"
+        "mlModel": "Modèle ML",
+        "leadsMap": "Carte des leads"
       },
       "publicFormLink": "Formulaire public (/contact)",
       "collapse": "Replier la barre latérale",
