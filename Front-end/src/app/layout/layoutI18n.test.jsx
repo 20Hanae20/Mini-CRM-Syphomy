@@ -110,6 +110,40 @@ describe('Phase 1 Multilingue & RTL (Layout, Auth, Profil, 403, 404)', () => {
     expect(screen.getByText(/Proposal \/ Quote/)).toBeInTheDocument();
   });
 
+  it('Le lien Modèle ML est réservé à l’administrateur et traduit en FR/EN/AR', async () => {
+    await i18n.changeLanguage('fr');
+    await authService.login({ email: 'admin@crm.ma', password: 'Admin123' });
+
+    renderWithAppProviders(
+      <div className="flex">
+        <Sidebar collapsed={false} onToggleCollapse={vi.fn()} mobileOpen={false} onCloseMobile={vi.fn()} />
+        <Topbar onOpenMobileMenu={vi.fn()} onOpenSearch={vi.fn()} />
+      </div>,
+    );
+
+    const mlLink = screen.getByRole('link', { name: 'Modèle ML' });
+    expect(mlLink).toHaveAttribute('href', '/v2/ml-model');
+
+    fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    await waitFor(() => expect(screen.getByRole('link', { name: 'ML Model' })).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: 'AR' }));
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'نموذج الذكاء الاصطناعي' })).toBeInTheDocument(),
+    );
+  });
+
+  it('Le lien Modèle ML est masqué pour un commercial', async () => {
+    await i18n.changeLanguage('fr');
+    await authService.login({ email: 'commercial@crm.ma', password: 'Commercial123' });
+
+    renderWithAppProviders(
+      <Sidebar collapsed={false} onToggleCollapse={vi.fn()} mobileOpen={false} onCloseMobile={vi.fn()} />,
+    );
+
+    expect(screen.queryByRole('link', { name: /Modèle ML/ })).not.toBeInTheDocument();
+  });
+
   it('Pages Auth (Login, Inscription, Mot de passe oublié, Réinitialisation) supportent FR/AR/EN et gardent email LTR', async () => {
     renderWithAppProviders(<LoginPage />, ['/login']);
 

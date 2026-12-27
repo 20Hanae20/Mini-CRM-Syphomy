@@ -177,7 +177,8 @@
         "assignment": "Assignment",
         "import": "CSV Import",
         "audit": "Audit Log",
-        "settings": "Settings"
+        "settings": "Settings",
+        "mlModel": "ML Model"
       },
       "publicFormLink": "Public form (/contact)",
       "collapse": "Collapse sidebar",
@@ -220,7 +221,8 @@
         "assignment": "Assignment rules",
         "import": "CSV Import",
         "audit": "Audit Log",
-        "settings": "Scoring & CNDP settings"
+        "settings": "Scoring & CNDP settings",
+        "mlModel": "ML Model (V2)"
       }
     }
   },

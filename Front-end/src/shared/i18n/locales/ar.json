@@ -177,7 +177,8 @@
         "assignment": "التوزيع",
         "import": "استيراد CSV",
         "audit": "سجل المراجعة",
-        "settings": "الإعدادات"
+        "settings": "الإعدادات",
+        "mlModel": "نموذج الذكاء الاصطناعي"
       },
       "publicFormLink": "الاستمارة العامة (/contact)",
       "collapse": "طي الشريط الجانبي",
@@ -220,7 +221,8 @@
         "assignment": "قواعد التوزيع",
         "import": "استيراد CSV",
         "audit": "سجل المراجعة",
-        "settings": "إعدادات التقييم و CNDP"
+        "settings": "إعدادات التقييم و CNDP",
+        "mlModel": "نموذج الذكاء الاصطناعي (V2)"
       }
     }
   },

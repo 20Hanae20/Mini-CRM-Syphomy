@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import {
   Activity,
   BarChart3,
+  BrainCircuit,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -29,6 +30,7 @@ const ADMIN_LINKS = [
   { to: '/admin/import', labelKey: 'import', icon: FileSpreadsheet },
   { to: '/admin/audit', labelKey: 'audit', icon: Activity },
   { to: '/admin/settings', labelKey: 'settings', icon: Settings },
+  { to: '/v2/ml-model', labelKey: 'mlModel', icon: BrainCircuit },
 ];
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {

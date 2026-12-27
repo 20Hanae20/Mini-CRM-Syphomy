@@ -36,12 +36,6 @@ export function LoginForm({ onSubmit, submitting = false, serverError = null }) 
     onSubmit({ email: email.trim(), password });
   };
 
-  const fillDemo = (demoEmail, demoPassword) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
-    setFieldErrors({});
-  };
-
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {serverError ? (
@@ -131,52 +125,6 @@ export function LoginForm({ onSubmit, submitting = false, serverError = null }) 
         <span>{t('auth.login.submit')}</span>
         <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
       </Button>
-
-      <div className="pt-3 border-t border-[var(--border-subtle)]">
-        <p className="text-xs font-medium text-[var(--text-muted)] mb-2.5">
-          {t('auth.login.demoTitle')}
-        </p>
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={() => fillDemo('admin@crm.ma', 'Admin123')}
-            className={`px-3.5 py-2.5 rounded-xl border text-start transition-all duration-150 cursor-pointer ${
-              email === 'admin@crm.ma' || email === 'admin@yallead.ma'
-                ? 'border-indigo-500 bg-indigo-500/12 ring-2 ring-indigo-500/20'
-                : 'border-indigo-500/20 bg-indigo-500/6 hover:bg-indigo-500/12'
-            }`}
-          >
-            <span className="block text-xs font-semibold text-[var(--text-primary)]">
-              {t('common.roles.ROLE_ADMIN')}
-            </span>
-            <span
-              dir="ltr"
-              className="block text-[11px] text-indigo-600 dark:text-indigo-400 truncate text-left rtl:text-right"
-            >
-              admin@crm.ma
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => fillDemo('commercial@crm.ma', 'Commercial123')}
-            className={`px-3.5 py-2.5 rounded-xl border text-start transition-all duration-150 cursor-pointer ${
-              email === 'commercial@crm.ma' || email === 'commercial@yallead.ma'
-                ? 'border-teal-500 bg-teal-500/12 ring-2 ring-teal-500/20'
-                : 'border-teal-500/25 bg-teal-500/6 hover:bg-teal-500/12'
-            }`}
-          >
-            <span className="block text-xs font-semibold text-[var(--text-primary)]">
-              {t('common.roles.ROLE_COMMERCIAL')}
-            </span>
-            <span
-              dir="ltr"
-              className="block text-[11px] text-teal-700 dark:text-teal-400 truncate text-left rtl:text-right"
-            >
-              commercial@crm.ma
-            </span>
-          </button>
-        </div>
-      </div>
     </form>
   );
 }

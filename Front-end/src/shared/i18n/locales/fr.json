@@ -177,7 +177,8 @@
         "assignment": "Assignation",
         "import": "Import CSV",
         "audit": "Journal d’audit",
-        "settings": "Paramètres"
+        "settings": "Paramètres",
+        "mlModel": "Modèle ML"
       },
       "publicFormLink": "Formulaire public (/contact)",
       "collapse": "Replier la barre latérale",
@@ -220,7 +221,8 @@
         "assignment": "Règles d’assignation",
         "import": "Import CSV",
         "audit": "Journal d’audit",
-        "settings": "Paramètres scoring & CNDP"
+        "settings": "Paramètres scoring & CNDP",
+        "mlModel": "Modèle ML (V2)"
       }
     }
   },
