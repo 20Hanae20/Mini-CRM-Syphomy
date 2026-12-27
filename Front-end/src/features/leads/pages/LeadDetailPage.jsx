@@ -18,6 +18,7 @@ import { LeadInteractionsSection } from '../../interactions/index.js';
 import { pipelineService } from '../../pipeline/index.js';
 import { StageTransitionModal } from '../../pipeline/components/StageTransitionModal.jsx';
 import { ScoreBreakdownCard } from '../../scoring/index.js';
+import { EnrichmentCard } from '../../v2/components/EnrichmentCard.jsx';
 import { tasksService } from '../../tasks/index.js';
 import { useToast } from '../../../app/providers/ToastProvider.jsx';
 import { ASSIGNMENT_MODE_LABELS, PIPELINE_STAGES, ROLES } from '../../../shared/theme/tokens.js';
@@ -44,6 +45,11 @@ import {
 } from '../../../shared/utils/pipelineRules.js';
 import { LeadFormModal } from '../components/LeadFormModal.jsx';
 import { leadsService } from '../services/leadsService.js';
+
+const isV2Enabled =
+  typeof import.meta !== 'undefined' &&
+  Boolean(import.meta.env) &&
+  import.meta.env.VITE_ENABLE_V2 === 'true';
 
 export function LeadDetailPage() {
   const { id } = useParams();
@@ -544,6 +550,10 @@ export function LeadDetailPage() {
             lead={lead}
             amountThreshold={settings?.scoreAmountThreshold ?? 25000}
           />
+
+          {isV2Enabled ? (
+            <EnrichmentCard leadId={lead.id} company={lead.company} />
+          ) : null}
         </div>
       </div>
 

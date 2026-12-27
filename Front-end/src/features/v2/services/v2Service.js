@@ -2,7 +2,9 @@ import { API_MODE, httpClient } from '../../../shared/api/httpClient.js';
 import { normalizeApiError } from '../../../shared/api/apiError.js';
 import {
   mockActivateMlModel,
+  mockGetLeadEnrichment,
   mockGetLeadScore,
+  mockGetLeadsMap,
   mockGetMlMetrics,
   mockGetMlModels,
   mockRescoreLead,
@@ -65,6 +67,26 @@ export const v2Service = {
       return API_MODE === 'mock'
         ? await mockActivateMlModel(id)
         : (await httpClient.post(`/ml/models/${id}/activate`)).data;
+    } catch (err) {
+      throw normalizeApiError(err);
+    }
+  },
+
+  async getLeadEnrichment(leadId) {
+    try {
+      return API_MODE === 'mock'
+        ? await mockGetLeadEnrichment(leadId)
+        : (await httpClient.get(`/leads/${leadId}/enrichment`)).data;
+    } catch (err) {
+      throw normalizeApiError(err);
+    }
+  },
+
+  async getLeadsMap() {
+    try {
+      return API_MODE === 'mock'
+        ? await mockGetLeadsMap()
+        : (await httpClient.get('/leads/map')).data;
     } catch (err) {
       throw normalizeApiError(err);
     }

@@ -10,6 +10,7 @@ import {
   FileSpreadsheet,
   GitBranch,
   LayoutDashboard,
+  MapPin,
   Settings,
   ShieldCheck,
   Users,
@@ -31,6 +32,7 @@ const ADMIN_LINKS = [
   { to: '/admin/audit', labelKey: 'audit', icon: Activity },
   { to: '/admin/settings', labelKey: 'settings', icon: Settings },
   { to: '/v2/ml-model', labelKey: 'mlModel', icon: BrainCircuit },
+  { to: '/v2/carte', labelKey: 'leadsMap', icon: MapPin },
 ];
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {

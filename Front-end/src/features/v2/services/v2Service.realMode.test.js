@@ -52,4 +52,16 @@ describe('v2Service (mode real)', () => {
     await v2Service.activateModel('1');
     expect(mocks.post).toHaveBeenLastCalledWith('/ml/models/1/activate');
   });
+
+  it('charge l enrichissement d un lead et la carte des leads', async () => {
+    const enrichment = { leadId: '3', status: 'success', data: {}, attempts: 1 };
+    const map = { points: [], unmapped: [], attribution: 'OSM' };
+    mocks.get.mockResolvedValueOnce({ data: enrichment }).mockResolvedValueOnce({ data: map });
+
+    await expect(v2Service.getLeadEnrichment('3')).resolves.toEqual(enrichment);
+    expect(mocks.get).toHaveBeenCalledWith('/leads/3/enrichment');
+
+    await expect(v2Service.getLeadsMap()).resolves.toEqual(map);
+    expect(mocks.get).toHaveBeenLastCalledWith('/leads/map');
+  });
 });
