@@ -7,6 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: LeadEnrichmentRepository::class)]
 #[ORM\Table(name: 'lead_enrichment')]
+#[ORM\Index(name: 'idx_lead_enrichment_lead_id', columns: ['lead_id'])]
 class LeadEnrichment
 {
     public const STATUS_SUCCESS = 'success';
