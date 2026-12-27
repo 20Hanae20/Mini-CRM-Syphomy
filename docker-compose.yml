@@ -18,6 +18,7 @@ services:
         if php -r 'try { $$pdo = new PDO(str_replace("mysql://", "mysql:host=", explode("?", preg_replace("#mysql://([^:]+):([^@]+)@([^:]+):(\d+)/(.+)#", "mysql:host=$$3;port=$$4;dbname=$$5", getenv("DATABASE_URL")))[0]), "yallead", "yallead"); exit((int)$$pdo->query("SELECT COUNT(*) FROM users")->fetchColumn() > 0 ? 1 : 0); } catch (Throwable $$e) { exit(0); }'; then
           php bin/console doctrine:fixtures:load --no-interaction
         fi
+        sed -i 's/127.0.0.1:9000/0.0.0.0:9000/' /usr/local/etc/php-fpm.d/www.conf
         exec php-fpm
     volumes:
       - ./Back-end:/var/www/html

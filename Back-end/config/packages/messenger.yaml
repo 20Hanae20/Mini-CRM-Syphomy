@@ -8,9 +8,11 @@ framework:
             # async: '%env(MESSENGER_TRANSPORT_DSN)%'
             # failed: 'doctrine://default?queue_name=failed'
             sync: 'sync://'
+            async: 'doctrine://default?queue_name=enrich'
 
         routing:
             'App\Assignment\Message\LeadAssignedMessage': 'sync'
+            'App\Enrichment\Message\EnrichLeadMessage': 'async'
 
 # when@test:
 #    framework:
