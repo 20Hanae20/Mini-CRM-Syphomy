@@ -2,6 +2,7 @@
 
 namespace App\Lead\Controller;
 
+use App\Enrichment\Message\EnrichLeadMessage;
 use App\Entity\AppSettings;
 use App\Entity\Assignment;
 use App\Entity\AssignmentSettings;
@@ -30,6 +31,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -376,6 +378,7 @@ final class LeadController extends AbstractController
         DuplicateFinderInterface $duplicateFinder,
         LeadAssignerInterface $leadAssigner,
         EventDispatcherInterface $eventDispatcher,
+        MessageBusInterface $bus,
     ): JsonResponse {
         $payload = $this->readPayload($request);
         $email = $this->nullableString($payload['email'] ?? null);
@@ -443,6 +446,8 @@ final class LeadController extends AbstractController
         if ($assignee instanceof User) {
             $eventDispatcher->dispatch(new LeadAssigned($lead, $assignee));
         }
+
+        $bus->dispatch(new EnrichLeadMessage((int) $lead->getId()));
 
         return $this->json($this->serializeLead($lead), 201);
     }

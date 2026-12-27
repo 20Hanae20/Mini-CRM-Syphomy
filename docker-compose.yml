@@ -3,7 +3,7 @@ services:
     build:
       context: ./Back-end
       dockerfile: Dockerfile
-    command: ["/bin/sh", "-c", "mkdir -p config/jwt && openssl genpkey -algorithm RSA -aes256 -pass \"pass:$${JWT_PASSPHRASE}\" -pkeyopt rsa_keygen_bits:4096 -out config/jwt/private.pem && openssl pkey -in config/jwt/private.pem -passin \"pass:$${JWT_PASSPHRASE}\" -pubout -out config/jwt/public.pem && php bin/console doctrine:migrations:migrate --no-interaction && php bin/console doctrine:fixtures:load --no-interaction && php-fpm"]
+    command: ["/bin/sh", "-c", "mkdir -p config/jwt && openssl genpkey -algorithm RSA -aes256 -pass \"pass:$${JWT_PASSPHRASE}\" -pkeyopt rsa_keygen_bits:4096 -out config/jwt/private.pem && openssl pkey -in config/jwt/private.pem -passin \"pass:$${JWT_PASSPHRASE}\" -pubout -out config/jwt/public.pem && php bin/console doctrine:migrations:migrate --no-interaction && php bin/console doctrine:fixtures:load --no-interaction && sed -i 's/127.0.0.1:9000/0.0.0.0:9000/' /usr/local/etc/php-fpm.d/www.conf && php-fpm"]
     volumes:
       - ./Back-end:/var/www/html
     environment:
