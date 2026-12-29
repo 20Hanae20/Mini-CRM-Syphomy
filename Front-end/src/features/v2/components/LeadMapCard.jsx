@@ -10,15 +10,17 @@ const DEFAULT_ZOOM = 6;
 const OSM_ATTRIBUTION_URL = 'https://www.openstreetmap.org/copyright';
 
 const TEXT = {
-  title: 'Carte g\u00e9ographique des leads (V2)',
+  title: 'Carte géographique des leads (V2)',
   subtitle: 'Localisation des leads par ville (OpenStreetMap / Nominatim)',
-  refresh: 'Rafra\u00eechir la carte',
-  loading: 'Chargement de la carte\u2026',
+  refresh: 'Rafraîchir la carte',
+  loading: 'Chargement de la carte…',
   loadError: 'Impossible de charger la carte des leads.',
-  retry: 'R\u00e9essayer',
-  empty: 'Aucun lead g\u00e9olocalis\u00e9 pour le moment.',
-  unmapped: 'Villes non localis\u00e9es',
-  noAmount: 'Montant non renseign\u00e9',
+  retry: 'Réessayer',
+  empty: 'Aucun lead géolocalisé pour le moment.',
+  unmapped: 'Villes non localisées',
+  noAmount: 'Montant non renseigné',
+  allLeads: 'Tous les leads affichés sur la carte',
+  leadsCount: 'lead(s)',
 };
 
 function formatMAD(value) {
@@ -48,11 +50,29 @@ function FitBounds({ points }) {
         map.fitBounds(bounds, { padding: [32, 32], maxZoom: 10 });
       }
     } catch {
-      // La carte reste sur la vue par defaut si les coordonnees sont invalides.
+      // La carte reste sur la vue par défaut si les coordonnées sont invalides.
     }
   }, [map, points]);
 
   return null;
+}
+
+/** Décalé légèrement les points d'une même ville pour éviter la superposition. */
+function spreadPoints(points) {
+  const byCity = new Map();
+  return points.map((point) => {
+    const key = `${point.lat},${point.lon}`;
+    const index = byCity.get(key) || 0;
+    byCity.set(key, index + 1);
+    if (index === 0) return point;
+    const angle = index * 2.39996;
+    const radius = 0.012 * Math.sqrt(index);
+    return {
+      ...point,
+      lat: Number(point.lat) + radius * Math.cos(angle),
+      lon: Number(point.lon) + radius * Math.sin(angle),
+    };
+  });
 }
 
 export function LeadMapCard({ className = '' }) {
@@ -77,14 +97,15 @@ export function LeadMapCard({ className = '' }) {
     load();
   }, [load]);
 
-  const points = Array.isArray(data?.points)
+  const rawPoints = Array.isArray(data?.points)
     ? data.points.filter(
         (point) =>
           Number.isFinite(Number(point?.lat)) && Number.isFinite(Number(point?.lon)),
       )
     : [];
+  const points = spreadPoints(rawPoints);
   const unmapped = Array.isArray(data?.unmapped) ? data.unmapped : [];
-  const attribution = data?.attribution || '\u00a9 OpenStreetMap contributors';
+  const attribution = data?.attribution || '© OpenStreetMap contributors';
   const sourceUrl = data?.source || 'https://nominatim.openstreetmap.org/search';
 
   return (
@@ -163,7 +184,7 @@ export function LeadMapCard({ className = '' }) {
                   <CircleMarker
                     key={`${point.leadId}-${point.lat}-${point.lon}`}
                     center={[Number(point.lat), Number(point.lon)]}
-                    radius={8}
+                    radius={7}
                     pathOptions={{
                       color: '#4f46e5',
                       fillColor: '#6366f1',
@@ -185,8 +206,9 @@ export function LeadMapCard({ className = '' }) {
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
-            <span className="tabular-nums">
-              {points.length} {'lead(s) localis\u00e9(s)'}
+            <span className="tabular-nums" data-testid="leads-map-count">
+              {rawPoints.length} {TEXT.leadsCount} localisé(s) · {TEXT.leadsCount} :{' '}
+              {rawPoints.length + unmapped.length}
             </span>
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <a
@@ -208,6 +230,32 @@ export function LeadMapCard({ className = '' }) {
             </span>
           </div>
 
+          {rawPoints.length > 0 ? (
+            <div className="pt-3 border-t border-[var(--border-subtle)]" data-testid="leads-map-list">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)] mb-2">
+                {TEXT.allLeads} ({rawPoints.length})
+              </p>
+              <ul className="max-h-64 overflow-y-auto divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)]">
+                {rawPoints.map((point) => (
+                  <li
+                    key={point.leadId}
+                    className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-medium text-[var(--text-primary)]">
+                        {point.company || `Lead #${point.leadId}`}
+                      </span>
+                      <span className="ms-2 text-[var(--text-muted)]">{point.city}</span>
+                    </div>
+                    <span className="font-mono tabular-nums text-[var(--text-secondary)]">
+                      {formatMAD(point.estimatedAmount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
           {unmapped.length > 0 ? (
             <div className="pt-3 border-t border-[var(--border-subtle)]">
               <p className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wide mb-1.5">
@@ -220,7 +268,7 @@ export function LeadMapCard({ className = '' }) {
                     className="px-2 py-1 rounded-lg bg-[var(--bg-surface-muted)]/60 text-[11px] text-[var(--text-secondary)]"
                   >
                     {item.city}
-                    {item.company ? ` \u00b7 ${item.company}` : ''}
+                    {item.company ? ` · ${item.company}` : ''}
                   </li>
                 ))}
               </ul>

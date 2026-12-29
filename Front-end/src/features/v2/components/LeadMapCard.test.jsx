@@ -45,10 +45,12 @@ describe('LeadMapCard', () => {
     await waitFor(() => expect(mocks.v2Service.getLeadsMap).toHaveBeenCalledTimes(1));
     expect(await screen.findByTestId('map-container')).toBeInTheDocument();
     expect(screen.getAllByTestId('map-marker')).toHaveLength(2);
-    expect(screen.getByText('Atlas Digital')).toBeInTheDocument();
-    expect(screen.getByText('Medina Tech')).toBeInTheDocument();
+    expect(screen.getAllByText('Atlas Digital').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Medina Tech').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Ville inconnue/)).toBeInTheDocument();
     expect(screen.getByText(/2 lead\(s\) localis/)).toBeInTheDocument();
+    expect(screen.getAllByTestId('leads-map-list').length).toBe(1);
+    expect(screen.getAllByText('Rabat').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('link', { name: /OpenStreetMap contributors/i })).toHaveAttribute(
       'href',
       'https://www.openstreetmap.org/copyright',
