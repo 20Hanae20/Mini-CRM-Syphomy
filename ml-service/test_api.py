@@ -83,19 +83,20 @@ def test_train_job_and_activation_rule() -> None:
         assert activate.json()["activated"] == new_version
     else:
         assert activate.status_code == 409
-        assert state.active_id == "knn_leads"
+        assert state.active_id != weaker_id
 
     # Inconnue : 404.
     assert client.post("/api/v1/models/does-not-exist/activate", headers=HEADERS).status_code == 404
 
 
-def test_knn_leads_model_loaded_and_active() -> None:
+def test_knn_leads_model_loaded_as_candidate_and_primary_is_active() -> None:
     assert "knn_leads" in state.versions
     assert state.versions["knn_leads"]["source"] == "knn_leads.joblib"
-    assert state.versions["knn_leads"]["status"] == "active"
+    assert state.versions["knn_leads"]["status"] == "candidate"
+    assert state.versions[state.active_id]["status"] == "active"
     response = client.post("/api/v1/predict", json=SAMPLE, headers=HEADERS)
     assert response.status_code == 200
-    assert response.json()["version"] == "knn_leads"
+    assert response.json()["version"] == state.active_id
     assert 0.0 <= response.json()["probability"] <= 1.0
 
 

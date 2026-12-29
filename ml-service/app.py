@@ -63,7 +63,7 @@ app = FastAPI(title="Yallead ML Scoring Service", version="2.0.0")
 
 
 class PredictRequest(BaseModel):
-    stageId: int = Field(ge=1, le=6)
+    stageId: int = Field(ge=1, le=7)
     estimatedAmount: float | None = Field(default=None, ge=0)
     outboundCount: int = Field(default=0, ge=0)
     source: str = "web"
@@ -96,10 +96,8 @@ class State:
         self.bootstrap()
 
     def bootstrap(self) -> None:
-        """Charge le modèle KNN fourni comme version active, sinon Random Forest.
-
-        Le KNN (``knn_leads.joblib``, scikit-learn 1.6.1) utilise ses 6 colonnes
-        d'origine ; un adaptateur traduit les features CRM vers ce schéma.
+        """Active Random Forest (entraîné sur les features CRM) et conserve le
+        KNN fourni (``knn_leads.joblib``) comme version candidate consultable.
         """
         if os.path.isfile(KNN_MODEL_PATH):
             knn_pipeline = joblib.load(KNN_MODEL_PATH)
@@ -107,7 +105,7 @@ class State:
             self.versions["knn_leads"] = {
                 "id": "knn_leads",
                 "version": "knn_leads",
-                "status": "active",
+                "status": "candidate",
                 "auc": knn_auc,
                 "metrics": {
                     "auc": knn_auc,
@@ -122,14 +120,15 @@ class State:
                 "trainedAt": datetime.now(timezone.utc).isoformat(),
                 "pipeline": knn_pipeline,
             }
-            self.active_id = "knn_leads"
+            self.active_id = None
 
         report = train(output_dir=_artifact_path(), cv_folds=5)
         version_id = report["modelVersion"]
+        self.active_id = version_id
         self.versions[version_id] = {
             "id": version_id,
             "version": version_id,
-            "status": "candidate" if self.active_id else "active",
+            "status": "active",
             "auc": report["auc"],
             "metrics": report["metrics"],
             "allMetrics": report["models"],

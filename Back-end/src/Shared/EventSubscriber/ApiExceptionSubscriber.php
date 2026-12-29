@@ -31,6 +31,9 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
         $message = $exception instanceof HttpExceptionInterface && $statusCode < 500
             ? $exception->getMessage()
             : 'An unexpected error occurred.';
+        if ($statusCode >= 500 && 'dev' === ($_SERVER['APP_ENV'] ?? $_ENV['APP_ENV'] ?? 'prod')) {
+            error_log(sprintf('[API 500] %s: %s', get_class($exception), $exception->getMessage()));
+        }
         $body = [
             'code' => sprintf('HTTP_%d', $statusCode),
             'message' => '' !== $message ? $message : 'The request could not be completed.',

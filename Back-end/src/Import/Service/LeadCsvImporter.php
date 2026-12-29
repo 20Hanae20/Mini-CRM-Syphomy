@@ -9,6 +9,7 @@ use App\Entity\ImportError;
 use App\Entity\Lead;
 use App\Entity\PipelineStage;
 use App\Entity\User;
+use App\Scoring\Service\LeadScoringService;
 use App\Shared\Contract\PhoneNormalizerInterface;
 use App\Shared\Contract\ScoringInterface;
 use App\Shared\Exception\ApiException;
@@ -61,6 +62,7 @@ final class LeadCsvImporter
         private readonly CsvLeadParser $parser,
         private readonly ScoringInterface $scoring,
         private readonly PhoneNormalizerInterface $phoneNormalizer,
+        private readonly ?LeadScoringService $mlScoring = null,
     ) {
     }
 
@@ -170,17 +172,21 @@ final class LeadCsvImporter
                     $lead->setAssignedTo($assignee);
                 }
 
-                $score = $this->scoring->compute([
-                    'phone' => $lead->getPhone(),
-                    'company' => $lead->getCompany(),
-                    'estimatedAmount' => $lead->getEstimatedAmount(),
-                    'stageId' => $stage->getId(),
-                    'outboundCount' => 0,
-                    'scoreAmountThreshold' => $threshold,
-                    'lastActivityAt' => (new \DateTimeImmutable())->format(\DATE_ATOM),
-                ]);
-                $lead->setScore((int) $score['score'])
-                    ->setScoreCategory((string) $score['category']);
+                if (null !== $this->mlScoring && $this->mlScoring->isConfigured()) {
+                    $this->mlScoring->scoreLead($lead, $threshold);
+                } else {
+                    $score = $this->scoring->compute([
+                        'phone' => $lead->getPhone(),
+                        'company' => $lead->getCompany(),
+                        'estimatedAmount' => $lead->getEstimatedAmount(),
+                        'stageId' => $stage->getId(),
+                        'outboundCount' => 0,
+                        'scoreAmountThreshold' => $threshold,
+                        'lastActivityAt' => (new \DateTimeImmutable())->format(\DATE_ATOM),
+                    ]);
+                    $lead->setScore((int) $score['score'])
+                        ->setScoreCategory((string) $score['category']);
+                }
 
                 $this->entityManager->persist($lead);
                 if (null !== $email) {

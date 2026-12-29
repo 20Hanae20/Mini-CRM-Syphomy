@@ -25,17 +25,24 @@ final class RecalculateScoresCommand extends Command
     {
         $settings = $this->entityManager->getRepository(AppSettings::class)->findOneBy([], ['id' => 'ASC']);
         $threshold = $settings?->getScoreAmountThreshold() ?? 25000;
-        $now = microtime(true) * 1000;
         $count = 0;
 
+        $mlCount = 0;
         foreach ($this->entityManager->getRepository(Lead::class)->findBy(['deletedAt' => null]) as $lead) {
-            $result = $this->scoringService->computeForLead($lead, $threshold, $lead->getOutboundCount(), $now);
-            $lead->setScore($result['score'])->setScoreCategory($result['category']);
+            $result = $this->scoringService->scoreLead($lead, $threshold);
             $lead->setUpdatedAt(new \DateTimeImmutable());
+            if ('ML' === $result['source']) {
+                ++$mlCount;
+            }
             ++$count;
         }
         $this->entityManager->flush();
-        $output->writeln(sprintf('Scores recalcules pour %d lead(s).', $count));
+        $output->writeln(sprintf(
+            'Scores recalcules pour %d lead(s) (%d via le modele ML, %d via les regles).',
+            $count,
+            $mlCount,
+            $count - $mlCount,
+        ));
 
         return Command::SUCCESS;
     }

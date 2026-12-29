@@ -14,6 +14,11 @@ final class LeadScoringService implements ScoringInterface
         $this->mlClient = $mlClient;
     }
 
+    public function isConfigured(): bool
+    {
+        return null !== $this->mlClient && $this->mlClient->isConfigured();
+    }
+
     public function compute(array $lead): array
     {
         $phone = trim((string) ($lead['phone'] ?? ''));
@@ -91,10 +96,16 @@ final class LeadScoringService implements ScoringInterface
 
         if (null !== $ml) {
             $lead
+                ->setScore($ml['score'])
+                ->setScoreCategory($ml['category'])
                 ->setMlScore($ml['score'])
                 ->setMlCategory($ml['category'])
                 ->setMlModelVersion($ml['modelVersion'])
                 ->setMlScoredAt(new \DateTimeImmutable());
+        } else {
+            $lead
+                ->setScore($rules['score'])
+                ->setScoreCategory($rules['category']);
         }
 
         return [
@@ -106,6 +117,23 @@ final class LeadScoringService implements ScoringInterface
                 'scoredAt' => $lead->getMlScoredAt()?->format('Y-m-d\TH:i:s\Z'),
             ],
             'rules' => $rules,
+        ];
+    }
+
+    /**
+     * Calcule et applique le score d'un lead : modèle ML actif si disponible,
+     * sinon scoring par règles. Met à jour score et scoreCategory sur l'entité.
+     *
+     * @return array{score: int, category: string, source: 'ML'|'RULES'}
+     */
+    public function scoreLead(Lead $lead, int $threshold): array
+    {
+        $result = $this->evaluate($lead, $threshold);
+
+        return [
+            'score' => $result['score'],
+            'category' => $result['category'],
+            'source' => $result['source'],
         ];
     }
 

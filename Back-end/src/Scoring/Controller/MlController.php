@@ -79,8 +79,10 @@ final class MlController extends AbstractController
         TokenStorageInterface $security,
         MlModelVersionRepository $repository,
         MlClient $mlClient,
+        EntityManagerInterface $entityManager,
     ): JsonResponse {
         $this->requireUser($security);
+        $this->syncFromMlService($repository, $entityManager, $mlClient);
         $active = $repository->findActive();
 
         return $this->json([
@@ -95,8 +97,10 @@ final class MlController extends AbstractController
         TokenStorageInterface $security,
         MlModelVersionRepository $repository,
         MlClient $mlClient,
+        EntityManagerInterface $entityManager,
     ): JsonResponse {
         $this->requireUser($security);
+        $this->syncFromMlService($repository, $entityManager, $mlClient);
         $active = $repository->findActive();
 
         return $this->json([
@@ -173,6 +177,38 @@ final class MlController extends AbstractController
             'active' => $this->normalizeModel($model),
             'mlServiceSynced' => $synced,
         ]);
+    }
+
+    /**
+     * Synchronise le registre local avec le modèle actif du service ML si la table est vide
+     * (par exemple après un rechargement des fixtures).
+     */
+    private function syncFromMlService(
+        MlModelVersionRepository $repository,
+        EntityManagerInterface $entityManager,
+        MlClient $mlClient,
+    ): void {
+        if (null !== $repository->findActive() || !$mlClient->isConfigured()) {
+            return;
+        }
+        $result = $mlClient->retrain();
+        if (null === $result) {
+            return;
+        }
+        $version = $result['modelVersion'] ?? $result['version'] ?? null;
+        if (!is_scalar($version) || '' === trim((string) $version)) {
+            return;
+        }
+        $version = trim((string) $version);
+        $model = $repository->findOneBy(['version' => $version]) ?? new MlModelVersion();
+        $model
+            ->setVersion($version)
+            ->setStatus(MlModelVersion::STATUS_ACTIVE)
+            ->setMetrics(is_array($result['metrics'] ?? null) ? $result['metrics'] : null)
+            ->setTrainedAt(new \DateTimeImmutable())
+            ->setActivatedAt(new \DateTimeImmutable());
+        $entityManager->persist($model);
+        $entityManager->flush();
     }
 
     private function requireUser(TokenStorageInterface $security): User

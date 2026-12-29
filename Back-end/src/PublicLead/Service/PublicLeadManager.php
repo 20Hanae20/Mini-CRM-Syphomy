@@ -2,9 +2,11 @@
 
 namespace App\PublicLead\Service;
 
+use App\Entity\AppSettings;
 use App\Entity\Lead;
 use App\Entity\PipelineStage;
 use App\Entity\User;
+use App\Scoring\Service\LeadScoringService;
 use App\Shared\Contract\LeadAssignerInterface;
 use App\Shared\Contract\NotifierInterface;
 use App\Shared\Contract\ScoringInterface;
@@ -17,6 +19,7 @@ final class PublicLeadManager
         private readonly ScoringInterface $scoring,
         private readonly LeadAssignerInterface $assigner,
         private readonly NotifierInterface $notifier,
+        private readonly ?LeadScoringService $mlScoring = null,
     ) {
     }
 
@@ -134,18 +137,24 @@ final class PublicLeadManager
             }
         }
 
-        // Calcul du score initial via ScoringInterface.
-        $scoreResult = $this->scoring->compute([
-            'phone' => $lead->getPhone(),
-            'company' => $lead->getCompany(),
-            'estimatedAmount' => $lead->getEstimatedAmount(),
-            'stageId' => $lead->getStage()->getId(),
-            'outboundCount' => 0,
-            'lastActivityAt' => $lead->getCreatedAt()->format(\DATE_ATOM),
-        ]);
-        if (isset($scoreResult['score'], $scoreResult['category'])) {
-            $lead->setScore((int) $scoreResult['score'])
-                ->setScoreCategory((string) $scoreResult['category']);
+        // Calcul du score initial : modèle ML actif si disponible, sinon règles.
+        $settings = $this->entityManager->getRepository(AppSettings::class)->findOneBy([], ['id' => 'ASC']);
+        $threshold = $settings?->getScoreAmountThreshold() ?? 25000;
+        if (null !== $this->mlScoring && $this->mlScoring->isConfigured()) {
+            $this->mlScoring->scoreLead($lead, $threshold);
+        } else {
+            $scoreResult = $this->scoring->compute([
+                'phone' => $lead->getPhone(),
+                'company' => $lead->getCompany(),
+                'estimatedAmount' => $lead->getEstimatedAmount(),
+                'stageId' => $lead->getStage()->getId(),
+                'outboundCount' => 0,
+                'lastActivityAt' => $lead->getCreatedAt()->format(\DATE_ATOM),
+            ]);
+            if (isset($scoreResult['score'], $scoreResult['category'])) {
+                $lead->setScore((int) $scoreResult['score'])
+                    ->setScoreCategory((string) $scoreResult['category']);
+            }
         }
 
         $this->entityManager->persist($lead);

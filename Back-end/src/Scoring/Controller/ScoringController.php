@@ -52,8 +52,7 @@ final class ScoringController extends AbstractController
         $settings->setScoreAmountThreshold($threshold)->setRetentionMonths($retention);
 
         foreach ($entityManager->getRepository(Lead::class)->findBy(['deletedAt' => null]) as $lead) {
-            $result = $scoringService->computeForLead($lead, $threshold, $lead->getOutboundCount());
-            $lead->setScore($result['score'])->setScoreCategory($result['category']);
+            $scoringService->scoreLead($lead, $threshold);
             $lead->setUpdatedAt(new \DateTimeImmutable());
         }
         $entityManager->flush();
