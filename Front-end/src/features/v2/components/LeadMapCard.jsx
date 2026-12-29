@@ -37,6 +37,20 @@ function formatMAD(value) {
   }
 }
 
+function formatCurrency(value, currency) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return '—';
+  try {
+    return new Intl.NumberFormat('fr-MA', {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return `${amount.toFixed(2)} ${currency}`;
+  }
+}
+
 function FitBounds({ points }) {
   const map = useMap();
 
@@ -57,22 +71,31 @@ function FitBounds({ points }) {
   return null;
 }
 
-/** Décalé légèrement les points d'une même ville pour éviter la superposition. */
-function spreadPoints(points) {
-  const byCity = new Map();
-  return points.map((point) => {
-    const key = `${point.lat},${point.lon}`;
-    const index = byCity.get(key) || 0;
-    byCity.set(key, index + 1);
-    if (index === 0) return point;
-    const angle = index * 2.39996;
-    const radius = 0.012 * Math.sqrt(index);
-    return {
-      ...point,
-      lat: Number(point.lat) + radius * Math.cos(angle),
-      lon: Number(point.lon) + radius * Math.sin(angle),
-    };
+/** Regroupe les points par ville pour afficher un marqueur lisible avec compteur. */
+function groupByCity(points) {
+  const groups = new Map();
+  points.forEach((point) => {
+    const key = `${point.city}|${Number(point.lat).toFixed(4)}|${Number(point.lon).toFixed(4)}`;
+    const existing = groups.get(key);
+    if (existing) {
+      existing.leads.push(point);
+      existing.totalAmount += Number(point.estimatedAmount) || 0;
+      existing.convertedEur += Number(point.converted?.eur) || 0;
+      existing.convertedUsd += Number(point.converted?.usd) || 0;
+    } else {
+      groups.set(key, {
+        key,
+        city: point.city,
+        lat: Number(point.lat),
+        lon: Number(point.lon),
+        leads: [point],
+        totalAmount: Number(point.estimatedAmount) || 0,
+        convertedEur: Number(point.converted?.eur) || 0,
+        convertedUsd: Number(point.converted?.usd) || 0,
+      });
+    }
   });
+  return Array.from(groups.values());
 }
 
 export function LeadMapCard({ className = '' }) {
@@ -103,7 +126,7 @@ export function LeadMapCard({ className = '' }) {
           Number.isFinite(Number(point?.lat)) && Number.isFinite(Number(point?.lon)),
       )
     : [];
-  const points = spreadPoints(rawPoints);
+  const cityGroups = groupByCity(rawPoints);
   const unmapped = Array.isArray(data?.unmapped) ? data.unmapped : [];
   const attribution = data?.attribution || '© OpenStreetMap contributors';
   const sourceUrl = data?.source || 'https://nominatim.openstreetmap.org/search';
@@ -160,7 +183,7 @@ export function LeadMapCard({ className = '' }) {
         </div>
       ) : (
         <div className="space-y-3">
-          {points.length === 0 ? (
+          {rawPoints.length === 0 ? (
             <p className="text-xs text-[var(--text-muted)]">{TEXT.empty}</p>
           ) : (
             <div
@@ -179,12 +202,12 @@ export function LeadMapCard({ className = '' }) {
                   attribution={attribution}
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
-                <FitBounds points={points} />
-                {points.map((point) => (
+                <FitBounds points={cityGroups} />
+                {cityGroups.map((group) => (
                   <CircleMarker
-                    key={`${point.leadId}-${point.lat}-${point.lon}`}
-                    center={[Number(point.lat), Number(point.lon)]}
-                    radius={7}
+                    key={group.key}
+                    center={[group.lat, group.lon]}
+                    radius={Math.min(18, 7 + group.leads.length)}
                     pathOptions={{
                       color: '#4f46e5',
                       fillColor: '#6366f1',
@@ -194,9 +217,14 @@ export function LeadMapCard({ className = '' }) {
                   >
                     <Popup>
                       <div className="text-xs space-y-0.5">
-                        <p className="font-semibold">{point.company || `Lead #${point.leadId}`}</p>
-                        <p>{point.city}</p>
-                        <p className="tabular-nums">{formatMAD(point.estimatedAmount)}</p>
+                        <p className="font-semibold">
+                          {group.city} · {group.leads.length} lead(s)
+                        </p>
+                        <p className="tabular-nums">Total : {formatMAD(group.totalAmount)}</p>
+                        <p className="tabular-nums">
+                          {formatCurrency(group.convertedEur, 'EUR')} ·{' '}
+                          {formatCurrency(group.convertedUsd, 'USD')}
+                        </p>
                       </div>
                     </Popup>
                   </CircleMarker>
@@ -210,6 +238,13 @@ export function LeadMapCard({ className = '' }) {
               {rawPoints.length} {TEXT.leadsCount} localisé(s) · {TEXT.leadsCount} :{' '}
               {rawPoints.length + unmapped.length}
             </span>
+            {data?.rates ? (
+              <span className="tabular-nums">
+                Taux : 1 MAD = {Number(data.rates.eur).toFixed(4)} EUR /{' '}
+                {Number(data.rates.usd).toFixed(4)} USD
+                {data.rates.fallback ? ' (secours)' : ''}
+              </span>
+            ) : null}
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <a
                 href={OSM_ATTRIBUTION_URL}
@@ -247,8 +282,14 @@ export function LeadMapCard({ className = '' }) {
                       </span>
                       <span className="ms-2 text-[var(--text-muted)]">{point.city}</span>
                     </div>
-                    <span className="font-mono tabular-nums text-[var(--text-secondary)]">
-                      {formatMAD(point.estimatedAmount)}
+                    <span className="font-mono tabular-nums text-[var(--text-secondary)] text-end">
+                      <span className="block">{formatMAD(point.estimatedAmount)}</span>
+                      {point.converted ? (
+                        <span className="block text-[10px] text-[var(--text-muted)]">
+                          {formatCurrency(point.converted.eur, 'EUR')} ·{' '}
+                          {formatCurrency(point.converted.usd, 'USD')}
+                        </span>
+                      ) : null}
                     </span>
                   </li>
                 ))}

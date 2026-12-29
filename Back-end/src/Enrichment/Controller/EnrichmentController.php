@@ -81,6 +81,7 @@ final class EnrichmentController extends AbstractController
         $points = [];
         $unmapped = [];
         $geocodedCities = [];
+        $rates = $this->currencyConverter->rates();
         foreach ($leads as $lead) {
             $city = trim($lead->getCity());
             if ('' === $city) {
@@ -104,6 +105,9 @@ final class EnrichmentController extends AbstractController
             }
 
             $amount = $lead->getEstimatedAmount();
+            $converted = null === $amount
+                ? null
+                : $this->currencyConverter->convert((float) $amount);
             $points[] = [
                 'leadId' => (string) $lead->getId(),
                 'city' => $city,
@@ -111,12 +115,20 @@ final class EnrichmentController extends AbstractController
                 'lat' => $location['lat'],
                 'lon' => $location['lon'],
                 'estimatedAmount' => null === $amount ? null : (float) $amount,
+                'converted' => $converted,
             ];
         }
 
         return $this->json([
             'points' => $points,
             'unmapped' => $unmapped,
+            'rates' => [
+                'eur' => $rates['eur'],
+                'usd' => $rates['usd'],
+                'updatedAt' => $rates['updatedAt'],
+                'fallback' => $rates['fallback'],
+                'source' => CurrencyConverter::SOURCE_URL,
+            ],
             'attribution' => GeoService::ATTRIBUTION,
             'source' => GeoService::NOMINATIM_URL,
         ]);
