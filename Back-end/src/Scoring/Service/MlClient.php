@@ -16,7 +16,9 @@ class MlClient
     public function __construct(
         #[Autowire('%env(default::ML_SERVICE_URL)%')]
         private readonly ?string $baseUrl = null,
-        private readonly float $timeout = 2.0,
+        #[Autowire('%env(default::ML_INTERNAL_KEY)%')]
+        private readonly ?string $internalKey = null,
+        private readonly float $timeout = 5.0,
     ) {
     }
 
@@ -109,6 +111,9 @@ class MlClient
 
             $timeoutMs = max(100, (int) round($this->timeout * 1000));
             $headers = ['Accept: application/json'];
+            if (is_string($this->internalKey) && '' !== trim($this->internalKey)) {
+                $headers[] = 'X-Internal-Key: '.$this->internalKey;
+            }
             curl_setopt_array($handle, [
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_CUSTOMREQUEST => $method,

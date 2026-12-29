@@ -109,13 +109,26 @@ services:
       SERVER_NAME: ':80'
       MERCURE_EXTRA_DIRECTIVES: |
         cors_allowed_origins "^https?://(localhost|127\.0\.0\.1):(3000|5173)$"
+      CADDY_SERVER_EXTRA_DIRECTIVES: |
+        @cors_preflight method OPTIONS
+        header @cors_preflight Access-Control-Allow-Origin "http://localhost:3000"
+        header @cors_preflight Access-Control-Allow-Methods "GET, POST, OPTIONS"
+        header @cors_preflight Access-Control-Allow-Headers "Authorization, Cache-Control, Last-Event-ID"
+        header Access-Control-Allow-Origin "http://localhost:3000"
     ports:
       - "3001:80"
 
   frontend:
     image: node:22-alpine
     working_dir: /app
-    command: ["/bin/sh", "-c", "if [ ! -d node_modules ] || [ ! -x node_modules/.bin/vite ]; then npm install --no-audit --no-fund; fi && npm run dev"]
+    command:
+      - /bin/sh
+      - -c
+      - |
+        if [ ! -d node_modules ] || [ ! -x node_modules/.bin/vite ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+          npm ci --no-audit --no-fund
+        fi
+        exec npm run dev
     ports:
       - "3000:3000"
     volumes:

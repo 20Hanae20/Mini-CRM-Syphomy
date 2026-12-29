@@ -74,13 +74,29 @@ def test_train_job_and_activation_rule() -> None:
     assert job.json()["status"] == "completed"
     new_version = job.json()["modelVersion"]
 
-    # AUC >= actif : l'activation est autorisée (ou déjà active).
+    # Activation uniquement si AUC >= actif (sinon 409, règle V2-A2).
     activate = client.post(f"/api/v1/models/{new_version}/activate", headers=HEADERS)
-    assert activate.status_code == 200
-    assert activate.json()["activated"] == new_version
+    current_auc = state.versions[state.active_id]["auc"]
+    candidate_auc = state.versions[new_version]["auc"]
+    if candidate_auc >= current_auc:
+        assert activate.status_code == 200
+        assert activate.json()["activated"] == new_version
+    else:
+        assert activate.status_code == 409
+        assert state.active_id == "knn_leads"
 
     # Inconnue : 404.
     assert client.post("/api/v1/models/does-not-exist/activate", headers=HEADERS).status_code == 404
+
+
+def test_knn_leads_model_loaded_and_active() -> None:
+    assert "knn_leads" in state.versions
+    assert state.versions["knn_leads"]["source"] == "knn_leads.joblib"
+    assert state.versions["knn_leads"]["status"] == "active"
+    response = client.post("/api/v1/predict", json=SAMPLE, headers=HEADERS)
+    assert response.status_code == 200
+    assert response.json()["version"] == "knn_leads"
+    assert 0.0 <= response.json()["probability"] <= 1.0
 
 
 def test_activation_rejects_lower_auc() -> None:

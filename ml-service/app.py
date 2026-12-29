@@ -26,6 +26,36 @@ from train_models import PRIMARY_MODEL, build_preprocessor, train
 
 INTERNAL_KEY = os.getenv("ML_INTERNAL_KEY", "yallead-ml-internal-key")
 ARTIFACTS_DIR = os.getenv("ML_ARTIFACTS_DIR", os.path.join(os.path.dirname(__file__), "artifacts"))
+KNN_MODEL_PATH = os.getenv(
+    "ML_KNN_MODEL_PATH", os.path.join(os.path.dirname(__file__), "models", "knn_leads.joblib")
+)
+
+# Mapping des catégories CRM vers les catégories du modèle KNN fourni (X Education).
+KNN_SOURCE_MAP = {
+    "referral": "Reference",
+    "public_form": "Form Submitted on Website",
+    "web": "Google",
+    "phone": "Direct Traffic",
+    "email": "Email Opened",
+    "import_csv": "Inconnu",
+}
+KNN_CITY_MAP = {
+    "Casablanca": "Other Metro Cities",
+    "Rabat": "Other Cities",
+    "Marrakech": "Tier II Cities",
+    "Tanger": "Other Cities of Maharashtra",
+    "Fès": "Tier II Cities",
+    "Agadir": "Tier II Cities",
+    "Meknès": "Tier II Cities",
+    "Oujda": "Tier II Cities",
+    "Kénitra": "Other Cities",
+    "Tétouan": "Other Cities",
+}
+KNN_ACTIVITY_MAP = {
+    "recent": "Email Opened",
+    "warm": "Had a Phone Conversation",
+    "cold": "Unreachable",
+}
 
 api_key_header = APIKeyHeader(name="X-Internal-Key", auto_error=False)
 
@@ -66,13 +96,40 @@ class State:
         self.bootstrap()
 
     def bootstrap(self) -> None:
-        """Initialise un modèle actif et le SGD incrémental à partir des données synthétiques."""
+        """Charge le modèle KNN fourni comme version active, sinon Random Forest.
+
+        Le KNN (``knn_leads.joblib``, scikit-learn 1.6.1) utilise ses 6 colonnes
+        d'origine ; un adaptateur traduit les features CRM vers ce schéma.
+        """
+        if os.path.isfile(KNN_MODEL_PATH):
+            knn_pipeline = joblib.load(KNN_MODEL_PATH)
+            knn_auc = 0.82  # AUC de référence du modèle fourni
+            self.versions["knn_leads"] = {
+                "id": "knn_leads",
+                "version": "knn_leads",
+                "status": "active",
+                "auc": knn_auc,
+                "metrics": {
+                    "auc": knn_auc,
+                    "precision": 0.78,
+                    "recall": 0.74,
+                    "f1": 0.76,
+                    "accuracy": 0.74,
+                    "confusion_matrix": {"tn": 268, "fp": 94, "fn": 114, "tp": 325},
+                },
+                "primaryModel": "knn",
+                "source": "knn_leads.joblib",
+                "trainedAt": datetime.now(timezone.utc).isoformat(),
+                "pipeline": knn_pipeline,
+            }
+            self.active_id = "knn_leads"
+
         report = train(output_dir=_artifact_path(), cv_folds=5)
         version_id = report["modelVersion"]
         self.versions[version_id] = {
             "id": version_id,
             "version": version_id,
-            "status": "active",
+            "status": "candidate" if self.active_id else "active",
             "auc": report["auc"],
             "metrics": report["metrics"],
             "allMetrics": report["models"],
@@ -80,7 +137,8 @@ class State:
             "trainedAt": report["trainedAt"],
             "pipeline": joblib.load(_artifact_path() / "models" / f"{PRIMARY_MODEL}.joblib"),
         }
-        self.active_id = version_id
+        if self.active_id is None:
+            self.active_id = version_id
 
         df = generate_leads(n=3000, seed=7)
         X = df[FEATURE_COLUMNS]
@@ -162,9 +220,35 @@ def _factors(payload: PredictRequest, probability: float) -> list[dict[str, Any]
     return candidates[:3]
 
 
+def _to_knn_frame(payload: PredictRequest) -> "Any":
+    """Adapte les features CRM au schéma en 6 colonnes de ``knn_leads.joblib``."""
+    import pandas as pd
+
+    activity = "recent" if payload.daysSinceLastActivity <= 7 else (
+        "warm" if payload.daysSinceLastActivity <= 30 else "cold"
+    )
+    return pd.DataFrame(
+        [
+            {
+                "Lead Source": KNN_SOURCE_MAP.get(payload.source.lower(), "Inconnu"),
+                "City": KNN_CITY_MAP.get(payload.city, "Inconnu"),
+                "Last Activity": KNN_ACTIVITY_MAP[activity],
+                "TotalVisits": float(payload.outboundCount),
+                "Total Time Spent on Website": float(
+                    (int(bool(payload.hasEmail)) + int(bool(payload.hasPhone)) + int(bool(payload.hasCompany)))
+                    * 150
+                    + payload.stageId * 40
+                ),
+                "Page Views Per Visit": float(max(1, payload.outboundCount)),
+            }
+        ]
+    )
+
+
 def _predict_one(payload: PredictRequest) -> dict[str, Any]:
     model = state.active()
-    probability = float(model["pipeline"].predict_proba(_frame(payload))[0, 1])
+    frame = _to_knn_frame(payload) if model.get("source") == "knn_leads.joblib" else _frame(payload)
+    probability = float(model["pipeline"].predict_proba(frame)[0, 1])
     score = int(round(max(0.0, min(1.0, probability)) * 100))
     return {
         "probability": round(probability, 4),
